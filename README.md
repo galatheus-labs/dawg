@@ -152,8 +152,20 @@ Paper tables report deterministic full-split NLL (`evaluate` over all 976 non-ov
   python3 -m weightlab.dawg_ext evaluate \
     --checkpoint build/runs/dawg_main_tuned_s1234/final.pt --data build/gpt2_tokens --amp fp16
   ```
-- **Baselines & ablations (`Dense 355M`, `Tied + LoRA rank 16`, quantization, short-code & tile-ID controls):**
-  See [`AGENTS.md`](AGENTS.md) or run `--help` on any `weightlab.dawg_*` entry point (`dawg_ext`, `dawg_ext_quant`, `dawg_v4`, `dawg_v4_embeddings`, `dawg_v4_attention`, `dawg_v4_tile_ids`).
+- **1.31B Shape on One 24 GB GPU (`143.32M` stored params, `9.48 GB` peak VRAM, `4.1079` NLL, FP16 + weight-norm + FP32 gen):**
+  ```sh
+  python3 -m weightlab.dawg_ext \
+    --weight-norm --generator-fp32 \
+    train --data build/gpt2_tokens --out build/runs/dawg_1p3b_s1234 --seed 1234 \
+    --layers 24 --width 2048 --heads 16 --context 1024 --vocab 50257 --tile 64 \
+    --mode latent --history 1 --seeds 1 --latent 16 --low-rank 32 --lora-alpha 16 --decoder-residual mlp \
+    --predictor-hidden 256 --transition-layers 2 --decoder-banks 8 \
+    --depth-key --checkpoint-blocks \
+    --lr 3e-4 --generator-lr 1e-2 --low-rank-lr 1e-2 --transition-lr 5e-4 --weight-decay 0.01 \
+    --amp fp16 --skip-nonfinite-grads --batch 8 --accum 2 --steps 6104 --warmup 200 --eval-every 250
+  ```
+- **Baselines, ablations & multi-billion 24 GB GPU scaling recipes (`Dense 355M`, `Tied + LoRA rank 16`, quantization, and scaling rules for `width = 2048–4096+`):**
+  See [`AGENTS.md`](AGENTS.md) (Sections 3–5) or run `--help` on any `weightlab.dawg_*` entry point (`dawg_ext`, `dawg_ext_quant`, `dawg_v4`, `dawg_v4_embeddings`, `dawg_v4_attention`, `dawg_v4_tile_ids`).
 
 ---
 

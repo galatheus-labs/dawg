@@ -164,3 +164,51 @@ If you port DAWG to LLaMA, Qwen, Mistral, ViT, or MoE backbones (or extend [`DAW
      - Call `cache = model.stack.precompute_refined_codes()` once at model load (`36.04 MiB` at $d = 8$ FP16 for 24 layers, cutting per-pass generation MACs by `93.3%`).
      - Decode one block's base weights at a time via `decode_cached_layer(layer, cache, include_lora=False)`, apply `(x @ V) @ U^T` via `linear_cached(...)`, and discard the block buffer before the next layer (`16.02 MiB` transient peak for $1024 \times 4096$ SwiGLU/FFN).
      - Execute `FactorizedEmbedding.embed_two_stage(ids)` and `logits_two_stage(hidden)` to eliminate the `98.16 MiB` `[50257, 1024]` buffer (`forward_cached()` implements this end-to-end for both `DAWGGPTModel` and `DAWGLlamaModel`).
+
+---
+
+## 5. Billion-Scale Recipes & Fitting Large Shapes on One 24 GB GPU
+
+Dense FP32-master AdamW pretraining requires `16 bytes × dense_params` before a single activation tensor (`~21 GB` at `1.31B`, `>100 GB` at `6.65B+`), exhausting a 24 GB GPU even at microbatch 1. Because DAWG stores only initial codes (`O(w²)` independent of depth `L`), thin adapters (`O(L w r)` linear in width `w`), and `O(1)` shared generator networks—and materializes **one block at a time** inside per-layer activation checkpointing—multi-billion-parameter shapes fit on a single 24 GB GPU.
+
+### A. Archived `1.31B` 100M-Token Run (`9.48 GB` peak VRAM, `4.1079` val NLL on one RTX 4090)
+When training billion-parameter widths in **FP16** (`weightlab.dawg_ext`), enable **both** `--weight-norm` and `--generator-fp32` (omitting them caused non-finite loss at step 683 in the archived control `s1p3b_dawg_d16_r32_b8_mlp__s1234`):
+
+```sh
+python3 -m weightlab.dawg_ext \
+  --weight-norm --generator-fp32 \
+  train --data build/gpt2_tokens --out build/runs/dawg_1p3b_s1234 --seed 1234 \
+  --layers 24 --width 2048 --heads 16 --context 1024 --vocab 50257 --tile 64 \
+  --mode latent --history 1 --seeds 1 --latent 16 --low-rank 32 --lora-alpha 16 --decoder-residual mlp \
+  --predictor-hidden 256 --transition-layers 2 --decoder-banks 8 \
+  --depth-key --checkpoint-blocks \
+  --lr 3e-4 --generator-lr 1e-2 --low-rank-lr 1e-2 --transition-lr 5e-4 --weight-decay 0.01 \
+  --amp fp16 --skip-nonfinite-grads --batch 8 --accum 2 --steps 6104 --warmup 200 --eval-every 250
+```
+
+### B. Four Scaling Rules When Taking the Whole-Model Recipe (`d = 8` Local-MLP) to Wider/Deeper Shapes
+If an agent scales `weightlab.dawg_v4_embeddings` or `standalone_dawg` (`DAWGGPTModel` / `DAWGLlamaModel`) beyond `(L = 24, width = 1024)` (e.g., `width = 2048` or `4096`, `L = 32` to `64`), apply all four adjustments below:
+
+1. **Scale `--position-values = max(256, width // 8)` (keep `d_pos >= 8` per positional tile):**
+   - Block matrices with `d = 8, M = 8` maintain full rank ceiling (`M * d = 64 = tile`) at *any* width `w`.
+   - However, `TiledPositionEmbedding` splits each `width`-wide row across `width // 64` tiles with **no LoRA adapter**. Leaving `--position-values 256` while widening `width` to `4096` (`64` tiles/row) silently drops each positional tile code from `16` values to `4` (`M * d_pos = 32 < 64`), capping every 64-feature strip at half rank (`32 / 64`). Setting `--position-values 512` at `width = 4096` restores `d_pos = 8` and full `64 / 64` strip rank for only `+0.27M` parameters.
+
+2. **Scale the 4-group learning rates with `(L, width)` and pass `--scale-matched-wd`:**
+   - Wider projections (`width > 1024`) increase matmul/logit spectral scale by `sqrt(width / 1024)`, and deeper stacks (`L > 24`) compound `L - 1` recurrent transition steps:
+     - `--lr` (base): scale by `~sqrt(1024 / width)` (`3e-4` at `w=1024` → `2e-4` at `w=2048` → `1.2e-4` at `w=4096`), and raise `--warmup` (`200 → 400`).
+     - `--generator-lr` & `--low-rank-lr`: scale by `~sqrt(1024 / width)` (`1e-2` at `w=1024` → `7e-3` at `w=2048` → `5e-3` at `w=4096`), preserving the `~33×–42×` factor-to-base step ratio.
+     - `--transition-lr`: scale by `~24 / L` (`5e-4` at `L=24` → `3.5e-4` at `L=32` → `2e-4` at `L=64`).
+   - **Always enable `--scale-matched-wd`** (or `scale_matched_wd=True` in `dawg_optimizer_groups()`): at `--lr 1.2e-4` vs. `--generator-lr 5e-3`, unscaled `--weight-decay 0.01` decays bilinear factors `83×` faster per step than a dense matrix.
+   - Prefer **`--amp bf16 --skip-nonfinite-grads --checkpoint-blocks`** on native-BF16 GPUs.
+
+3. **Watch the tied token-head subspace ratio (`token_values / width`):**
+   - `--token-values 512` maximizes whole-model compression (`50%` of residual width at `w = 1024`, dropping to `12.5%` at `w = 4096`). When benchmarking new large widths, test `--token-values 512` alongside `width // 4` (e.g., `1024` at `w = 4096`) to separate block-generation capacity from tied output-head rank.
+
+4. **24 GB GPU VRAM accounting & microbatch (`--batch` / `--accum`) selection:**
+   - Peak training VRAM with `--checkpoint-blocks` is governed by four terms:
+     1. `16 bytes × stored_params` (FP32 master weights + gradients + 2 AdamW moments),
+     2. `(L - 1) × initial_codes × 4 bytes` (FP32 `z^(l)` tile-code states saved at the `L - 1` checkpoint boundaries—e.g. `6.34 GB` at `L = 64, w = 4096` vs. `1.93 GB` for params + AdamW!),
+     3. One active materialized block (`12 × w² × 2 bytes` in BF16, plus backward grads) and `[vocab, width]` token reconstruction if tied,
+     4. Per-layer boundary activations (`L × batch × context × width × 4 bytes`) and logits.
+   - Keep `batch × accum = 16` (`16,384` tokens/step at `context = 1024`): use `--batch 8 --accum 2` at `w <= 2048`, and **`--batch 2 --accum 8`** (or `--batch 1 --accum 16`) at `w = 4096` so peak allocation stays comfortably inside 24 GB. To test VRAM and throughput on any new `(L, width)` shape in `< 2 minutes` before downloading data, run `--synthetic --steps 20 --eval-every 20`.
+
