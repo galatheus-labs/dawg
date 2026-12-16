@@ -13,7 +13,12 @@ authors:
     given-names: Brian
     affiliation: Galatheus
 version: 1.0.0
-date-released: "2026-12-15"
+doi: 10.5281/zenodo.25264682
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25264683
+    description: "Archived v1.0.0 snapshot on Zenodo"
+date-released: "2026-12-16"
 license: MIT
 repository-code: "https://github.com/galatheus-labs/dawg"
 url: "https://galatheus-labs.github.io/dawg/paper/tutorial.html"
