@@ -55,7 +55,7 @@ Can a small model generate transformer layers instead of storing them independen
 
 \section{Introduction}
 
-At width 1,024, one transformer block in our study contains 12.60 million parameters and 24 independent blocks take 302.31 million. Every block reads and writes the same 1,024-feature residual stream, yet adjacent attention output matrices in our dense model have mean cosine similarity 0.0010. \emph{Weight tying} reuses one block at every depth. DAWG instead trains a smaller \emph{generator} from scratch through next-token prediction so shared decoders establish common coordinates across layers without a pretrained teacher (Figure~\ref{fig:storage}).
+At width 1,024, one block has 12.60M parameters and 24 blocks take 302.31M. All blocks share one 1,024-feature residual stream, yet adjacent $W_{\mathrm O}$ matrices in our dense model have mean cosine 0.0010. Plain \emph{weight tying} reuses one block 24 times and reaches 4.3054 NLL (vs.\ 4.0049 dense), showing shared coordinates exist. DAWG trains a smaller \emph{generator} from scratch so layers evolve in shared coordinates without a teacher (Figure~\ref{fig:storage}).
 
 \begin{figure}[!ht]
 \centering
@@ -78,7 +78,7 @@ At width 1,024, one transformer block in our study contains 12.60 million parame
 \label{fig:storage}
 \end{figure}
 
-Pure generators leave adjacent $W_{\mathrm O}$ matrices nearly collinear (cosine 0.9986 at width 16; 0.9993 at width 64). Pairing short evolving codes with low-rank corrections lets blocks specialize below one tied block's budget (Sections~\ref{sec:main}--\ref{sec:mechanism}). Two designs restore full rank for short codes, yet only wider codes lower loss (Section~\ref{sec:confirmation}), and factorizing tokens while generating positions compresses the whole model $10.29\times$ to 34.47M (Section~\ref{sec:embeddings}).
+At one-block code capacity ($d=64$), a pure generator matches tying (4.2998 vs.\ 4.3096; cosine 0.9993), making generation plausible while showing why shared tile updates alone stall near tying. Shrinking codes ($d=16$, 3.29M) and adding thin per-layer subspaces beats tying below one block's budget (Sections~\ref{sec:main}--\ref{sec:mechanism}), letting DAWG probe weight structure: full rank without tile capacity fails, local MLPs overtake tile attention at 100M (Section~\ref{sec:confirmation}), and generated blocks and positions with factorized tokens cut storage $10.29\times$ to 34.47M (Section~\ref{sec:embeddings}).
 
 \clearpage
 \section{Generating transformer weights}
@@ -667,13 +667,10 @@ Gated recurrent transformers~\cite{hegazy2026} modulate hidden states across app
 Our experiments cover one corpus, one tokenizer and short pretraining horizons. NLL on a repeatedly consulted validation set measures neither transfer to a new distribution nor downstream task quality. Three seeds provide limited evidence about training variation. The numerical failures in Appendix~\ref{app:tradeoffs} further limit comparisons that rely on restarts. The search also gave the generated models more opportunities to improve. A stronger comparison would allocate the same tuning budget to the tied, direct and recurrent models, freeze the selected recipes, and evaluate fresh seeds on documents excluded from both current splits. Such a comparison could change the ranking.
 
 \textbf{Can we generate transformer layers instead of storing them?}
-Yes, if the goal is to represent a stack of distinct blocks with a small model. In one 24-layer run we stored 13.16M parameters for the entire stack, including the learned initial codes. The corresponding dense stack stores 302.31M. Embeddings and final normalization bring the totals to 65.67M and 354.82M. The generator costs extra computation and gives up 0.300 nats per token on that training seed.
+Yes. Because all blocks share one residual stream, plain tying gives a working baseline, and an adapter-free generator at one-block capacity ($d=64$, 13.16M) matches it from scratch (4.2998 vs.\ 4.3096; $W_{\mathrm O}$ cosine 0.9993). Compressing codes ($d=16$, 3.29M) and adding rank-16 adapters yields a 9.59M hybrid that beats tying on all three seeds ($4.2792$ vs.\ $4.3054$) with 24\% fewer block parameters, whereas fixed codes with the same adapters fall behind ($4.3105$).
 
-\textbf{How much should we generate?}
-The tuned hybrid narrows the gap to dense, though it received more tuning than the tied controls. Layer-specific corrections account for 79\% of its block parameters. Allowing the generated weights to vary across depth still helps, and direct depth conditioning captures much of that gain.
-
-\textbf{Where should a small generator spend its parameters?}
-The eight-value local MLP cuts block storage $38.06\times$ ($5.87\times$ overall). More banks restore full rank at lower cost, yet only wider codes lower loss, and attention plus an MLP reverses from $+0.0056$ ahead at 10M targets to $0.0728$ behind at 100M. Factorizing tokens to 512 values and generating 256-value positions brings the model to 34.47M ($10.29\times$ below dense) within $0.0024\pm0.0069$ nats of stored tables: layers favor evolving codes with thin local adapters, positions tolerate tile decoders, and tokens favor global linear factors.
+\textbf{What structure do transformer weights actually need?}
+Pushing DAWG past tying separates four requirements. First, blocks combine an evolving shared basis with thin per-layer subspaces: tuned main DAWG (15.78M, $4.1032$) beats tuned rank-16 \tl{} (18.89M, $4.1812$) on all three seeds (under a larger search budget), with direct conditioning recovering most of the gain. Second, full rank is necessary, not sufficient: doubling banks at $d=4$ restores rank 1,024 in all 72 projections yet worsens loss, while eight-value codes lower NLL by 0.0666 nats at 7.94M block parameters ($38.06\times$). Third, a 2,048-parameter local MLP overtakes tile attention from 10M to 100M targets ($+0.0728$ nats). Fourth, blocks and positions tolerate tile generation while tokens favor a rank-512 linear subspace, reaching 34.47M ($10.29\times$ below dense) within $+0.0024\pm0.0069$ nats of stored tables.
 
 \clearpage
 \appendix

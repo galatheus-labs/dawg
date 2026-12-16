@@ -2001,14 +2001,17 @@
             What if the transformer<br /> <em>itself were predictable?</em></h1>
           <p class="lead">Read a sentence from left to right and you see a sequence of tokens.
             Follow one token through the transformer and you see a sequence of layers.</p>
-          <p class="reading">Every layer reads and writes the same set of features, yet neighboring
-            layers can learn very different weights. In our dense transformer, the attention output
-            matrices of adjacent layers had almost zero <a href="#weight-similarity">average cosine similarity</a>.</p>
-          <p class="reading"><strong>What if we trained the layers to be predictable from the start?</strong>
-            In DAWG, the Depth-Autoregressive Weight-Generating Transformer, a small network learns a
-            shared way to describe the weights and how that description changes with depth. The
-            transformer learns to predict tokens using the weights this generator can make. The same
-            loss teaches the generator which weights to make.</p>
+          <p class="reading">Every layer reads and writes the same 1,024-feature residual stream, yet
+            neighboring layers in our dense transformer had almost zero
+            <a href="#weight-similarity">average cosine similarity</a> (0.0010). Even so, simply
+            <strong>reusing one layer 24 times</strong> (weight tying) already learns a working language
+            model—a clue that dense layers look unrelated largely because nothing asked them to share coordinates.</p>
+          <p class="reading"><strong>What if we trained layers to evolve in shared coordinates from the
+            start—and used that generator to test what structure a transformer actually needs?</strong>
+            In DAWG, the Depth-Autoregressive Weight-Generating Transformer, a small network decodes short
+            tile codes through shared banks, updates them across depth, and pairs them with thin per-layer
+            subspaces. Once DAWG surpasses weight tying below a single layer’s parameter budget, its shared
+            coordinates expose where matrix rank, local nonlinearity and embedding geometry help or fail.</p>
           <ol class="questions">
             <li><a href="#hypernetwork">How can one generator give each layer a different job?</a></li>
             <li><a href="#codes">How small can the description of a layer get before prediction suffers?</a></li>
@@ -2534,28 +2537,30 @@
         </div>
         </details>
         <h3 class="above">How well do the generated layers predict the next token?</h3>
-        <p>We trained three models from scratch on the same 100 million prediction targets.
-          One stores every layer independently. One reuses a single layer 24 times.
-          The third generates all 24 layers from 16-value codes with no layer-specific weights.</p>
+        <p>We trained these models from scratch on the same 100 million prediction targets (seed 1234).
+          One stores 24 independent layers. One reuses a single layer 24 times. The other two generate all
+          24 layers without any layer-specific weights—either at one-block code capacity (64 values per tile,
+          FP32 generation) or with our compressed 16-value codes.</p>
         <p>We measure how much probability each model assigns to the correct next token on held-out text.
           We report the average negative log-likelihood (NLL) in nats per token. Lower is better.</p>
-        <div class="rank-flow baseline-result neutral">
-          <div><small>Independent layers</small><b>3.9996</b><small>302.31M block parameters</small></div>
-          <div><small>Reuse one layer</small><b>4.3096</b><small>12.60M block parameters</small></div>
-          <div><small>16-value generator alone</small><b>4.4691</b><small>3.29M block parameters</small></div>
+        <div class="rank-flow neutral">
+          <div><small>Independent layers</small><b>3.9996</b><small>302.31M block params<br>24 separate blocks</small></div>
+          <div><small>Reuse one layer</small><b>4.3096</b><small>12.60M block params<br>Identical at all 24 layers</small></div>
+          <div><small>Generator · 64 values</small><b>4.2998</b><small>13.16M block params<br>Matches tying · FP32</small></div>
+          <div><small>Generator · 16 values</small><b>4.4691</b><small>3.29M block params<br>3.82× smaller than tying</small></div>
         </div>
-        <p>At <strong>3.29M stored block parameters</strong>, the 16-value generator uses nearly four times
-          fewer parameters than even a single layer (and 91.76× fewer than 24 independent layers), at a cost
-          of 0.1595 nats against repeating one layer on this training seed. What if we spent a full
-          single-layer budget on wider codes instead? Even with <strong>64-value codes</strong> (13.16M block
-          parameters—slightly more than repeating one layer, using FP32 weight generation), loss on this seed
-          only reached <strong>4.2998</strong>.</p>
-        <p>Why isn’t a shared generator enough on its own? In both runs, neighboring attention output matrices
-          pointed in almost the same direction: their <a href="#weight-similarity">mean cosine similarity</a> was
-          <strong id="generatorCosine"></strong> at width 16 (and <strong id="generator64Cosine"></strong> at
-          width 64), compared with <strong id="denseCosine"></strong> for independent layers. Meanwhile, our
-          3.29M generator still leaves <strong>9.30M parameters of headroom</strong> below a single 12.60M
-          layer. Could we spend part of that saved budget letting each layer specialize?</p>
+        <p><strong>Why weight tying makes DAWG believable—and shows where pure generation stalls.</strong>
+          Repeating one 12.60M block 24 times already gets within 0.31 nats of 24 independent blocks because
+          every layer operates on the same residual stream. Given one block’s worth of code capacity
+          (<strong>64 values per tile</strong>, 13.16M block parameters), a pure generator lands right on
+          weight tying (<strong>4.2998 vs. 4.3096</strong>) without storing a single weight matrix directly—yet
+          neighboring attention output matrices stay nearly collinear (<a href="#weight-similarity">mean cosine
+          similarity</a> <strong id="generator64Cosine"></strong> vs. <strong id="denseCosine"></strong> for dense).</p>
+        <p>Compressing tile codes fourfold to <strong>16 values</strong> cuts the generator to
+          <strong>3.29M block parameters</strong> (loss <strong>4.4691</strong>, adjacent cosine
+          <strong id="generatorCosine"></strong>)—leaving <strong>9.30M parameters of headroom</strong>
+          below a single 12.60M tied block. What happens if we spend part of that saved budget letting each
+          layer specialize, and then push DAWG further to probe what structure a transformer actually needs?</p>
       </section>
       <section class="chapter" id="corrections">
         <div class="head"><span class="kicker">Part I / Layer-specific corrections</span>
@@ -3105,21 +3110,22 @@
       <section class="chapter" id="discussion">
         <div class="head"><span class="kicker">Discussion</span></div>
         <h2>How much of the transformer was predictable?</h2>
-        <p class="intro">We can train a transformer to work with weights that a smaller network can
-          generate. The useful way to share parameters depends on which part of the transformer we’re
-          building.</p>
+        <p class="intro">Weight tying makes shared coordinates across depth believable because every block
+          reads and writes the same residual stream. Generating weights in those shared coordinates lets us
+          surpass weight tying at smaller budgets—and exposes what structure different parts of a transformer
+          actually need.</p>
         <div class="rank-flow baseline-result" id="representationGuide">
-          <div><strong>Generate shared structure</strong>
-            <p>Carry tile codes forward to generate the layers. For positions, use separate codes
-              for each row and share the decoders across rows.</p>
-            <a href="#stack">How the codes evolve</a></div>
-          <div><strong>Let each layer specialize</strong>
-            <p>Add a low-rank correction to each generated matrix. Main also lets each layer adjust
-              the decoders of its feed-forward network.</p>
+          <div><strong>Evolving shared coordinates</strong>
+            <p>Full matrix rank is necessary, not sufficient: 8-value tile codes with a local per-tile MLP
+              beat full-rank 4-value banks and overtake cross-tile attention at 100M targets.</p>
+            <a href="#codes">Rank vs. tile capacity</a></div>
+          <div><strong>Low-rank layer subspaces</strong>
+            <p>Pure generators stall near weight tying, and fixed codes + adapters fall behind it. Pairing
+              evolving codes with thin adapters beats both Tied and Tied + LoRA.</p>
             <a href="#corrections">What the controls show</a></div>
-          <div><strong>Factorize token embeddings</strong>
-            <p>Use one projection across the vocabulary. In the short tests it predicted better than
-              decoding the same number of learned values in tiles.</p>
+          <div><strong>Manifolds vs. vocabulary lookup</strong>
+            <p>Sequence positions compress cleanly through tile decoders, whereas arbitrary vocabulary tokens
+              favor one global rank-512 linear subspace—cutting the whole model 10.29× to 34.47M.</p>
             <a href="#embeddings">Compare the tables</a></div>
         </div>
         <p>Every model in the next two tables keeps 24 layers and a 1,024-feature residual stream. Narrowing a transformer
