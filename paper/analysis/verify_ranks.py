@@ -9,7 +9,7 @@ import sys
 import numpy as np
 import torch
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT/'results'/'dawg_v4'
 sys.path.insert(0, str(ROOT))
 from weightlab import dawg_v4 as dawg

@@ -13,7 +13,7 @@ from tradeoffs import tradeoffs
 from confirmation import confirmation, confirmation_sources
 
 HERE = Path(__file__).resolve().parent
-RESULTS = HERE.parents[2] / "results"
+RESULTS = HERE.parents[1] / "results"
 PAGE = HERE.parent / "tutorial.html"
 
 

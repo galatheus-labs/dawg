@@ -13,7 +13,7 @@ from decoder_studies import decoder_studies
 
 HERE = Path(__file__).resolve().parent
 PUBLIC = HERE.parent
-DATA = HERE.parents[2] / "results"
+DATA = HERE.parents[1] / "results"
 EXT = DATA / "dawg_ext"
 ORIG = DATA / "dawg_original"
 runs = [json.loads(x) for x in (EXT / "runs.jsonl").read_text().splitlines()]

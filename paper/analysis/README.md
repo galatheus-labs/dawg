@@ -5,7 +5,7 @@
 
 ## Compare the studies
 
-The [adjacent-layer comparison](../tutorial.html#weight-similarity) uses training seed 1234, the only seed available for the generator-only model. For each of six models, [refresh_tutorial.py](refresh_tutorial.py) averages the 23 adjacent-pair measurements in [the archived results](../../../results/dawg_ext/runs.jsonl) separately for each of four projections. Cosine compares flattened matrices in their original coordinates. Relative change divides the Frobenius norm of the difference by that of the preceding matrix before averaging. No hidden-unit alignment is applied.
+The [adjacent-layer comparison](../tutorial.html#weight-similarity) uses training seed 1234, the only seed available for the generator-only model. For each of six models, [refresh_tutorial.py](refresh_tutorial.py) averages the 23 adjacent-pair measurements in [the archived results](../../results/dawg_ext/runs.jsonl) separately for each of four projections. Cosine compares flattened matrices in their original coordinates. Relative change divides the Frobenius norm of the difference by that of the preceding matrix before averaging. No hidden-unit alignment is applied.
 
 The [short-code analysis](short_codes.py) checks 24 evaluations at 611 steps. Within each seed it compares four code widths with and without a 32-unit residual MLP. The [cost comparison](tradeoffs.py) adds attention followed by an MLP at widths 4 and 16. Its six configurations share 12 runs with the short-code comparison. The [decoder studies](decoder_studies.py) also cover other MLP sizes, direct attention, position signals and discrete tile identifiers.
 
@@ -15,11 +15,11 @@ The same script checks the 54 embedding comparisons at 10M targets and the four 
 
 ## Verify projection ranks
 
-The paper and tutorial use [projection diagnostics](../../../results/dawg_v4/projection_ranks.csv) and [bank comparisons](../../../results/dawg_v4/banks/projection_ranks.csv). The analysis compares the input checkpoint hashes with the receipts and checks the singular-value cutoff. To repeat the SVDs, point the [reconstruction script](verify_ranks.py) at the directory containing one subdirectory per run. The calculation used Python 3.12, PyTorch 2.5.1 and NumPy 2.5.5.
+The paper and tutorial use [projection diagnostics](../../results/dawg_v4/projection_ranks.csv) and [bank comparisons](../../results/dawg_v4/banks/projection_ranks.csv). The analysis compares the input checkpoint hashes with the receipts and checks the singular-value cutoff. To repeat the SVDs, point the [reconstruction script](verify_ranks.py) at the directory containing one subdirectory per run. The calculation used Python 3.12, PyTorch 2.5.1 and NumPy 2.5.5.
 
 ```sh
-python3.12 paper/v4/analysis/verify_ranks.py "$DAWG_ARCHIVE"
-python3.12 paper/v4/analysis/verify_ranks.py "$DAWG_ARCHIVE" --banks
+python3.12 paper/analysis/verify_ranks.py "$DAWG_ARCHIVE"
+python3.12 paper/analysis/verify_ranks.py "$DAWG_ARCHIVE" --banks
 ```
 
 Both commands check SHA-256 digests and reconstruct the projections in FP64. They count singular values above 1e-10 times the largest for each matrix. The first writes 120 single-layer and nine stacked measurements from five checkpoints. The second writes 144 single-layer measurements from the six checkpoints that double either the code width or the decoder count.
@@ -29,10 +29,10 @@ Both commands check SHA-256 digests and reconstruct the projections in FP64. The
 Run from the repository root with Python 3.12 and Tectonic.
 
 ```sh
-python3 paper/v4/analysis/prepare.py
-python3 paper/v4/analysis/refresh_tutorial.py
-python3 paper/v4/analysis/refresh_tutorial.py --check
-cd paper/v4
+python3 paper/analysis/prepare.py
+python3 paper/analysis/refresh_tutorial.py
+python3 paper/analysis/refresh_tutorial.py --check
+cd paper
 tectonic main.tex
 ```
 
