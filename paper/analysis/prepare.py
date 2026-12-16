@@ -115,6 +115,7 @@ control = tie + "_lr6e4"
 small = "s24_dawg_sub1_recurrent"
 small_tuned = "s24_dawg_sub1_lr6e4_all2x"
 generator = "s24_share_iso_d64_r0_nores_gfp32"
+generator16 = "s24_dawg_d16_r0_b8"
 dense = "s24_dense"
 narrow = "s24_dense_w448_lr6e4"
 hybrid = "s12_dawg_d32_r16_b8"
@@ -220,17 +221,11 @@ for key1, key2 in [(tie, base), ("s24_tied_lr8", base), ("s24_tied", small), (tu
     d = paired(losses("paired", key1), losses("paired", key2))
     print(key1, key2, mean(d), stdev(d), d)
 
-# Figure 1 compares the same training seed at the default learning rates.
-bars = []
-for label, key in [("Dense", dense), ("Tied", "s24_tied"), ("Generator only", generator)]:
-    c = counts(key, "storage")
-    assert c["stored"] - c["stored_blocks"] == 52_513_792
-    bars.append(
-        rf"\StorageBar{{{2 - len(bars)}}}{{{label}}}"
-        rf"{{{c['stored_blocks'] / 1e6:.2f}}}{{{c['stored'] / 1e6:.2f}}}"
-        rf"{{{loss('storage', key):.4f}}}"
-    )
-tab("StorageBars", bars)
+# Tag the d=16 generator-only control reported in Section 4 and the tutorial.
+assert round(loss("comparison", generator16), 4) == 4.4691
+assert counts(generator16, "comparison")["stored_blocks"] == 3_294_656
+# Ensure the d=64 generator-only control keeps its storage tag in run-index.csv.
+counts(generator, "storage")
 
 ablation = []
 for label, prefix in [
@@ -257,7 +252,8 @@ tab("AblationRows", ablation)
 adj_rows = []
 for label, key in [
     ("Dense", dense),
-    ("DAWG, generator only", generator),
+    ("DAWG, 16-value generator", generator16),
+    ("DAWG, 64-value generator", generator),
     ("DAWG, compact, constant", "s24_dawg_sub1_none"),
     ("DAWG, compact", small),
     ("Tied + LoRA, rank 16, tuned", control),
@@ -552,6 +548,23 @@ assert round(mean(paired(b["nll"], a["nll"])),4) == .0065
 # Storage is compared to a dense stack with full tables. The loss control is
 # the same DAWG backbone trained with stored tables in the corresponding study.
 screen, joint = long["screen"], long["joint"]
+# Figure 1 summarizes the three-seed 100M progression from dense to whole-model DAWG.
+combined_blocks = joint[3]["dawgTotal"] - joint[3]["tokenParams"] - joint[3]["positionParams"] - 2048
+assert combined_blocks == 7_943_904
+figure1_items = [
+    ("Dense", counts(dense, "storage")["stored_blocks"], counts(dense, "storage")["stored"], mean(losses("storage", dense))),
+    ("Tied", counts("s24_tied", "storage")["stored_blocks"], counts("s24_tied", "storage")["stored"], mean(losses("storage", "s24_tied"))),
+    ("DAWG, compact", counts(small, "storage")["stored_blocks"], counts(small, "storage")["stored"], mean(losses("storage", small))),
+    ("DAWG, main", counts(tuned, "storage")["stored_blocks"], counts(tuned, "storage")["stored"], mean(losses("storage", tuned))),
+    ("DAWG, combined", combined_blocks, joint[3]["dawgTotal"], mean(joint[3]["dawg"])),
+]
+tab(
+    "StorageBars",
+    [
+        rf"\StorageBar{{{4 - idx}}}{{{label}}}{{{blk / 1e6:.2f}}}{{{tot / 1e6:.2f}}}{{{nll:.4f}}}"
+        for idx, (label, blk, tot, nll) in enumerate(figure1_items)
+    ],
+)
 tab("EmbeddingRows", [
     (r["token"], r["position"], f'{r["dawgTotal"]/1e6:.2f}',
      rf'{DENSE/r["dawgTotal"]:.2f}$\times$', estimate(r["dawg"]),

@@ -133,7 +133,7 @@ ledger,dawg_ext/runs.jsonl#s12_tied_lr1e3__s1234,full
 ledger,dawg_ext/runs.jsonl#s12_tied_lr6e4__s1234,full
 ledger,dawg_ext/runs.jsonl#s1p3b_dawg_d16_r32_b8_mlp__s1234,nonfinite
 hardware,dawg_ext/runs.jsonl#s1p3b_dawg_d16_r32_b8_mlp_wn_gfp32__s1234,full
-ledger,dawg_ext/runs.jsonl#s24_dawg_d16_r0_b8__s1234,full
+adjacent / comparison,dawg_ext/runs.jsonl#s24_dawg_d16_r0_b8__s1234,full
 ledger,dawg_ext/runs.jsonl#s24_dawg_d16_sdiag128__s1234,full
 ledger,dawg_ext/runs.jsonl#s24_dawg_d16_sdiag128__s7,nonfinite
 ledger,dawg_ext/runs.jsonl#s24_dawg_d16_sdiag128_gfp32__s7,nonfinite
@@ -147,9 +147,9 @@ transition,dawg_ext/runs.jsonl#s24_dawg_dr07_direct__s1234,full
 transition,dawg_ext/runs.jsonl#s24_dawg_dr07_direct__s2025,full
 transition,dawg_ext/runs.jsonl#s24_dawg_dr07_direct__s7,full
 rates,dawg_ext/runs.jsonl#s24_dawg_dr07_lr1e3_all2x__s1234,full
-adjacent / comparison / depth / exchange / paired / rates,dawg_ext/runs.jsonl#s24_dawg_dr07_lr6e4_all2x__s1234,full
-comparison / paired,dawg_ext/runs.jsonl#s24_dawg_dr07_lr6e4_all2x__s2025,full
-comparison / paired,dawg_ext/runs.jsonl#s24_dawg_dr07_lr6e4_all2x__s7,full
+adjacent / comparison / depth / exchange / paired / rates / storage,dawg_ext/runs.jsonl#s24_dawg_dr07_lr6e4_all2x__s1234,full
+comparison / paired / storage,dawg_ext/runs.jsonl#s24_dawg_dr07_lr6e4_all2x__s2025,full
+comparison / paired / storage,dawg_ext/runs.jsonl#s24_dawg_dr07_lr6e4_all2x__s7,full
 rates,dawg_ext/runs.jsonl#s24_dawg_dr07_lr6e4_glr2e-2__s1234,full
 quantization / rates,dawg_ext/runs.jsonl#s24_dawg_dr07_lr6e4_glr2e-2_alr2e-2__s1234,full
 rates,dawg_ext/runs.jsonl#s24_dawg_dr07_lr6e4_glr4e-2_alr3e-2__s1234,full
@@ -181,16 +181,16 @@ comparison,dawg_ext/runs.jsonl#s24_dawg_sub1_lr6e4_all2x__s1234,full
 adjacent / transition,dawg_ext/runs.jsonl#s24_dawg_sub1_none__s1234,full
 transition,dawg_ext/runs.jsonl#s24_dawg_sub1_none__s2025,full
 transition,dawg_ext/runs.jsonl#s24_dawg_sub1_none__s7,full
-adjacent / budget / comparison / paired / transition,dawg_ext/runs.jsonl#s24_dawg_sub1_recurrent__s1234,full
-comparison / paired / transition,dawg_ext/runs.jsonl#s24_dawg_sub1_recurrent__s2025,full
-comparison / paired / transition,dawg_ext/runs.jsonl#s24_dawg_sub1_recurrent__s7,full
+adjacent / budget / comparison / paired / storage / transition,dawg_ext/runs.jsonl#s24_dawg_sub1_recurrent__s1234,full
+comparison / paired / storage / transition,dawg_ext/runs.jsonl#s24_dawg_sub1_recurrent__s2025,full
+comparison / paired / storage / transition,dawg_ext/runs.jsonl#s24_dawg_sub1_recurrent__s7,full
 ledger,dawg_ext/runs.jsonl#s24_dawg_sub1_xattn__s1234,full
 ledger,dawg_ext/runs.jsonl#s24_dawg_sub1_xattn__s7,full
 ledger,dawg_ext/runs.jsonl#s24_dawg_sub1_xdattn__s1234,deferred
 baseline search,dawg_ext/runs.jsonl#s24_dense_1layer__s1234,full
 adjacent / baseline search / comparison / hardware / paired / quantization / storage,dawg_ext/runs.jsonl#s24_dense__s1234,full
-comparison / paired,dawg_ext/runs.jsonl#s24_dense__s2025,full
-comparison / paired,dawg_ext/runs.jsonl#s24_dense__s7,full
+comparison / paired / storage,dawg_ext/runs.jsonl#s24_dense__s2025,full
+comparison / paired / storage,dawg_ext/runs.jsonl#s24_dense__s7,full
 baseline search,dawg_ext/runs.jsonl#s24_dense_lr6e4__s1234,full
 baseline search,dawg_ext/runs.jsonl#s24_dense_w192__s1234,full
 baseline search,dawg_ext/runs.jsonl#s24_dense_w224__s1234,full
@@ -228,8 +228,8 @@ ledger,dawg_ext/runs.jsonl#s24_share_seq2__s1234,full
 probes,dawg_ext/runs.jsonl#s24_share_seq2_w720__s1234,full
 ledger,dawg_ext/runs.jsonl#s24_share_seq4_w512__s1234,full
 baseline search / comparison / paired / storage,dawg_ext/runs.jsonl#s24_tied__s1234,full
-comparison / paired,dawg_ext/runs.jsonl#s24_tied__s2025,full
-comparison / paired,dawg_ext/runs.jsonl#s24_tied__s7,full
+comparison / paired / storage,dawg_ext/runs.jsonl#s24_tied__s2025,full
+comparison / paired / storage,dawg_ext/runs.jsonl#s24_tied__s7,full
 baseline search / comparison / hardware / paired,dawg_ext/runs.jsonl#s24_tied_lr16__s1234,full
 comparison / paired,dawg_ext/runs.jsonl#s24_tied_lr16__s2025,full
 comparison / paired,dawg_ext/runs.jsonl#s24_tied_lr16__s7,full
