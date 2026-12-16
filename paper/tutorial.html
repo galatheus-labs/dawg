@@ -4,6 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>DAWG · What if the transformer itself were predictable?</title>
+    <meta name="description" content="Interactive research tutorial for the Depth-Autoregressive Weight-Generating Transformer (DAWG): generating 24 transformer layers and compact embeddings with 10.29× fewer stored parameters." />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="DAWG · What if the transformer itself were predictable?" />
+    <meta property="og:description" content="Follow a learned tile code across 24 transformer layers, explore the rank limit of short codes, and compare 10.29× whole-model compression on FineWeb-Edu." />
+    <meta property="og:url" content="https://galatheus-labs.github.io/dawg/paper/tutorial.html" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="DAWG · What if the transformer itself were predictable?" />
+    <meta name="twitter:description" content="Interactive research tutorial and paper on generating transformer weights across depth instead of storing independent layers." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f8f8f3'/%3E%3Cg transform='translate(7 7) skewX(-22)'%3E%3Crect x='4' y='0' width='18' height='4.5' rx='1' fill='%23dc7543'/%3E%3Crect x='4' y='7' width='18' height='4.5' rx='1' fill='%23006d69'/%3E%3Crect x='4' y='14' width='18' height='4.5' rx='1' fill='%23006d69'/%3E%3C/g%3E%3C/svg%3E" />
     <style>
       :root {
         --ink: #142f3d;
@@ -642,7 +651,7 @@
       td {
         white-space: nowrap;
       }
-      tbody tr:last-child td {
+      tbody tr:last-child > * {
         border-bottom: 0;
       }
       tr.special {
@@ -1423,8 +1432,18 @@
         nav .links a,nav .paper {font-size:13px}
         nav .paper {padding-inline:9px}
       }
+      .mobile-menu {display:none}
       @media(max-width:900px){
         .links {display:none}
+        .mobile-menu {display:block;position:relative;border:0;padding:0;margin:0 0 0 auto}
+        .mobile-menu summary {list-style:none;font-size:13px;font-weight:550;color:var(--ink);border:1px solid #a6bbb6;padding:6px 11px;border-radius:7px;background:white;user-select:none}
+        .mobile-menu summary::-webkit-details-marker {display:none}
+        .mobile-menu summary::after {content:" ▾";color:var(--teal)}
+        .mobile-menu[open] summary {background:var(--ink);color:white;border-color:var(--ink)}
+        .mobile-menu[open] summary::after {content:" ▴";color:#87dcd0}
+        .mobile-menu div {position:absolute;right:0;top:calc(100% + 8px);min-width:210px;background:white;border:1px solid var(--divider);border-radius:10px;padding:6px;box-shadow:0 10px 26px #142f3d26;display:grid;gap:2px;z-index:20}
+        .mobile-menu a {text-decoration:none;color:var(--ink);font-size:14px;font-weight:550;padding:8px 11px;border-radius:6px}
+        .mobile-menu a:hover,.mobile-menu a.active {background:var(--ice);color:var(--teal)}
       }
       .short-link {
         display: flex;
@@ -1444,6 +1463,7 @@
       #short-codes h4 {margin: 0 0 11px; font: 400 24px/1.1 var(--serif); letter-spacing: -.02em}
       #short-codes .intro {max-width: 83ch; margin-bottom: 20px}
       .short-switches {display: flex; align-items: end; gap: 14px 38px; flex-wrap: wrap}
+      p + .short-switches, details + .model-links {margin-top: 18px}
       .short-switches .mini {display: block; margin-bottom: 5px}
       .short-switches .tabs {display: flex}
       .short-switches .tabs button {min-width: 68px}
@@ -1486,7 +1506,7 @@
       .short-verdict {margin-top: 13px; font-size: 15px}
       .short-protocol {padding-top: 18px; margin: 23px 0 17px; border-top: 1px solid var(--divider); color: var(--quiet); font-size: 15px}
       .short-protocol strong {color: var(--ink)}
-      #shortAnnouncement {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
+      .sr-only, #shortAnnouncement {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap}
       @media (max-width: 850px) {
         .short-columns {grid-template-columns: 1fr}
         .short-flow {gap: 7px}
@@ -1511,6 +1531,7 @@
       .decoder-study h3 {font-size: clamp(26px,3.3vw,38px)}
       .decoder-study .intro {max-width: 85ch}
       .decoder-study h4 {margin: 0 0 12px; font: 400 24px/1.15 var(--serif); letter-spacing: -.02em}
+      .decoder-study :is(p, .rank-flow, .experiment-scroll, details) + h4 {margin-top: 24px}
       .decoder-study .head {flex-wrap: wrap}
       .decoder-study .tabs {display: flex; margin-bottom: 15px; max-width: 100%}
       .decoder-study .tabs button {padding: 6px 11px; font-size: 14px}
@@ -1535,7 +1556,17 @@
       .rank-meter i {display:block; height:100%; background:var(--teal)}
       .chapter .rank-flow b {font-size:clamp(16px,2.1vw,23px)}
       #widthExperiment {display:flex;flex-wrap:wrap; width:fit-content}
-      .experiment-scroll {overflow-x:auto}
+      .experiment-scroll {
+        overflow-x:auto;
+        background:
+          linear-gradient(to right,white 30%,rgba(255,255,255,0)),
+          linear-gradient(to left,white 30%,rgba(255,255,255,0)) 100% 0,
+          radial-gradient(farthest-side at 0 50%,rgba(20,47,61,.15),transparent),
+          radial-gradient(farthest-side at 100% 50%,rgba(20,47,61,.15),transparent) 100% 0;
+        background-repeat:no-repeat;
+        background-size:28px 100%,28px 100%,9px 100%,9px 100%;
+        background-attachment:local,local,scroll,scroll;
+      }
       .experiment-scroll table {min-width:610px}
       #widthExperiment button {flex:auto}
       .experiment-scroll .selected {background:var(--ice)}
@@ -1640,7 +1671,7 @@
       #frontier .tabs,#bankLimit .tabs,#useWeights .tabs {max-width:100%}
       @media(max-width:940px) {
         #frontier .cost-layout {grid-template-columns:minmax(0,1fr);gap:22px}
-        #costTabs button, #rankChoices button, #policy button {font-size:13px;padding:6px 9px}
+        #costTabs button, #rankChoices button, #inferencePolicy button {font-size:13px;padding:6px 9px}
       }
       @media(max-width:760px) {
         .cost-stats,.rank-flow {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1750,11 +1781,19 @@
         #whole-model .short-switches .tabs {width:fit-content}
         .joint-counts {font-size:12px}
       }
+      #longRanks, #longDesign table {min-width:0}
+      #longRanks .sorted {color:var(--teal);font-weight:650;background:#eef7f4}
       #longRanks button.pick-long {font:inherit;background:none;border:0;color:var(--teal);padding:3px;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
       #longRanks tbody tr {cursor:pointer}
       #longRanks tbody tr:hover {background:#f2f7f5}
       #longOrder {flex-wrap:wrap}
       #longDesign h3 {font-size:23px}
+      @media(max-width:640px) {
+        #longRanks, #longDesign table {min-width:305px}
+        #longRanks :is(th,td), #longDesign :is(th,td) {font-size:11.5px;padding:7px 3px}
+        #longRanks td:first-child {max-width:112px}
+        #longRanks button.pick-long {padding:1px 0;line-height:1.25;white-space:normal}
+      }
       #widthExperiment {margin-top:16px}
       .lesson {padding:15px 19px;background:var(--ice);border-left:3px solid var(--teal);margin:20px 0 0}
       .lesson-panel {margin-top:22px}
@@ -1936,6 +1975,13 @@
           <a href="#hypernetwork">Two networks</a><a href="#generate">One tile</a><a href="#block">One layer</a><a href="#stack">Many layers</a>
           <a href="#codes">Code width</a><a href="#embeddings">Embeddings</a><a href="#discussion">Discussion</a>
         </div>
+        <details class="mobile-menu" id="mobileMenu">
+          <summary>Sections</summary>
+          <div>
+            <a href="#hypernetwork">Two networks</a><a href="#generate">One tile</a><a href="#block">One layer</a><a href="#stack">Many layers</a>
+            <a href="#codes">Code width</a><a href="#embeddings">Embeddings</a><a href="#discussion">Discussion</a><a href="#further">Interactive appendix</a>
+          </div>
+        </details>
         <a class="paper" href="main.pdf">Read the paper ↗</a>
       </nav>
       <div id="progress"></div>
@@ -3584,7 +3630,7 @@
         <h2>How often do we generate the weights?</h2>
         <p>A generated layer can serve many token positions. That helps explain why an increase in
           generator arithmetic need not translate into the same increase in end-to-end training time.</p>
-        <div class="tabs" id="policy" aria-label="Inference strategy"></div>
+        <div class="tabs" id="inferencePolicy" aria-label="Inference strategy"></div>
         <p id="policyNote" aria-live="polite"></p>
         <p class="note">These are deployment options. Measuring first-token latency, decoding throughput,
           peak inference memory and accelerator energy use requires separate benchmarks.</p>
@@ -4648,8 +4694,7 @@
             const decoder = assignments[tile];
             if (!el.hasAttribute("data-bank")) {
               el.dataset.bank = decoder;
-              el.innerHTML = `<b>${tile}</b><small>${decoder}</small>`;
-              el.setAttribute("aria-label", `Tile ${tile}, decoder ${decoder}. ${el.title}`);
+              el.innerHTML = `<b>${tile}</b><small>${decoder}</small><span class="sr-only">, ${el.title}</span>`;
             }
             el.classList.toggle("peer", tile !== k && decoder === bank);
             el.setAttribute("aria-pressed", String(tile === k));
@@ -4717,7 +4762,8 @@
           row.append(cell);
           if(j<3) {
             const sample=cell.cloneNode();
-            sample.innerHTML=`<b>Tile ${j}</b><span>${64*j}–${64*j+63}</span><i></i>`;
+            sample.removeAttribute("aria-label");
+            sample.innerHTML=`<b>Tile ${j}</b><span><span class="sr-only">columns </span>${64*j}–${64*j+63}</span><i></i>`;
             sample.onclick=cell.onclick;
             zoom.append(sample);
           }
@@ -5372,11 +5418,13 @@
           }),
       );
       $("preset").onchange = (e) => {
-        bits = [
+        const choice = [
           [6, 5, 5, 3],
           [5, 5, 5, 5],
           [16, 16, 16, 16],
         ][e.target.selectedIndex];
+        if (!choice) return;
+        bits = choice.slice();
         storage();
       };
       tabs("scope", ["Blocks", "Whole model"], 1, storage);
@@ -5691,7 +5739,7 @@
         }
         const rows=data.map(r=>{
           const row=document.createElement("tr");
-          row.innerHTML=`<td><button><span class="letter">${r.key}</span>${title(r)}</button></td><td></td><td>${fmt(r.loss,5)}</td>`;
+          row.innerHTML=`<td><button type="button"><span class="letter">${r.key}</span> ${title(r)}<span class="sr-only"></span></button></td><td></td><td>${fmt(r.loss,5)}</td>`;
           row.onclick=()=>choose(r);
           return row;
         });
@@ -5711,7 +5759,7 @@
             const row=rows[r.id];
             row.cells[1].textContent=format(r[k]);
             row.querySelector(".letter").classList.toggle("efficient",efficient(r));
-            row.querySelector("button").setAttribute("aria-label",name(r)+(efficient(r)?", on the frontier":""));
+            row.querySelector(".sr-only").textContent=efficient(r)?", on the frontier":"";
             body.append(row);
           }
         }
@@ -5759,12 +5807,16 @@
         const longRows = confirmation.rows;
         let longSelection=longRows[2];
         function rankLong() {
+          const activeCol=state.longOrder+1;
           const key=[r=>avg(r.nll),r=>r.block,r=>r.macs,r=>Math.max(...r.peak),r=>avg(r.elapsed)][state.longOrder];
           const rows=longRows.slice().sort((a,b)=>key(a)-key(b));
           const label=r=>`${r.label} · d${r.width}${r.banks?" · "+r.banks+" banks":""}`;
           html("longRanks",studyTable(["Decoder · width","NLL","Blocks","MACs","Peak GB","Minutes"],
-            rows.map(r=>[`<button class="pick-long" aria-pressed="${r===longSelection}">${label(r)}</button>`,
+            rows.map(r=>[`<button class="pick-long" type="button" aria-pressed="${r===longSelection}">${label(r)}</button>`,
               fmt(avg(r.nll)),mil(r.block),fmt(r.macs/1e9,2),fmt(Math.max(...r.peak)/1e9,2),fmt(avg(r.elapsed)/60,1)])));
+          for (const tr of $("longRanks").querySelectorAll("tr")) {
+            if (tr.cells[activeCol]) tr.cells[activeCol].classList.add("sorted");
+          }
           const select=r=>{
             longSelection=r;
             for(const [i,tr] of Array.from($("longRanks").tBodies[0].rows).entries()){
@@ -5773,7 +5825,7 @@
               tr.querySelector("button").setAttribute("aria-pressed",selected);
               tr.onclick=()=>select(rows[i]);
             }
-            html("longDesign", `<h3>${label(r)}</h3><div class="experiment-scroll"><table class="trial-table">`+
+            html("longDesign", `<h3>${label(r)}</h3><div class="experiment-scroll" tabindex="0" aria-label="Per-seed measurements for ${label(r)}"><table class="trial-table" aria-label="Per-seed 100M validation and resource measurements">`+
               studyTable(["Seed","GPU","NLL","Peak GB","Minutes"],seeds.map((seed,i)=>[seed,"RTX "+r.devices[i],fmt(r.nll[i]),fmt(r.peak[i]/1e9,3),fmt(r.elapsed[i]/60,1)]))+'</table></div>');
           };
           select(longSelection);
@@ -5798,31 +5850,49 @@
         });
         const stacked=projectionRanks.filter(r=>r.stacks.length);
         $("rankEvidence").textContent=`We measured rank ${stacked[0].stacks[0]} in all ${stacked.length*3} stacks across ${stacked.length} trained four-value models. We reconstructed weights in FP64 and counted singular values above 10⁻¹⁰ times the largest. The role of this constraint in the longer-training loss gap remains a hypothesis.`;
-        tabs("policy",["Generate once","Stream by layer","Cache some layers"],0,()=>{
+        tabs("inferencePolicy",["Generate once","Stream by layer","Cache some layers"],0,()=>{
           $("policyNote").textContent=[
             "Generate all 24 blocks once, then reuse them for every token. This pays the generation cost once and keeps the dense stack in memory.",
             "Generate a block, apply it and release its weights. Each new pass through the stack repeats the generation work. A single pass can process many tokens together.",
             "Keep selected blocks resident and regenerate the others. Skipping a cached block’s decoder still requires advancing the tile codes unless we also save the relevant states."
-          ][state.policy];
+          ][state.inferencePolicy];
         });
       }
+      let savedMainScroll = 0, savedMainHash = location.hash, currentHash = location.hash, explicitReturn = false;
+      addEventListener("scroll", () => {
+        if ($("appendix").hidden) savedMainScroll = scrollY;
+      }, {passive: true});
+      document.addEventListener("click", event => {
+        const mobile = $("mobileMenu");
+        if (mobile && mobile.open && (event.target.closest("#mobileMenu a") || !event.target.closest("#mobileMenu"))) {
+          mobile.open = false;
+        }
+        const link = event.target.closest("#appendix a[href^='#'], #toTop");
+        if (!link || $("appendix").hidden) return;
+        const href = link.getAttribute("href") || "";
+        if (href !== "#tradeoffs" && !href.startsWith("#architecture-")) explicitReturn = true;
+      });
       function showRoute() {
         if (chartObserver) chartObserver.disconnect();
         const costs = location.hash === "#tradeoffs";
+        const index = variants.findIndex(([,slug]) => location.hash === "#architecture-" + slug);
+        const appendix = costs || index >= 0;
+        const entering = appendix && $("appendix").hidden;
+        const returning = !$("appendix").hidden && !appendix;
+        const backToSaved = returning && !explicitReturn && location.hash === savedMainHash;
+        if (entering) savedMainHash = currentHash;
         const anchor = $(location.hash.slice(1));
-        if (anchor && $("top").contains(anchor)) {
+        if (!backToSaved && anchor && $("top").contains(anchor)) {
           let opened = false;
           for (let el = anchor; el; el = el.parentElement) {
             if (el.tagName === "DETAILS" && !el.open) { el.open = true; opened = true; }
           }
           if (opened) requestAnimationFrame(() => anchor.scrollIntoView({block:"start",behavior:"instant"}));
         }
-        const index = variants.findIndex(([,slug]) => location.hash === "#architecture-" + slug);
-        const appendix = costs || index >= 0;
-        const returning = !$("appendix").hidden && !appendix;
         $("top").hidden = appendix;
         $("appendix").hidden = !appendix;
         document.querySelector("header .links").hidden = appendix;
+        $("mobileMenu").hidden = appendix;
         $("toTop").textContent = appendix ? "Tutorial ↑" : "Back to top ↑";
         if (appendix) {
           if (costs) {
@@ -5837,10 +5907,21 @@
           $("appendix").querySelector("h1").focus({preventScroll:true});
         } else if (returning) {
           document.title = tutorialTitle;
-          const target = $(location.hash.slice(1)) || $("comparison");
-          target.scrollIntoView({behavior:"instant",block:"start"});
-          if (target === $("comparison")) $("model").children[state.model].focus({preventScroll:true});
+          if (backToSaved) {
+            window.scrollTo({top: savedMainScroll, behavior:"instant"});
+          } else {
+            const id = location.hash.slice(1);
+            const target = !id || id === "top" ? null : $(id);
+            if (target) {
+              target.scrollIntoView({behavior:"instant",block:"start"});
+              if (target === $("comparison")) $("model").children[state.model].focus({preventScroll:true});
+            } else {
+              window.scrollTo({top:0, behavior:"instant"});
+            }
+          }
+          explicitReturn = false;
         }
+        currentHash = location.hash;
       }
       addEventListener("hashchange", showRoute);
       showRoute();
@@ -5851,7 +5932,7 @@
         for (const el of document.querySelectorAll(".chapter"))
           if (el.getClientRects().length && el.getBoundingClientRect().top < innerHeight * 0.36) active = el.id;
         document
-          .querySelectorAll(".links a")
+          .querySelectorAll(".links a, .mobile-menu a")
           .forEach((a) => a.classList.toggle("active", a.hash === "#" + active));
       }
       addEventListener("scroll", progress, { passive: true });
