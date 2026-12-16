@@ -1,0 +1,12 @@
+{
+  "checkpoint": "build/gpt2s_seeds_10m/l32_lr16__s7/final.pt",
+  "data": "build/gpt2_tokens",
+  "context": 128,
+  "windows": 7812,
+  "tokens": 999936,
+  "val_nll": 5.4195934611592484,
+  "val_ppl": 225.78731252884586,
+  "amp_mode": "fp16",
+  "stored_block_params": 6130944,
+  "block_parameter_ratio": 13.872980082675685
+}

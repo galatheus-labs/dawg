@@ -1,0 +1,8 @@
+# Install a CUDA or ROCm PyTorch 2.5+ build matching your GPU first, then:
+torch>=2.5,<3
+numpy>=1.26,<3
+tiktoken>=0.8,<1
+huggingface_hub>=0.27,<1
+pyarrow>=16,<25
+datasets>=3,<5
+transformers>=4.48,<5

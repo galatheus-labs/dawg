@@ -1,0 +1,12 @@
+{
+  "checkpoint": "build/gpt2s_seeds_10m/tied__s7/final.pt",
+  "data": "build/gpt2_tokens",
+  "context": 128,
+  "windows": 7812,
+  "tokens": 999936,
+  "val_nll": 5.489550040431103,
+  "val_ppl": 242.14822543005104,
+  "amp_mode": "fp16",
+  "stored_block_params": 7087872,
+  "block_parameter_ratio": 12.0
+}

@@ -1,0 +1,220 @@
+{
+  "model": {
+    "vocab": 50257,
+    "context": 1024,
+    "width": 1024,
+    "heads": 16,
+    "layers": 24,
+    "mode": "latent",
+    "history": 1,
+    "seeds": 1,
+    "tile": 64,
+    "latent": 32,
+    "predictor_hidden": 256,
+    "correction": 0,
+    "depth_key": true,
+    "nonlinear_decoder": false,
+    "checkpoint_blocks": true,
+    "transition_norm": false,
+    "conv_kernel": 0,
+    "low_rank": 0,
+    "attn_low_rank": 12,
+    "qkv_low_rank": 10,
+    "mlp_low_rank": 0,
+    "transition_layers": 2,
+    "decoder_banks": 8,
+    "lora_alpha": 16.0,
+    "decoder_residual": "mlp"
+  },
+  "train": {
+    "cmd": "train",
+    "out": "/data/dawg_asym_lowrank/build/gpt3m_355m_100m_decres/m355_100m_dr05_zffn_iso_d32_q10_a12_m0_mlp",
+    "data": "/data/dawg_asym_lowrank/build/gpt2_tokens",
+    "synthetic": false,
+    "preset": "gpt2-small",
+    "mode": "latent",
+    "device": "cuda",
+    "amp": "fp16",
+    "vocab": 50257,
+    "context": 1024,
+    "width": 1024,
+    "heads": 16,
+    "layers": 24,
+    "history": 1,
+    "seeds": 1,
+    "tile": 64,
+    "latent": 32,
+    "predictor_hidden": 256,
+    "correction": 0,
+    "conv_kernel": 0,
+    "low_rank": 0,
+    "attn_low_rank": 12,
+    "qkv_low_rank": 10,
+    "mlp_low_rank": 0,
+    "transition_layers": 2,
+    "decoder_banks": 8,
+    "steps": 6104,
+    "batch": 8,
+    "accum": 2,
+    "eval_every": 250,
+    "eval_batches": 8,
+    "warmup": 200,
+    "seed": 1234,
+    "lr": 0.0003,
+    "generator_lr": 0.01,
+    "transition_lr": 0.0005,
+    "low_rank_lr": 0.01,
+    "weight_decay": 0.01,
+    "generator_weight_decay": -1.0,
+    "transition_weight_decay": -1.0,
+    "low_rank_weight_decay": -1.0,
+    "lora_alpha": 16.0,
+    "clip": 1.0,
+    "decoder_residual": "mlp",
+    "depth_key": true,
+    "nonlinear_decoder": false,
+    "transition_norm": false,
+    "checkpoint_blocks": true,
+    "scale_matched_wd": false,
+    "skip_nonfinite_grads": true,
+    "ablate": true,
+    "func": null
+  },
+  "counts": {
+    "stored": 61456256,
+    "dense_equivalent": 354823168,
+    "stored_blocks": 8942464,
+    "dense_blocks": 302309376,
+    "shared": 52513792,
+    "block_parameter_ratio": 33.80604898157823,
+    "total_parameter_ratio": 5.773589071224905,
+    "raw_parameter_bytes": 245825024,
+    "seed_parameters": 6298112,
+    "correction_parameters": 0,
+    "low_rank_parameters": 1572864,
+    "low_rank_by_family": {
+      "qkv_w": 983040,
+      "attn_w": 589824
+    },
+    "decoder_residual_parameters": 786432,
+    "decoder_residual_by_family": {
+      "up_w": 393216,
+      "down_w": 393216
+    },
+    "decoder_parameters": 868352,
+    "generator_parameters": 1071488
+  },
+  "optimizer_groups": [
+    {
+      "name": "base",
+      "lr": 0.0003,
+      "weight_decay": 0.01,
+      "num_tensors": 4,
+      "num_params": 52513792
+    },
+    {
+      "name": "seed_decoder",
+      "lr": 0.01,
+      "weight_decay": 0.01,
+      "num_tensors": 26,
+      "num_params": 7166464
+    },
+    {
+      "name": "transition",
+      "lr": 0.0005,
+      "weight_decay": 0.01,
+      "num_tensors": 48,
+      "num_params": 203136
+    },
+    {
+      "name": "low_rank",
+      "lr": 0.01,
+      "weight_decay": 0.01,
+      "num_tensors": 4,
+      "num_params": 1572864
+    }
+  ],
+  "resolved_amp": "fp16",
+  "device_info": {
+    "device": "cuda",
+    "backend": "cuda",
+    "torch_version": "2.5.1+cu124",
+    "hip_version": null,
+    "cuda_version": "12.4",
+    "name": "NVIDIA GeForce RTX 4070 Ti",
+    "gcn_arch": null,
+    "total_memory_bytes": 12450922496,
+    "native_bf16": true,
+    "recommended_amp": "bf16",
+    "recommended_model_dtype": "bfloat16"
+  },
+  "data_provenance": {
+    "documents": {
+      "train": 95743,
+      "val": 1042
+    },
+    "dtype": "<u2",
+    "eos_id": 50256,
+    "format": "weightlab-gpt2-data-v1",
+    "request": {
+      "budgets": {
+        "train": 100000000,
+        "val": 1000000
+      },
+      "local_jsonl": [],
+      "revision_requested": "main",
+      "sample": "sample-10BT",
+      "source": "fineweb",
+      "split_seed": 1234,
+      "validation_bps": 100
+    },
+    "source": {
+      "files": [
+        "sample/10BT/000_00000.parquet",
+        "sample/10BT/001_00000.parquet",
+        "sample/10BT/002_00000.parquet",
+        "sample/10BT/003_00000.parquet",
+        "sample/10BT/004_00000.parquet",
+        "sample/10BT/005_00000.parquet",
+        "sample/10BT/006_00000.parquet",
+        "sample/10BT/007_00000.parquet",
+        "sample/10BT/008_00000.parquet",
+        "sample/10BT/009_00000.parquet",
+        "sample/10BT/010_00000.parquet",
+        "sample/10BT/011_00000.parquet",
+        "sample/10BT/012_00000.parquet",
+        "sample/10BT/013_00000.parquet"
+      ],
+      "kind": "fineweb",
+      "license": "ODC-By-1.0",
+      "repo": "HuggingFaceFW/fineweb-edu",
+      "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+      "sample": "sample-10BT"
+    },
+    "split_policy": "BLAKE2b exact-text hash; document-level split, no near-dedup",
+    "splits": {
+      "train": {
+        "file": "train.npy",
+        "max_id": 50256,
+        "min_id": 0,
+        "payload_bytes": 200000000,
+        "sha256_uint16_le": "6ddd7c560dacbf2222b2cf313303b5af3459c1590fa8652efd8184fd42461f7b",
+        "tokens": 100000000
+      },
+      "val": {
+        "file": "val.npy",
+        "max_id": 50256,
+        "min_id": 0,
+        "payload_bytes": 2000000,
+        "sha256_uint16_le": "d7c0bc4dfad4d6c5744b420648303e7e5eaa7a12bfcfcaeba5ab7687a81dfe33",
+        "tokens": 1000000
+      }
+    },
+    "tokenizer": "gpt2",
+    "tokenizer_version": "0.14.0",
+    "vocab": 50257
+  },
+  "train_data_tokens": 100000000,
+  "val_data_tokens": 1000000,
+  "sampling": "uniform random windows with replacement"
+}

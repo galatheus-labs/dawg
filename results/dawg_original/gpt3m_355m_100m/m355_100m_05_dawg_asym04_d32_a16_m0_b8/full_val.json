@@ -1,0 +1,12 @@
+{
+  "checkpoint": "/data/dawg_asym_lowrank/build/gpt3m_355m_100m/m355_100m_05_dawg_asym04_d32_a16_m0_b8/final.pt",
+  "data": "/data/dawg_asym_lowrank/build/gpt2_tokens",
+  "context": 1024,
+  "windows": 976,
+  "tokens": 999424,
+  "val_nll": 4.375695298929683,
+  "val_ppl": 79.49509319434934,
+  "amp_mode": "fp16",
+  "stored_block_params": 8942464,
+  "block_parameter_ratio": 33.80604898157823
+}

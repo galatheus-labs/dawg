@@ -1,0 +1,484 @@
+analysis,source_relative_to_results,outcome
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_attn__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_bf16__s1234,nonfinite
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_bf16_genfp32__s1234,nonfinite
+transition,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_direct__s1234,full
+transition,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_direct__s2025,full
+transition,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_direct__s7,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_fp16_genfp32__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_lr1e3_glr2e-2__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_lr1e3_glr2e-2_alr3e-2__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_lr6e4_all2x__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_lr6e4_alr3e-2__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_lr6e4_alr3e-3__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_lr6e4_glr2e-2__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_lr6e4_glr2e-2_alr3e-2__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_lr6e4_glr4e-2__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_lr6e4_glr5e-3__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_lr6e4_tlr2e-3__s1234,full
+transition,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_none__s1234,full
+transition,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_none__s2025,full
+transition,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_none__s7,full
+budget / supplement / transition,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_recurrent__s1234,full
+supplement / transition,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_recurrent__s2025,full
+supplement / transition,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_recurrent__s7,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_recurrent_lr1e3__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_recurrent_lr6e4__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_wn__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_wn_lr1e3__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_wn_lr6e4__s1234,full
+depth,dawg_ext/runs.jsonl#s12_dawg_d32_r16_b8_wn_lr6e4_glr2e-2__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b16__s1234,full
+supplement,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b1_recurrent__s1234,full
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b32__s1234,full
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b32__s2025,full
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b32__s7,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_L24__s1234,nonfinite
+depth,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_L24_gfp32__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_L24_wn__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_L48__s1234,nonfinite
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_L48_gfp32__s1234,nonfinite
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_L48_wn__s1234,nonfinite
+depth,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_L48_wn_fp32__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_L48_wn_gfp32__s1234,nonfinite
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_attn__s1234,full
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_attn__s2025,full
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_attn__s7,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_conv3__s1234,full
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_dattn__s1234,full
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_dattn__s2025,full
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_dattn__s7,full
+transition,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_direct__s1234,full
+transition,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_direct__s2025,full
+transition,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_direct__s7,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_h1024__s1234,nonfinite
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_h1024_gfp32__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_h1024_wn__s1234,nonfinite
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_h1024_wn_gfp32__s1234,nonfinite
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_hist2__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_hist4__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_hist4__s2025,nonfinite
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_hist4__s7,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_inject__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_kv1024__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_kv1024__s2025,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_kv1024__s7,full
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_kv256__s1234,full
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_kv256__s2025,full
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_kv256__s7,full
+transition,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_none__s1234,full
+transition,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_none__s2025,full
+transition,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_none__s7,full
+budget / depth / transition,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_recurrent__s1234,full
+transition,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_recurrent__s2025,full
+transition,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_recurrent__s7,full
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_recurrent_h392__s1234,full
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_recurrent_h392__s2025,full
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_recurrent_h392__s7,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_tl4__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_tlr1e-2__s1234,nonfinite
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_tlr1e-2_gfp32__s1234,nonfinite
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_tlr3e-3__s1234,nonfinite
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_tlr3e-3_gfp32__s1234,nonfinite
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_tlr3e-3_wn__s1234,nonfinite
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_tlr3e-3_wn_gfp32__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_tlr3e-4__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_tnorm__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_wn__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_wn_lr6e4__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_xattn__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_xattn__s2025,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_xattn__s7,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_xdattn__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_xdattn__s2025,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_r0_b8_xdattn__s7,full
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_sdiag64__s1234,full
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_sdiag64__s2025,full
+probes,dawg_ext/runs.jsonl#s12_dawg_d56_sdiag64__s7,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_sdiag64_xdattn__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_sfull32__s1234,nonfinite
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_sgendiag64__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_sgendiag64__s2025,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_d56_sgendiag64__s7,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_id256_d56_r0__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_id64_d32_r16__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_id64_d56_r0__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_id64_d56_r0_none__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_tile16_d14_b8__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dawg_tile256_d224_b8__s1234,full
+supplement,dawg_ext/runs.jsonl#s12_dense__s1234,full
+supplement,dawg_ext/runs.jsonl#s12_dense__s2025,full
+supplement,dawg_ext/runs.jsonl#s12_dense__s7,full
+ledger,dawg_ext/runs.jsonl#s12_dense_lr1e3__s1234,full
+supplement,dawg_ext/runs.jsonl#s12_dense_lr6e4__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dense_w208__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dense_w384__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dense_w384__s2025,full
+ledger,dawg_ext/runs.jsonl#s12_dense_w384__s7,full
+supplement,dawg_ext/runs.jsonl#s12_dense_w384_lr1e3__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_dense_w384_lr6e4__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_share_sandwich_w448__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_share_seq2_w544__s1234,full
+depth,dawg_ext/runs.jsonl#s12_tied_L24__s1234,full
+depth,dawg_ext/runs.jsonl#s12_tied_L48__s1234,full
+depth,dawg_ext/runs.jsonl#s12_tied__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_tied__s2025,full
+ledger,dawg_ext/runs.jsonl#s12_tied__s7,full
+supplement,dawg_ext/runs.jsonl#s12_tied_lr16__s1234,full
+supplement,dawg_ext/runs.jsonl#s12_tied_lr16__s2025,full
+supplement,dawg_ext/runs.jsonl#s12_tied_lr16__s7,full
+depth,dawg_ext/runs.jsonl#s12_tied_lr16_lr1e3__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_tied_lr16_lr6e4__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_tied_lr1e3__s1234,full
+ledger,dawg_ext/runs.jsonl#s12_tied_lr6e4__s1234,full
+ledger,dawg_ext/runs.jsonl#s1p3b_dawg_d16_r32_b8_mlp__s1234,nonfinite
+hardware,dawg_ext/runs.jsonl#s1p3b_dawg_d16_r32_b8_mlp_wn_gfp32__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_dawg_d16_r0_b8__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_dawg_d16_sdiag128__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_dawg_d16_sdiag128__s7,nonfinite
+ledger,dawg_ext/runs.jsonl#s24_dawg_d16_sdiag128_gfp32__s7,nonfinite
+ledger,dawg_ext/runs.jsonl#s24_dawg_d16_sdiag128_wn_gfp32__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_dawg_d16_sdiag128_xdattn__s1234,deferred
+ledger,dawg_ext/runs.jsonl#s24_dawg_d16_sfull32__s1234,nonfinite
+ledger,dawg_ext/runs.jsonl#s24_dawg_d16_sfull32_gfp32__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_dawg_d16_sfull32_wn_gfp32__s1234,full
+probes,dawg_ext/runs.jsonl#s24_dawg_dr07_attnonly_r82__s1234,full
+transition,dawg_ext/runs.jsonl#s24_dawg_dr07_direct__s1234,full
+transition,dawg_ext/runs.jsonl#s24_dawg_dr07_direct__s2025,full
+transition,dawg_ext/runs.jsonl#s24_dawg_dr07_direct__s7,full
+rates,dawg_ext/runs.jsonl#s24_dawg_dr07_lr1e3_all2x__s1234,full
+adjacent / comparison / depth / exchange / paired / rates,dawg_ext/runs.jsonl#s24_dawg_dr07_lr6e4_all2x__s1234,full
+comparison / paired,dawg_ext/runs.jsonl#s24_dawg_dr07_lr6e4_all2x__s2025,full
+comparison / paired,dawg_ext/runs.jsonl#s24_dawg_dr07_lr6e4_all2x__s7,full
+rates,dawg_ext/runs.jsonl#s24_dawg_dr07_lr6e4_glr2e-2__s1234,full
+quantization / rates,dawg_ext/runs.jsonl#s24_dawg_dr07_lr6e4_glr2e-2_alr2e-2__s1234,full
+rates,dawg_ext/runs.jsonl#s24_dawg_dr07_lr6e4_glr4e-2_alr3e-2__s1234,full
+probes,dawg_ext/runs.jsonl#s24_dawg_dr07_mlponly_r49__s1234,full
+transition,dawg_ext/runs.jsonl#s24_dawg_dr07_none__s1234,full
+transition,dawg_ext/runs.jsonl#s24_dawg_dr07_none__s2025,full
+transition,dawg_ext/runs.jsonl#s24_dawg_dr07_none__s7,full
+budget / comparison / exchange / hardware / paired / rates / transition,dawg_ext/runs.jsonl#s24_dawg_dr07_recurrent__s1234,full
+comparison / paired / transition,dawg_ext/runs.jsonl#s24_dawg_dr07_recurrent__s2025,full
+comparison / exchange / paired / transition,dawg_ext/runs.jsonl#s24_dawg_dr07_recurrent__s7,full
+rates,dawg_ext/runs.jsonl#s24_dawg_dr07_recurrent_lr6e4__s1234,full
+rates,dawg_ext/runs.jsonl#s24_dawg_dr07_wn__s1234,full
+rates,dawg_ext/runs.jsonl#s24_dawg_dr07_wn_gfp32_lr6e4_all2x__s1234,full
+rates,dawg_ext/runs.jsonl#s24_dawg_dr07_wn_lr6e4__s1234,full
+rates,dawg_ext/runs.jsonl#s24_dawg_dr07_wn_lr6e4_all2x__s1234,nonfinite
+ledger,dawg_ext/runs.jsonl#s24_dawg_id256_d56_r16__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_dawg_id64_d16_r16__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_dawg_sub1_attn__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_dawg_sub1_attn__s7,full
+ledger,dawg_ext/runs.jsonl#s24_dawg_sub1_dattn__s1234,deferred
+ledger,dawg_ext/runs.jsonl#s24_dawg_sub1_dattn__s7,deferred
+transition,dawg_ext/runs.jsonl#s24_dawg_sub1_direct__s1234,full
+transition,dawg_ext/runs.jsonl#s24_dawg_sub1_direct__s2025,full
+transition,dawg_ext/runs.jsonl#s24_dawg_sub1_direct__s7,full
+ledger,dawg_ext/runs.jsonl#s24_dawg_sub1_inject__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_dawg_sub1_kv256__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_dawg_sub1_kv256__s7,full
+comparison,dawg_ext/runs.jsonl#s24_dawg_sub1_lr6e4_all2x__s1234,full
+adjacent / transition,dawg_ext/runs.jsonl#s24_dawg_sub1_none__s1234,full
+transition,dawg_ext/runs.jsonl#s24_dawg_sub1_none__s2025,full
+transition,dawg_ext/runs.jsonl#s24_dawg_sub1_none__s7,full
+adjacent / budget / comparison / paired / transition,dawg_ext/runs.jsonl#s24_dawg_sub1_recurrent__s1234,full
+comparison / paired / transition,dawg_ext/runs.jsonl#s24_dawg_sub1_recurrent__s2025,full
+comparison / paired / transition,dawg_ext/runs.jsonl#s24_dawg_sub1_recurrent__s7,full
+ledger,dawg_ext/runs.jsonl#s24_dawg_sub1_xattn__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_dawg_sub1_xattn__s7,full
+ledger,dawg_ext/runs.jsonl#s24_dawg_sub1_xdattn__s1234,deferred
+baseline search,dawg_ext/runs.jsonl#s24_dense_1layer__s1234,full
+adjacent / baseline search / comparison / hardware / paired / quantization / storage,dawg_ext/runs.jsonl#s24_dense__s1234,full
+comparison / paired,dawg_ext/runs.jsonl#s24_dense__s2025,full
+comparison / paired,dawg_ext/runs.jsonl#s24_dense__s7,full
+baseline search,dawg_ext/runs.jsonl#s24_dense_lr6e4__s1234,full
+baseline search,dawg_ext/runs.jsonl#s24_dense_w192__s1234,full
+baseline search,dawg_ext/runs.jsonl#s24_dense_w224__s1234,full
+baseline search,dawg_ext/runs.jsonl#s24_dense_w384__s1234,full
+baseline search,dawg_ext/runs.jsonl#s24_dense_w448__s1234,full
+baseline search / comparison / quantization,dawg_ext/runs.jsonl#s24_dense_w448_lr6e4__s1234,full
+probes,dawg_ext/runs.jsonl#s24_share_cyc2_w720__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_share_d32_r0__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_share_d32_r0__s7,full
+ledger,dawg_ext/runs.jsonl#s24_share_d32_r16__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_share_d32_r16__s7,full
+supplement,dawg_ext/runs.jsonl#s24_share_d32_r4__s1234,full
+supplement,dawg_ext/runs.jsonl#s24_share_d32_r4__s7,full
+supplement,dawg_ext/runs.jsonl#s24_share_d32_r4_lr6e4_all2x__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_share_d32_r8__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_share_d32_r8__s7,full
+exchange,dawg_ext/runs.jsonl#s24_share_iso_d32_r21__s1234,full
+exchange,dawg_ext/runs.jsonl#s24_share_iso_d32_r21__s7,full
+ledger,dawg_ext/runs.jsonl#s24_share_iso_d32_r21_lr6e4__s1234,full
+exchange,dawg_ext/runs.jsonl#s24_share_iso_d32_r21_lr6e4_all2x__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_share_iso_d32_r21_wn_lr6e4__s1234,full
+budget / exchange,dawg_ext/runs.jsonl#s24_share_iso_d48_r12__s1234,full
+exchange,dawg_ext/runs.jsonl#s24_share_iso_d48_r12__s7,full
+exchange,dawg_ext/runs.jsonl#s24_share_iso_d48_r12_lr6e4_all2x__s1234,full
+exchange,dawg_ext/runs.jsonl#s24_share_iso_d64_r0__s1234,full
+exchange,dawg_ext/runs.jsonl#s24_share_iso_d64_r0__s7,full
+ledger,dawg_ext/runs.jsonl#s24_share_iso_d64_r0_nores__s1234,nonfinite
+ledger,dawg_ext/runs.jsonl#s24_share_iso_d64_r0_nores__s7,nonfinite
+adjacent / budget / comparison / storage,dawg_ext/runs.jsonl#s24_share_iso_d64_r0_nores_gfp32__s1234,full
+supplement,dawg_ext/runs.jsonl#s24_share_iso_d64_r0_nores_wn__s1234,full
+exchange,dawg_ext/runs.jsonl#s24_share_iso_d64_r2__s1234,full
+exchange,dawg_ext/runs.jsonl#s24_share_iso_d64_r2__s7,full
+ledger,dawg_ext/runs.jsonl#s24_share_sandwich_w576__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_share_seq2__s1234,full
+probes,dawg_ext/runs.jsonl#s24_share_seq2_w720__s1234,full
+ledger,dawg_ext/runs.jsonl#s24_share_seq4_w512__s1234,full
+baseline search / comparison / paired / storage,dawg_ext/runs.jsonl#s24_tied__s1234,full
+comparison / paired,dawg_ext/runs.jsonl#s24_tied__s2025,full
+comparison / paired,dawg_ext/runs.jsonl#s24_tied__s7,full
+baseline search / comparison / hardware / paired,dawg_ext/runs.jsonl#s24_tied_lr16__s1234,full
+comparison / paired,dawg_ext/runs.jsonl#s24_tied_lr16__s2025,full
+comparison / paired,dawg_ext/runs.jsonl#s24_tied_lr16__s7,full
+baseline search,dawg_ext/runs.jsonl#s24_tied_lr16_lr1e3__s1234,full
+adjacent / baseline search / comparison / depth / paired / quantization,dawg_ext/runs.jsonl#s24_tied_lr16_lr6e4__s1234,full
+comparison / paired,dawg_ext/runs.jsonl#s24_tied_lr16_lr6e4__s2025,full
+comparison / paired,dawg_ext/runs.jsonl#s24_tied_lr16_lr6e4__s7,full
+baseline search,dawg_ext/runs.jsonl#s24_tied_lr32_a16__s1234,full
+baseline search / comparison,dawg_ext/runs.jsonl#s24_tied_lr6e4__s1234,full
+baseline search / comparison / paired,dawg_ext/runs.jsonl#s24_tied_lr8__s1234,full
+comparison / paired,dawg_ext/runs.jsonl#s24_tied_lr8__s2025,full
+comparison / paired,dawg_ext/runs.jsonl#s24_tied_lr8__s7,full
+baseline search,dawg_ext/runs.jsonl#s24_tied_lr8_lr1e3__s1234,full
+baseline search / comparison,dawg_ext/runs.jsonl#s24_tied_lr8_lr6e4__s1234,full
+depth / hardware,dawg_ext/runs.jsonl#s36_dawg_dr07_lr6e4_all2x__s1234,full
+hardware,dawg_ext/runs.jsonl#s36_dense__s1234,full
+depth,dawg_ext/runs.jsonl#s36_tied_lr16_lr6e4__s1234,full
+memory,dawg_ext/runs.jsonl#v1p3b_tied_lr16__s1234,probe
+memory,dawg_ext/runs.jsonl#v2p7b_tied_lr16__s1234,probe
+memory,dawg_ext/runs.jsonl#v6p7b_tied_lr16__s1234,probe
+screen,dawg_original/gpt2s_seeds_10m/dense__s7/full_val.json,archived
+screen,dawg_original/gpt2s_seeds_10m/dense__s1234/full_val.json,archived
+screen,dawg_original/gpt2s_seeds_10m/dense__s2025/full_val.json,archived
+screen,dawg_original/gpt2s_seeds_10m/tied__s7/full_val.json,archived
+screen,dawg_original/gpt2s_seeds_10m/tied__s1234/full_val.json,archived
+screen,dawg_original/gpt2s_seeds_10m/tied__s2025/full_val.json,archived
+screen,dawg_original/gpt2s_seeds_10m/tied_lr16__s7/full_val.json,archived
+screen,dawg_original/gpt2s_seeds_10m/tied_lr16__s1234/full_val.json,archived
+screen,dawg_original/gpt2s_seeds_10m/tied_lr16__s2025/full_val.json,archived
+screen,dawg_original/gpt2s_seeds_10m/l32_lr16__s7/full_val.json,archived
+screen,dawg_original/gpt2s_seeds_10m/l32_lr16__s1234/full_val.json,archived
+screen,dawg_original/gpt2s_seeds_10m/l32_lr16__s2025/full_val.json,archived
+residual,dawg_original/gpt3m_355m_100m/m355_100m_05_dawg_asym04_d32_a16_m0_b8/full_val.json,archived
+residual,dawg_original/gpt3m_355m_100m/m355_100m_05_dawg_asym04_d32_a16_m0_b8/depth_stats.json,archived
+residual,dawg_original/gpt3m_355m_100m/m355_100m_05_dawg_asym04_d32_a16_m0_b8/config.json,archived
+residual,dawg_original/gpt3m_355m_100m_decres/m355_100m_dr06_zffn_add_d32_a16_m0_mlp/full_val.json,archived
+residual,dawg_original/gpt3m_355m_100m_decres/m355_100m_dr06_zffn_add_d32_a16_m0_mlp/depth_stats.json,archived
+residual,dawg_original/gpt3m_355m_100m_decres/m355_100m_dr06_zffn_add_d32_a16_m0_mlp/config.json,archived
+residual,dawg_original/gpt3m_355m_100m_decres/m355_100m_dr05_zffn_iso_d32_q10_a12_m0_mlp/full_val.json,archived
+residual,dawg_original/gpt3m_355m_100m_decres/m355_100m_dr05_zffn_iso_d32_q10_a12_m0_mlp/depth_stats.json,archived
+residual,dawg_original/gpt3m_355m_100m_decres/m355_100m_dr05_zffn_iso_d32_q10_a12_m0_mlp/config.json,archived
+memory,dawg_original/vram_wall_4090/vram_wall_summary.csv#vram_1p3b_00_dense_b8,CUDA_OOM
+memory,dawg_original/vram_wall_4090/vram_wall_summary.csv#vram_1p3b_01_dense_b1,CUDA_OOM
+memory,dawg_original/vram_wall_4090/vram_wall_summary.csv#vram_2p7b_00_dense_b1,CUDA_OOM
+memory,dawg_original/vram_wall_4090/vram_wall_summary.csv#vram_6p7b_00_dense_b1,CUDA_OOM
+memory,dawg_original/vram_wall_4090/vram_wall_summary.csv#vram_1p3b_02_dawg_d16_r32_b8,OK
+memory,dawg_original/vram_wall_4090/vram_wall_summary.csv#vram_2p7b_02_dawg_d16_r32_b8,OK
+memory,dawg_original/vram_wall_4090/vram_wall_summary.csv#vram_6p7b_01_dawg_d16_r32_b2,OK
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_base__s7,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_base__s1234,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_base__s2025,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h32_l1__s7,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h32_l1__s1234,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h32_l1__s2025,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d4_base__s7,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d4_base__s1234,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d4_base__s2025,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d4_mlp_h32_l1__s7,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d4_mlp_h32_l1__s1234,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d4_mlp_h32_l1__s2025,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d8_base__s7,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d8_base__s1234,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d8_base__s2025,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d8_mlp_h32_l1__s7,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d8_mlp_h32_l1__s1234,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d8_mlp_h32_l1__s2025,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d12_base__s7,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d12_base__s1234,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d12_base__s2025,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d12_mlp_h32_l1__s7,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d12_mlp_h32_l1__s1234,full
+short codes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d12_mlp_h32_l1__s2025,full
+tile attention and MLP,dawg_v4/attention_mlp/runs.jsonl#s24_dawg_mix_attnmlp10m_d4_h32__s7,full
+tile attention and MLP,dawg_v4/attention_mlp/runs.jsonl#s24_dawg_mix_attnmlp10m_d16_h32__s7,full
+tile attention and MLP,dawg_v4/attention_mlp/runs.jsonl#s24_dawg_mix_attnmlp10m_d16_h32__s1234,full
+tile attention and MLP,dawg_v4/attention_mlp/runs.jsonl#s24_dawg_mix_attnmlp10m_d4_h32__s1234,full
+tile attention and MLP,dawg_v4/attention_mlp/runs.jsonl#s24_dawg_mix_attnmlp10m_d4_h32__s2025,full
+tile attention and MLP,dawg_v4/attention_mlp/runs.jsonl#s24_dawg_mix_attnmlp10m_d16_h32__s2025,full
+long width control,dawg_v4/long/runs.jsonl#s24_dawg_mix_confirm100m_d4_mlp_h32_l1_guard_bf16__s7,full
+long width control,dawg_v4/long/runs.jsonl#s24_dawg_mix_confirm100m_d4_mlp_h32_l1_guard_bf16__s1234,full
+long width control,dawg_v4/long/runs.jsonl#s24_dawg_mix_confirm100m_d4_mlp_h32_l1_guard_bf16__s2025,full
+long width control,dawg_v4/runs.jsonl#s24_dawg_mix_confirm100m_d16_base__s7,failed
+long width control,dawg_v4/runs.jsonl#s24_dawg_mix_confirm100m_d16_attn__s7,failed
+long width control,dawg_v4/runs.jsonl#s24_dawg_mix_confirm100m_d16_mlp_h32_l1__s7,failed
+long width control,dawg_v4/runs.jsonl#s24_dawg_mix_confirm100m_d16_attn__s1234,failed
+long width control,dawg_v4/runs.jsonl#s24_dawg_mix_confirm100m_d16_mlp_h32_l1__s1234,failed
+long width control,dawg_v4/runs.jsonl#s24_dawg_mix_confirm100m_d16_base__s1234,full
+long width control,dawg_v4/runs.jsonl#s24_dawg_mix_confirm100m_d16_mlp_h32_l1__s2025,full
+long width control,dawg_v4/runs.jsonl#s24_dawg_mix_confirm100m_d16_base__s2025,failed
+long width control,dawg_v4/runs.jsonl#s24_dawg_mix_confirm100m_d16_attn__s2025,full
+decoder pilot,dawg_v4/runs.jsonl#s24_dawg_mix_pilot10m_base__s7,full
+decoder pilot,dawg_v4/runs.jsonl#s24_dawg_mix_pilot10m_mlp__s7,full
+decoder pilot,dawg_v4/runs.jsonl#s24_dawg_mix_pilot10m_attn__s7,full
+decoder pilot,dawg_v4/runs.jsonl#s24_dawg_mix_pilot10m_base__s1234,full
+decoder pilot,dawg_v4/runs.jsonl#s24_dawg_mix_pilot10m_mlp__s1234,full
+decoder pilot,dawg_v4/runs.jsonl#s24_dawg_mix_pilot10m_attn__s1234,full
+decoder pilot,dawg_v4/runs.jsonl#s24_dawg_mix_pilot10m_base__s2025,full
+decoder pilot,dawg_v4/runs.jsonl#s24_dawg_mix_pilot10m_mlp__s2025,full
+decoder pilot,dawg_v4/runs.jsonl#s24_dawg_mix_pilot10m_attn__s2025,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h16_l1__s7,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h64_l1__s7,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h16_l2__s7,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h32_l2__s7,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h64_l2__s7,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h16_l3__s7,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h32_l3__s7,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h64_l3__s7,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h64_l1__s1234,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h16_l2__s1234,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h32_l2__s1234,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h64_l2__s1234,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h16_l3__s1234,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h32_l3__s1234,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h64_l3__s1234,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h16_l1__s1234,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h64_l2__s2025,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h16_l3__s2025,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h32_l3__s2025,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h64_l3__s2025,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h16_l1__s2025,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h64_l1__s2025,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h16_l2__s2025,full
+MLP shapes,dawg_v4/runs.jsonl#s24_dawg_mix_screen10m_d16_mlp_h32_l2__s2025,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_attention_pos__s1234,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_none__s1234,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_attention_no_pos__s1234,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_value_only__s1234,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_row_attn__s1234,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_local_mlp__s1234,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_attention_no_pos__s7,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_value_only__s7,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_row_attn__s7,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_local_mlp__s7,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_attention_pos__s7,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_none__s7,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_row_attn__s2025,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_local_mlp__s2025,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_attention_pos__s2025,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_none__s2025,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_attention_no_pos__s2025,full
+direct attention,dawg_v4/attention_decoder/runs.jsonl#s24_dawg_mix_direct10m_value_only__s2025,full
+position signals,dawg_v4/positions/runs.jsonl#s24_dawg_mix_positions10m_gated_learned__s1234,full
+position signals,dawg_v4/positions/runs.jsonl#s24_dawg_mix_positions10m_learned__s1234,full
+position signals,dawg_v4/positions/runs.jsonl#s24_dawg_mix_positions10m_gated_fixed__s1234,full
+position signals,dawg_v4/positions/runs.jsonl#s24_dawg_mix_positions10m_learned__s7,full
+position signals,dawg_v4/positions/runs.jsonl#s24_dawg_mix_positions10m_gated_fixed__s7,full
+position signals,dawg_v4/positions/runs.jsonl#s24_dawg_mix_positions10m_gated_learned__s7,full
+position signals,dawg_v4/positions/runs.jsonl#s24_dawg_mix_positions10m_gated_fixed__s2025,full
+position signals,dawg_v4/positions/runs.jsonl#s24_dawg_mix_positions10m_gated_learned__s2025,full
+position signals,dawg_v4/positions/runs.jsonl#s24_dawg_mix_positions10m_learned__s2025,full
+position signals,dawg_v4/positions/runs.jsonl#s24_dawg_mix_positions10m_control_attention_no_pos__s1234,full
+position signals,dawg_v4/positions/runs.jsonl#s24_dawg_mix_positions10m_control_attention_pos__s1234,full
+decoder confirmation,dawg_v4/long/runs.jsonl#s24_dawg_mix_confirm100m_d16_attn_guard_bf16__s7,full
+decoder confirmation,dawg_v4/long/runs.jsonl#s24_dawg_mix_confirm100m_d16_mlp_h32_l1_guard_bf16__s7,full
+decoder confirmation,dawg_v4/long/runs.jsonl#s24_dawg_mix_confirm100m_d16_attn_guard_bf16__s1234,full
+decoder confirmation,dawg_v4/long/runs.jsonl#s24_dawg_mix_confirm100m_d16_mlp_h32_l1_guard_bf16__s1234,full
+decoder confirmation,dawg_v4/long/runs.jsonl#s24_dawg_mix_confirm100m_d16_base_guard_bf16__s2025,full
+decoder confirmation,dawg_v4/banks/runs.jsonl#s24_dawg_mix_banks100m_d4_b16_mlp_h32_l1_guard_bf16__s7,full
+decoder confirmation,dawg_v4/banks/runs.jsonl#s24_dawg_mix_banks100m_d4_b16_mlp_h32_l1_guard_bf16__s1234,full
+decoder confirmation,dawg_v4/banks/runs.jsonl#s24_dawg_mix_banks100m_d4_b16_mlp_h32_l1_guard_bf16__s2025,full
+decoder confirmation,dawg_v4/banks/runs.jsonl#s24_dawg_mix_banks100m_d8_b8_mlp_h32_l1_guard_bf16__s7,full
+decoder confirmation,dawg_v4/banks/runs.jsonl#s24_dawg_mix_banks100m_d8_b8_mlp_h32_l1_guard_bf16__s1234,full
+decoder confirmation,dawg_v4/banks/runs.jsonl#s24_dawg_mix_banks100m_d8_b8_mlp_h32_l1_guard_bf16__s2025,full
+decoder confirmation,dawg_v4/width4/runs.jsonl#s24_dawg_mix_readout100m_d4_attnmlp_h32_guard_bf16__s7,full
+decoder confirmation,dawg_v4/width4/runs.jsonl#s24_dawg_mix_readout100m_d4_base_guard_bf16__s7,full
+decoder confirmation,dawg_v4/width4/runs.jsonl#s24_dawg_mix_readout100m_d4_base_guard_bf16__s1234,full
+decoder confirmation,dawg_v4/width4/runs.jsonl#s24_dawg_mix_readout100m_d4_attnmlp_h32_guard_bf16__s1234,full
+decoder confirmation,dawg_v4/width4/runs.jsonl#s24_dawg_mix_readout100m_d4_attnmlp_h32_guard_bf16__s2025,full
+decoder confirmation,dawg_v4/width4/runs.jsonl#s24_dawg_mix_readout100m_d4_base_guard_bf16__s2025,full
+decoder confirmation,dawg_v4/stability/runs.json#s24_dawg_mix_confirm100m_d16_base_guard_bf16__s7,failed
+decoder confirmation,dawg_v4/stability/runs.json#s24_dawg_mix_confirm100m_d16_base_guard_fp16__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_both256__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_both256__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_stored__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_stored__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_tile256__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_tile256__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_factor256__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_factor256__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_position256__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_position256__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_tile128__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_tile128__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_factor128__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_factor128__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_tile512__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_tile512__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_factor512__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_factor512__s7,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_both256__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_both256__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_stored__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_stored__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_tile256__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_tile256__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_factor256__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_factor256__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_position256__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_position256__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_tile128__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_tile128__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_factor128__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_factor128__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_tile512__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_tile512__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_factor512__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_factor512__s1234,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_both256__s2025,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_both256__s2025,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_stored__s2025,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_stored__s2025,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_tile256__s2025,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_tile256__s2025,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_factor256__s2025,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_factor256__s2025,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_position256__s2025,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_position256__s2025,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_tile128__s2025,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_tile128__s2025,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_factor128__s2025,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_factor128__s2025,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_tile512__s2025,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_tile512__s2025,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dawg_factor512__s2025,full
+embeddings study,dawg_v4/embeddings/runs.jsonl#s24_embed10m_dense_factor512__s2025,full
+joint study,dawg_v4/joint/runs.jsonl#s24_joint100m_d8_combined__s7,full
+joint study,dawg_v4/joint/runs.jsonl#s24_joint100m_d8_stored__s7,full
+joint study,dawg_v4/joint/runs.jsonl#s24_joint100m_d8_factor512__s7,full
+joint study,dawg_v4/joint/runs.jsonl#s24_joint100m_d8_position256__s7,full
+joint study,dawg_v4/joint/runs.jsonl#s24_joint100m_d8_stored__s1234,full
+joint study,dawg_v4/joint/runs.jsonl#s24_joint100m_d8_factor512__s1234,full
+joint study,dawg_v4/joint/runs.jsonl#s24_joint100m_d8_position256__s1234,full
+joint study,dawg_v4/joint/runs.jsonl#s24_joint100m_d8_combined__s1234,full
+joint study,dawg_v4/joint/runs.jsonl#s24_joint100m_d8_factor512__s2025,full
+joint study,dawg_v4/joint/runs.jsonl#s24_joint100m_d8_position256__s2025,full
+joint study,dawg_v4/joint/runs.jsonl#s24_joint100m_d8_combined__s2025,full
+joint study,dawg_v4/joint/runs.jsonl#s24_joint100m_d8_stored__s2025,full
+tile ids study,dawg_v4/tile_ids/runs.jsonl#s24_dawg_mix_tokens10m_learned__s1234,stopped
+tile ids study,dawg_v4/tile_ids/runs.jsonl#s24_dawg_mix_tokens10m_continuous__s1234,full
+tile ids study,dawg_v4/tile_ids/runs.jsonl#s24_dawg_mix_tokens10m_fixed__s1234,full
+tile ids study,dawg_v4/tile_ids/runs.jsonl#s24_dawg_mix_tokens10m_no_position__s1234,full
+tile ids study,dawg_v4/tile_ids/runs.jsonl#s24_dawg_mix_tokens10m_value_only__s1234,full
+tile ids study,dawg_v4/tile_ids/runs.jsonl#s24_dawg_mix_tokens10m_continuous__s7,full
+tile ids study,dawg_v4/tile_ids/runs.jsonl#s24_dawg_mix_tokens10m_fixed__s7,full
+tile ids study,dawg_v4/tile_ids/runs.jsonl#s24_dawg_mix_tokens10m_no_position__s7,full
+tile ids study,dawg_v4/tile_ids/runs.jsonl#s24_dawg_mix_tokens10m_value_only__s7,full
+tile ids study,dawg_v4/tile_ids/runs.jsonl#s24_dawg_mix_tokens10m_learned__s7,full
+tile ids study,dawg_v4/tile_ids/runs.jsonl#s24_dawg_mix_tokens10m_fixed__s2025,full
+tile ids study,dawg_v4/tile_ids/runs.jsonl#s24_dawg_mix_tokens10m_no_position__s2025,full
+tile ids study,dawg_v4/tile_ids/runs.jsonl#s24_dawg_mix_tokens10m_value_only__s2025,full
+tile ids study,dawg_v4/tile_ids/runs.jsonl#s24_dawg_mix_tokens10m_learned__s2025,full
+tile ids study,dawg_v4/tile_ids/runs.jsonl#s24_dawg_mix_tokens10m_continuous__s2025,full

@@ -1,0 +1,12 @@
+{
+  "checkpoint": "build/gpt2s_seeds_10m/dense__s1234/final.pt",
+  "data": "build/gpt2_tokens",
+  "context": 128,
+  "windows": 7812,
+  "tokens": 999936,
+  "val_nll": 5.334261069954571,
+  "val_ppl": 207.31949758817578,
+  "amp_mode": "fp16",
+  "stored_block_params": 85054464,
+  "block_parameter_ratio": 1.0
+}

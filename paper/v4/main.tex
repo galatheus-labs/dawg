@@ -1,0 +1,915 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=23mm,top=24mm,bottom=24mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage{graphicx,xcolor,tikz,pgfplots}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\pgfplotsset{compat=1.18}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{caption,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{18355C}
+\definecolor{ocean}{HTML}{006D70}
+\definecolor{rust}{HTML}{A64619}
+\definecolor{slate}{HTML}{526173}
+\definecolor{grape}{HTML}{745098}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ocean,urlcolor=ocean,
+  pdftitle={DAWG: Can We Generate Transformer Layers Instead of Storing Them?},
+  pdfauthor={Brian Guarraci}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}\textbf{DAWG}\quad Generating transformer layers instead of storing them}
+\fancyhead[R]{\small\sffamily\color{slate}Guarraci}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=6pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\arraystretch}{1.13}
+\newtheorem{proposition}{Proposition}
+\newcommand{\tabstart}{\centering\small\setlength{\tabcolsep}{5pt}}
+\newcommand{\tl}{tied + LoRA}
+\newcommand{\R}{\mathbb R}
+\newcommand{\local}{\mathrm{local}}
+\newcommand{\rms}{\operatorname{rms}}
+\input{results.tex}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries DAWG\par}
+  \vspace{4pt}
+  {\Large\bfseries Can We Generate Transformer Layers\\[3pt]
+   Instead of Storing Them?\par}
+  \vspace{9pt}
+  {\large Brian Guarraci}\\[3pt]
+  Galatheus\quad$\cdot$\quad December 2026
+\end{center}
+\begin{abstract}
+Can a small model generate transformer layers instead of storing them independently? Adjacent attention output matrices in our 24-layer, width-1024 dense baseline have mean cosine similarity 0.0010, yet all blocks read and write one residual stream. The Depth-Autoregressive Weight-Generating Transformer (DAWG) trains initial vectors for 64-weight tiles, a shared depth transition and shared decoders from scratch on FineWeb-Edu so layers evolve in common coordinates. Independent blocks store 302.31 million parameters. A shared generator stores 13.16 million and trails dense by 0.300 nats per token in one run at 100 million targets. A compact hybrid with rank-16 corrections stores 9.59 million block parameters and beats reusing one block across three seeds, whereas fixed codes with the same corrections fall behind tying; a tuned 15.78-million-parameter hybrid trails dense by 0.098 nats. Four values per tile cap attention output rank at 528 of 1024. Doubling decoder banks or code width restores full rank in all 72 measured matrices, yet more banks worsen loss on every seed while eight-value codes lower it by 0.0666 nats (7.94 million block parameters, 38.06-fold reduction). Decoder rankings reverse between 10 million and 100 million targets. With blocks at 7.94 million parameters, embeddings and final normalization use 52.51 million; 512-value token factorization and 256-value generated positions cut total storage 10.29-fold to 34.47 million parameters, within 0.0024 nats of full tables.
+\end{abstract}
+
+\section{Introduction}
+
+At width 1,024, one transformer block in our study contains 12.60 million parameters and 24 independent blocks take 302.31 million. Every block reads and writes the same 1,024-feature residual stream, yet adjacent attention output matrices in our dense model have mean cosine similarity 0.0010. \emph{Weight tying} reuses one block at every depth. DAWG instead trains a smaller \emph{generator} from scratch through next-token prediction so shared decoders establish common coordinates across layers without a pretrained teacher (Figure~\ref{fig:storage}).
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=.020cm,y=.50cm,font=\footnotesize\sffamily]
+\node[anchor=west,text=slate] at (0,3) {\textcolor{ocean}{\rule{8pt}{6pt} Blocks}\qquad\textcolor{slate}{\rule{8pt}{6pt} Other parameters}};
+\foreach \x/\lab in {440/Block M,516/Total M,591/Loss}{
+  \node[anchor=east,text=ink,font=\footnotesize\sffamily\bfseries] at (\x,3) {\lab};
+}
+\newcommand{\StorageBar}[5]{%
+  \node[anchor=east,text=ink] at (-6,#1) {#2};
+  \fill[ocean] (0,#1-.27) rectangle (#3,#1+.27);
+  \fill[slate] (#3,#1-.27) rectangle (#4,#1+.27);
+  \node[anchor=east] at (440,#1) {#3};
+  \node[anchor=east] at (516,#1) {#4};
+  \node[anchor=east] at (591,#1) {#5};
+}
+\StorageBars
+\end{tikzpicture}
+\caption{Three ways to represent 24 layers. Bars count stored parameters in millions, including 52.51M for embeddings and final normalization. Loss is validation negative log-likelihood in nats per token at default rates on seed 1234. DAWG generates weights in FP32.}
+\label{fig:storage}
+\end{figure}
+
+The generator alone matches tying closely on this seed (adjacent $W_{\mathrm O}$ cosine 0.9993). Adding low-rank corrections lets layers specialize while shared codes evolve across depth (Sections~\ref{sec:main}--\ref{sec:mechanism}). Two designs restore full rank for short codes, yet only wider codes lower loss (Section~\ref{sec:confirmation}), and factorizing tokens while generating positions compresses the whole model $10.29\times$ (Section~\ref{sec:embeddings}).
+
+\clearpage
+\section{Generating transformer weights}
+\label{sec:method}
+
+\subsection{How does DAWG generate one layer?}
+
+\textbf{Generate one matrix.} Consider the attention output projection $W_O\in\R^{1024\times1024}$. A single bias-free linear map from a 64-dimensional code to all entries of $W_O$ would require $64\times1024^2$ coefficients, more than the $24\times1024^2$ weights of 24 independent projections.
+
+\textbf{Share decoders across positions.} We partition each row into 16 groups of 64 consecutive weights. Each group is a \emph{tile} with its own learned initial vector, the \emph{tile code}. Eight shared linear decoders map the 16,384 codes to tiles. At code width 64 the decoders cost 32,768 parameters in total.
+
+\textbf{Complete the layer.} In our pre-normalized GPT-style block~\cite{radford2019language}, we repeat this process for all four matrices, four biases and two pairs of LayerNorm gains and offsets. At width $w$, the fused query, key and value matrix has shape $3w\times w$, attention output $w\times w$ and the feed-forward matrices $4w\times w$ and $w\times4w$. We store token and position embeddings and final LayerNorm directly. The output head reuses the token embedding.
+
+\subsection{From one layer to many}
+
+Consider a 24-layer transformer. Each block reads a 1,024-feature residual stream per token and adds its output back to that stream. At code width 64, the initial tile codes cost as much to store as one block. To generate layer 1, a shared network takes each tile's layer 0 code and the normalized layer index $1/23$, without consulting token activations, previous weight matrices or decoder bank indices. We add its predicted change to the code and decode the result with the same decoder. Layer 2 uses the layer 1 code and $2/23$. In all, 23 steps yield 24 layers from one set of initial codes.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily,
+  state/.style={draw=ink,thick,fill=ink!5,minimum width=2.15cm,minimum height=0.69cm,rounded corners=2pt},
+  dec/.style={draw=ocean,thick,fill=ocean!6,minimum width=2.15cm,minimum height=0.66cm,rounded corners=2pt},
+  arr/.style={-{Stealth[length=2mm]},semithick,ink}]
+\foreach \i/\x/\k in {a/0/0,b/4/1,c/8/2,d/12/L-1}{
+  \node[state] (z\i) at (\x,0) {$z^{(\k)}$};
+  \node[dec] (w\i) at (\x,-1.65) {$W^{(\k)}$};
+  \draw[arr] (z\i) -- node[right,font=\footnotesize\sffamily,text=ocean]{decode} (w\i);
+  \draw[-{Stealth[length=2mm]},rust,semithick] (\x,-2.68) -- (w\i);
+}
+\node[above=2pt of za,font=\footnotesize\sffamily\bfseries,text=ink]{Initial code};
+\draw[arr] (za) -- node[above] {$+g_1$} (zb);
+\draw[arr] (zb) -- node[above] {$+g_2$} (zc);
+\draw[arr,densely dashed] (zc) -- node[above] {$\cdots$} (zd);
+\node[text=rust] at (6,-3.00) {Optional layer-specific decoder and low-rank corrections};
+\end{tikzpicture}
+\caption{One tensor family across depth. Only tile codes pass between generation steps. Each $g_\ell$ uses the same network with a different normalized layer index. The upward arrows add optional corrections.}
+\label{fig:architecture}
+\end{figure}
+
+For each tensor family $f$ of size $P_f$, we store $K_f=\lceil P_f/B\rceil$ initial codes of width $d$ in $Z_f\in\R^{K_f\times d}$, with $B=64$. Row-major position $p$ selects tile $k=\lfloor p/B\rfloor$ and offset $p\bmod B$. For $L$ layers,
+\begin{equation}
+ z^{(0)}_{f,k}=Z_{f,k},\qquad
+ z^{(\ell)}_{f,k}=z^{(\ell-1)}_{f,k}+
+ g_f\!\left(z^{(\ell-1)}_{f,k},\,\ell/(L-1)\right),\qquad 1\le\ell<L .
+ \label{eq:rec}
+\end{equation}
+Each family shares a two-layer GELU network $g_f$ of hidden width 256 across tiles and depth. Matrix codes start as independent standard normals and vector codes at zero. The transition's last linear layer starts with zero bias and Gaussian weights of standard deviation $0.05/\sqrt{256}$, so early trajectories stay close to their initial codes.
+
+\textbf{Sharing decoders.} A tile in row $i$ and tile column $j$ uses decoder bank $b=(i+j)\bmod M$ with $M=8$ by default. Vectors use one bank. Each $D_{f,b}\in\R^{B\times d}$ starts with independent $N(0,1/d)$ entries.
+
+\clearpage
+\subsection{Decoding a tile and adding optional corrections}
+
+For each layer we compute the following, setting $\Delta D=0$ and omitting $UV^\top$ for the generator alone.
+\begin{align}
+ y^{(\ell)}_{f,k} &= z^{(\ell)}_{f,k}\big(D_{f,b(k)}+\Delta D_{f,\ell,b(k)}\big)^\top,\label{eq:tiledecode}\\
+ W^{(\ell)}_f &= \mu_f+\sigma_f\left(\operatorname{reshape}_f(y^{(\ell)}_f)
+                       + s_f U^{(\ell)}_f V^{(\ell)\top}_f\right).
+ \label{eq:decode}
+\end{align}
+Reshaping removes trailing padding. The decoder residual $\Delta D$ starts at zero and, when used, applies to the two feed-forward matrices. The optional rank-$r_f$ update applies only to matrices. Absent terms are zero.
+
+For an $R\times C$ matrix, $U\in\R^{R\times r_f}$ starts with independent $N(0,1/r_f)$ entries and $V\in\R^{C\times r_f}$ at zero. We use $s_f=1$ or $\alpha/r_f$. We set $\mu_f=1$ on LayerNorm gains and zero elsewhere, and $\sigma_f=0.02/\sqrt{2L}$ for attention output and the second feed-forward matrix, $0.02$ elsewhere.
+
+\textbf{What grows with depth?} At fixed width and code size, storage for the generator is constant. Each layer adds $\sum_f r_f(R_f+C_f)$ adapter parameters over matrix families and $2MBd$ scalars if both feed-forward decoders have residuals. We call these terms \emph{local}.
+\label{sec:budget}
+
+\begin{table}[!ht]
+\tabstart
+\caption{Stored block parameters. The generator comprises the initial codes and shared transitions and decoders. These models omit learned normalization gains.}
+\label{tab:budget}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Layers, variant & Codes & Shared & Local & Total & Local (\%)\\
+\midrule
+\BudgetRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At 24 layers, the generator alone uses $d=64$. The compact and main hybrids use $d=16$ with uniform rank 16 and ranks $(32,32,30)$ for QKV, attention output and both feed-forward matrices, respectively. Only the main hybrid has decoder residuals. At 12 layers the hybrid uses $d=32$, rank 16 and no residuals. The generator alone uses $d=56$.
+
+\subsection{Why use several decoder banks?}
+
+\begin{proposition}\label{prop:strip}
+For a fixed layer and matrix family with $B\mid C$, let $S_j$ be the $R\times B$ strip in tile column $j$ before the adapter update. If $\mathcal B_j$ is the set of active banks, then
+\[
+ \operatorname{rank}(S_j)\le \min\{R,B,|\mathcal B_j|d\}.
+\]
+With one bank the entire decoded matrix has rank at most $\min\{R,C,dC/B\}$.
+\end{proposition}
+\begin{proof}
+Each row belongs to the row space of an effective decoder $(D_{f,b}+\Delta D_{f,\ell,b})^\top$ of rank at most $d$. Summing these subspaces across active banks bounds strip rank. Horizontal concatenation adds at most the sum of the $C/B$ strip ranks.
+\end{proof}
+
+At $w=768$ and $d=32$, one bank caps rank at 384 for matrices with 768 columns, or 400 with a rank-16 adapter. Eight banks allow a strip to span all 64 dimensions if the learned decoders and codes support them.
+
+\clearpage
+\section{Experimental design}
+\label{sec:protocol}
+
+\subsection{Training data and evaluation}
+
+We train from scratch on the \texttt{sample-10BT} subset of FineWeb-Edu~\cite{penedo2024fineweb}, tokenized with GPT-2 BPE (50,257 tokens). An exact-text document hash partitions the stream before packing. The training pool contains 100 million tokens from 95,743 documents and the validation pool contains one million tokens from 1,042 documents. Exact duplicates receive the same split assignment. We did no additional near-duplicate filtering. Appendix~\ref{app:data} identifies the data snapshot.
+
+We draw windows uniformly with replacement. In the main study, each of 6,104 scheduled steps samples 16 sequences of length 1,024, for a nominal 100,007,936 prediction targets. We call this the 100M budget. Repeated windows matter at this scale. A replay of the sampler for the three seeds covers about 63.1--63.3 million distinct target positions before any skipped updates (Appendix~\ref{app:data}). This budget is far shorter than those typically studied for compute-optimal pretraining~\cite{hoffmann2022training}.
+
+The outcome is mean next-token negative log-likelihood (NLL) in nats per token, evaluated at the final checkpoint on 976 non-overlapping validation windows (999,424 targets). Lower is better. We report means and sample standard deviations across training seeds $7,1234,2025$ unless indicated. Runs use the same split and pair by seed. Seed 1234 guided model selection, and the validation set guided both search and reporting. There is no independent test set.
+
+\subsection{Baselines and optimization}
+
+The main decoder uses 24 blocks of width 1,024 with 16 heads. We use causal attention, pre-LayerNorm with $\epsilon=10^{-5}$, learned absolute positions, a $4w$ feed-forward hidden layer with the tanh approximation to GELU, and no dropout. The dense baseline stores each block separately. Plain tying applies a single block at each depth. A third baseline adds independent low-rank updates~\cite{hu2022lora} to the four matrices of the tied block using the same $\sigma_f$ convention as Equation~\eqref{eq:decode}. This is a from-scratch adaptation of the sharing idea in Relaxed Recursive Transformers~\cite{bae2025relaxed}. A narrower dense baseline reduces width to 448 and uses seven heads.
+
+We use AdamW~\cite{loshchilov2019decoupled} with $(\beta_1,\beta_2)=(0.9,0.999)$, weight decay 0.01, gradient clipping at norm 1, a 200-step linear warmup and cosine decay to one tenth of each peak rate. Four parameter groups allow independent rates. The base group covers embeddings, the final normalization and directly stored blocks. The other groups contain initial codes and decoders (including residuals), adapters, and transitions (including optional log gains). The first-order perturbation of a tile is
+\[
+ \delta W \simeq \sigma_f\big[(\delta Z)D^\top+Z(\delta D)^\top\big].
+\]
+This motivates testing larger rates for the factors. Their norms and update correlations also matter, so initialization scales alone cannot determine optimal rates~\cite{hayou2024loraplus}. All groups share the 0.01 decoupled weight decay without rescaling for bilinear products.
+
+The 24-layer default rates are $0.0003$, $0.01$, $0.01$ and $0.0005$, respectively. Both tuned DAWG variants double all four. The main model uses $\alpha=16$ in both schedules. The compact variant uses unit adapter scaling. At 12 layers the default transition rate is 0.001. The tuned rank-8 and rank-16 tied baselines use a base rate of $0.0006$, a fixed adapter rate of $0.01$ and unit scaling. The main 100M comparisons use FP16 autocast, dynamic loss scaling and block checkpointing. GPUs varied across runs. Appendix~\ref{app:rates} describes the unequal search budgets and numerical failures.
+
+\clearpage
+\section{How much prediction quality do we retain?}
+\label{sec:main}
+
+\textbf{Generating all 24 blocks.} The generator alone uses 4.35\% of the dense block parameters and 18.51\% of the total. In the one completed run at this setting (Section~\ref{sec:mechanism}), loss was 4.2998 nats per token, close to tying (4.3096) and 0.3002 above dense (3.9996) on the same seed.
+
+\begin{table}[!ht]
+\tabstart
+\caption{Loss after 100M targets at default (top) and selected higher rates (bottom). One unit is 12,596,224 parameters. Single runs use seed 1234. The generator-only model uses FP32 generation.}
+\label{tab:main}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Model & Block M & Total M & Units & Seeds & NLL\\
+\midrule
+\ComparisonRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Smaller generators with local corrections.}
+At default rates the main DAWG model and rank-8 \tl{} use nearly equal block storage. DAWG lowers NLL by $0.0301\pm0.0115$ across three paired seeds. Allowing the tied model rank 16 reduces this advantage to $0.0012\pm0.0058$, with one seed favoring the tied model. The compact DAWG model uses 24\% fewer block parameters than plain tying and improves on it by 0.0279, 0.0303 and 0.0201 nats, respectively, averaging $0.0261\pm0.0054$.
+
+\textbf{After tuning, the main model improves on every paired seed.}
+The mean advantage over rank-16 \tl{} is $0.0780\pm0.0139$ nats (Table~\ref{tab:seeds}), or 7.5\% lower geometric mean perplexity. The two seeds other than the development seed average a 0.0706-nat gain. DAWG uses 16.5\% fewer block parameters and 4.35\% fewer parameters overall. Relative to the dense model the reductions are $19.16\times$ and $5.20\times$, respectively, at a cost of $0.0984\pm0.0160$ nats.
+
+\begin{table}[!ht]
+\tabstart
+\caption{Tuned validation losses and paired gains. Gain is rank-16 \tl{} loss minus DAWG loss at the indicated rates. Dense uses its default rate.}
+\label{tab:seeds}
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Seed & DAWG & Tied + LoRA & Tuned gain & Default gain & Dense\\
+\midrule
+\SeedRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The paired $t$ interval for the tuned gain is $[0.0435,0.1125]$ at 95\% ($t=9.73$, 2 degrees of freedom), assuming independent normal differences for fixed recipes. With three pairs this is hard to check. The exact two-sided sign test gives $p=0.25$. Neither accounts for tuning or validation set reuse. We interpret the gains descriptively.
+
+\clearpage
+\section{What does the depth transition contribute?}
+\label{sec:mechanism}
+
+The main model stores 79.1\% of its block parameters in layer-specific corrections. It might therefore work about as well if the generator simply decoded the same initial codes at every layer. We test that possibility by training three variants from scratch at the default rates. Each variant learns an initial code $z^{(0)}$ for every tile. For $\ell>0$ and $u_\ell=\ell/(L-1)$, the alternatives are
+\begin{align*}
+ \text{Constant}\qquad z^{(\ell)} &= z^{(0)},\\
+ \text{Direct}\qquad z^{(\ell)} &= z^{(0)}+g(z^{(0)},u_\ell),\\
+ \text{Recurrent}\qquad z^{(\ell)} &= z^{(\ell-1)}+g(z^{(\ell-1)},u_\ell).
+\end{align*}
+The constant variant drops $g$ entirely. Local adapters and decoder residuals remain trainable wherever present. Direct conditioning retains exactly the same trainable parameters as recurrence and receives the same depth key. It isolates the value of composing successive updates at this setting.
+
+\begin{table}[!ht]
+\tabstart
+\caption{Transition controls. The first three numbers are mean NLL over three seeds. The final two columns give the paired cost of replacing recurrence with each alternative, reported as mean $\pm$ sample SD in nats.}
+\label{tab:ablation}
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Layers, variant & Recurrent & Direct & Constant & Constant cost & Direct cost\\
+\midrule
+\AblationRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Learned depth dependence helps even with adapters.}
+For every architecture in Table~\ref{tab:ablation}, the constant variant has higher loss on all three seeds. In the compact 24-layer model its mean loss of 4.3105 is slightly above the 4.3054 of plain tying. The recurrent model reaches 4.2792. Even direct conditioning (4.2899) brings the compact model below plain tying. With constant codes, the same adapters fall short.
+
+\textbf{Direct conditioning accounts for much of the gain.}
+In the main model the direct variant recovers $(4.2519-4.2275)/(4.2519-4.2155)\simeq67\%$ of the gain over constant codes. The corresponding proportions are about 66\% for the compact model and 81\% for the 12-layer hybrid. Without adapters, the direct variant recovers only 31\% of the gain at 12 layers. Here its additional loss relative to recurrence varies widely across seeds, from 0.0114 to 0.0658.
+
+Only the main model's direct-versus-recurrent comparison has a conventional paired 95\% $t$ interval excluding zero ($[0.0022,0.0217]$ nats) before any adjustment for four comparisons. These ablations use the default recipe. In particular, they cannot assign a fraction of the tuned 0.078-nat advantage over \tl{} to recurrence.
+
+\textbf{Can we dispense with local corrections?}
+At 12 layers the generator alone reaches $4.4205\pm0.0134$, near tying ($4.4268\pm0.0105$). At 24 layers and width 1,024 the $d=64$ model stopped on nonfinite values under FP16 autocast at steps 313 and 428 on seeds 7 and 1234; FP32 weight generation completed on seed 1234 (Figure~\ref{fig:storage}), and 96 learned normalization gains reached 4.3003 with slight depth storage growth.
+
+\textbf{Do adjacent layers look alike?}
+On seed 1234, mean adjacent $W_{\mathrm O}$ cosine is 0.0010 for dense and 0.9993 for the generator alone (Table~\ref{tab:adjacent}, Appendix~\ref{app:probes}). Fixed codes with rank-16 adapters already reach 0.3749 through adapter norms, whereas tuned rank-16 \tl{} stays at 0.9488 and tuned main reaches 0.2344. Because dense hidden units can permute freely, raw cosines reflect shared decoder coordinates and adapter norms rather than functional similarity.
+
+\clearpage
+\section{Allocating parameters across positions and layers}
+\label{sec:allocation}
+
+\subsection{Trading adapter rank for wider codes}
+
+A larger $d$ stores more numbers at every tile position and increases decoder size. We offset those costs by shrinking the adapter ranks. The first three rows of Table~\ref{tab:exchange} stay within 1\% of the main model's block count. All rows include feed-forward decoder residuals. At default rates we use $\alpha=16$ for $d=16,32$ and unit scaling for the remaining adapters. The tuned runs double all four rates and use $\alpha=16$ throughout.
+
+\begin{table}[!ht]
+\tabstart
+\caption{Width-1,024 models at 24 layers. Default-rate means and SDs use the same two seeds (7 and 1234) for every row. Tuned results use seed 1234 alone. Parameter counts are in millions. A single rank applies to all four matrices.}
+\label{tab:exchange}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+$d$, ranks & Block & Codes & Local & Local (\%) & Default NLL & Tuned NLL\\
+\midrule
+\ExchangeRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Increasing $d$ from 16 to 48 cuts the local parameter count by 6.59M while expanding the initial code tables and shared networks. The default-rate loss improves by 0.0074 nats on average. With tuned rates on seed 1234, the model with wider codes trails by 0.0166. This comparison also changes the rank-12 adapter multiplier from 1 to $16/12$. The results support a range of useful allocations. They do not establish equivalence within a specified loss tolerance.
+
+At $d=64$ the rank-2 to rank-0 change costs 0.0296 nats. Removing the residuals as well lowers the budget to 13.16M parameters and requires a precision or normalization change for a completed run. Thus the endpoint changes capacity and training conditions together. A complementary experiment fixes $d=32$ and uses uniform rank 4. It reaches $4.2951\pm0.0016$ at default rates and 4.2525 on the tuned development seed, behind tuned tying. Appendix~\ref{app:probes} distinguishes this model from another 8.94M-parameter design with no feed-forward adapters.
+
+\subsection{Sensitivity to the training recipe}
+
+On the development seed, doubling only the base rate takes the main model from 4.2151 to 4.1444. The analogous change takes rank-16 \tl{} from 4.2174 to 4.1747. Doubling the remaining DAWG rates then takes it from 4.1444 to 4.0818. This last improvement of 0.0626 is large compared with the final margin of 0.0929 on this seed. After the base change, doubling only the learning rate for initial codes and decoders yields 4.0971.
+
+The lowest loss in the main model's sweep, 4.0781, uses doubled rates for the base parameters, initial codes, decoders and adapters while keeping the transition rate at 0.0005. The three-seed recipe uses a transition rate of 0.001 and reaches a mean of 4.1032. We use that replicated estimate for the primary comparison. The rank-16 tied control received a sweep of base rates with its adapter rate held fixed. A balanced search over adapter rates and multipliers on both sides could change the measured margin.
+
+\clearpage
+\subsection{How short can a tile code be?}
+\label{sec:shortcodes}
+
+The compact hybrid from Section~\ref{sec:main} stores 16 values at each of 196,816 tile positions (9,586,112 block parameters with its linear decoder). Reducing that width to four saves 2,361,792 initial parameters. Can a small shared network make better use of the four remaining values? We keep the 24 layers, 1,024 features, 64 weights per tile, eight decoder banks per matrix and rank-16 corrections fixed. We vary the code width and whether the decoder first transforms each matrix code.
+
+\textbf{A shared transformation before decoding.}
+For a row vector $z\in\R^d$, the linear decoder in Equation~\eqref{eq:tiledecode} receives either $z$ or
+\[
+   \tilde z = z + \operatorname{GELU}(z A_f^{\top})B_f^{\top},
+   \qquad A_f\in\R^{32\times d},\quad B_f\in\R^{d\times32},
+\]
+using exact GELU. Each of the four matrix families shares one bias-free multilayer perceptron (MLP) across all its tiles and layers. We initialize $B_f$ to zero, so both variants begin with the same decoder input at a given width and seed. The transition to the next depth still uses $z$. The MLP operates independently on each matrix tile. Bias and LayerNorm vectors bypass it. At $d=4$ the four MLPs together add $4\times2\times4\times32=1{,}024$ parameters.
+
+\textbf{Short training protocol.}
+We compare eight of 16 configurations from a grid over code width, MLP width and depth. We train for 611 steps of 16,384 targets (10,010,624 total) with BF16 autocast, 20 warmup steps and the default rates of Section~\ref{sec:protocol}. The MLP uses the decoder rate. All 24 runs completed without skips. Each seed fixes the sampled windows and GPU (RTX 3090, 3090 Ti and 4070 Ti for 7, 1234 and 2025, respectively).
+
+\begin{table}[!ht]
+\tabstart
+\caption{Linear and local MLP decoders at 10M targets. Block counts include corrections. Seed columns give final validation NLL on the same 999,424 targets.}
+\label{tab:shortcodes}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrrrr@{}}
+\toprule
+$d$ & Decoder & Block parameters & Seed 7 & 1234 & 2025 & Mean $\pm$ SD\\
+\midrule
+\ShortCodeRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Where the savings come from.}
+The four-value model with the MLP stores 787,264 initial code parameters, 42,032 shared network parameters and 6,291,456 layer-specific adapter parameters. The adapters account for 88.4\% of the resulting 7,120,752 parameters. Relative to 302,309,376 parameters in the dense stack, the ratio is $42.5\times$. Adding the same 52,513,792 embedding and final normalization parameters to both models gives $354{,}823{,}168/59{,}634{,}544=5.95\times$ overall.
+
+\textbf{What improves prediction?}
+Across widths 4, 8, 12 and 16, the MLP lowers loss in all 12 seed-matched pairs. At width four the mean gain is 0.0170 nats per token. With the MLP, shortening codes from 16 to four lowers mean loss by 0.0125 nats but wins on only two seeds. The ordering reverses at 100M targets (Section~\ref{sec:confirmation}). The decoder studies use BF16 by default, whereas the main comparisons in Section~\ref{sec:main} use FP16.
+
+\clearpage
+\subsection{What does a lower loss cost?}
+\label{sec:tradeoffs}
+
+Should we refine each code independently or let it use other codes in its matrix row? We compare the four models at $d=4$ and $16$ in Table~\ref{tab:shortcodes} with two additional models that use attention followed by an MLP. The six new runs use the same 10M schedule, data, seeds and GPUs. All 18 runs completed without skipping an update.
+
+\textbf{Attention between tiles.}
+For one matrix row, project the tile codes to queries and keys of width $d$ and values of width 64. Add each tile's values to the attention output and apply a shared residual MLP to each row of the result,
+\[
+ H=V+\operatorname{softmax}(QK^\top/\sqrt{d})V,\qquad
+ Y=H+\operatorname{GELU}(H W_1)W_2.
+\]
+The MLP maps $64\to32\to64$. Each row of $Y$ supplies a tile directly, replacing the decoder banks for matrices. We add no position signal. The rank-16 corrections and scale still apply. Only the original codes enter the depth transition. This comparison changes the decoder, the residual path and the placement of the MLP together.
+
+\begin{table}[!ht]
+\tabstart
+\caption{Six decoders at 10M targets. Ratios divide dense by stored parameters for the blocks and the whole model. MACs count billions of multiply-accumulates to generate 24 blocks once. Peak is the largest training allocation across seeds in decimal GB. Time is relative to the four-value linear decoder on each seed, averaged over seeds. NLL is mean $\pm$ sample SD.}
+\label{tab:tradeoffs}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrrrrr@{}}
+\toprule
+$d$ & Decoder & Blocks & Whole & MACs & Peak & Time & Validation NLL \\
+\midrule
+\TradeoffRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.97\linewidth,height=5.05cm,xmin=10,xmax=90,ymin=6.168,ymax=6.211,
+ xtick={10,20,...,90},ytick={6.17,6.18,6.19,6.20,6.21},
+ yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2,/pgf/number format/fixed zerofill},
+ tick label style={font=\footnotesize},label style={font=\small},grid=major,grid style={gray!18},
+ tick align=outside,axis line style={slate},xlabel={Weight generation (billions of MACs)},ylabel={Mean NLL},
+ ShortFront/.style={color=ocean,mark=*,thick,mark size=2.5pt},
+ WidePoints/.style={color=rust,mark=square*,only marks,mark size=2pt}]
+\ShortFront
+\WidePoints
+\begin{scope}[font=\footnotesize\sffamily,anchor=west,text=ocean]
+\node at (axis cs:17.1,6.1956) {Linear};
+\node at (axis cs:18.6,6.1805) {Local MLP};
+\node at (axis cs:46.9,6.1729) {Attention + MLP};
+\end{scope}
+\begin{scope}[font=\footnotesize\sffamily,text=rust]
+\node[anchor=west] at (axis cs:48.6,6.2062) {Linear};
+\node[anchor=east] at (axis cs:52,6.191) {Local MLP};
+\node[anchor=east] at (axis cs:81,6.191) {Attention + MLP};
+\end{scope}
+\end{axis}
+\end{tikzpicture}
+\caption{Among these six models the four-value decoders (circles) form the Pareto frontier. Moving to a lower mean loss along this line requires more MACs. All three 16-value models (squares) use more MACs and have higher mean loss than the four-value local MLP.}
+\label{fig:tradeoffs}
+\end{figure}
+
+On the frontier in Figure~\ref{fig:tradeoffs}, attention plus an MLP at $d=4$ reduces mean loss by $\AttentionGain$ relative to the local MLP, winning on two seeds. Generating the stack costs $\MacRatio\times$ as many MACs, yet elapsed training time increases by only $\ExtraTime\%$ on average. Each generated block serves many token positions. At $d=16$ the two mean losses differ by less than 0.0001. Appendix~\ref{app:tradeoffs} gives the counts, paired results and limits of the timing comparison.
+
+\clearpage
+\subsection{What can a four-value decoder represent?}
+\label{sec:ranklimit}
+
+The local MLP can change every tile code nonlinearly, but its last projection returns just $d$ values to a linear decoder. What does that imply for an entire matrix? Consider the attention output projection, with 1,024 rows and 1,024 columns. Each row consists of 16 tiles. Collecting tile $j$ from every row gives a 64-column strip.
+
+\textbf{One layer.}
+Each of the $M$ banks contributes a subspace of dimension at most $d$ to the strip (Proposition~\ref{prop:strip}). With $M=8$ and $d=4$, the strip spans at most 32 directions. The 16 strips together contribute at most 512. A rank-16 adapter can raise the rank to at most 528.
+
+\textbf{Across layers.}
+For a given matrix family, the same banks serve every layer, with $\Delta D_{f,\ell,b}=0$. Thus the same subspace contains all decoded rows of a given strip at every depth. Only the adapters can add new directions outside it. For $L$ matrices $W_\ell\in\R^{R\times C}$, tile size $B\mid C$ and adapter rank $r$, let $q=(C/B)\min(B,Md)$. Then
+\[
+ \operatorname{rank}(W_\ell)\le\min(R,C,q+r),\qquad
+ \operatorname{rank}\!\begin{bmatrix}W_0\\[-2pt]\vdots\\[-2pt]W_{L-1}\end{bmatrix}
+ \le\min(C,q+Lr).
+\]
+At $C=1{,}024$, the stacked rank is at most $512+24\times16=896$. At least 128 independent input directions therefore map to zero in every layer of this family. The fused QKV, attention output and feed-forward up projections can have different null spaces. This bound concerns their linear parts. Residual paths still carry information forward.
+
+\begin{table}[!ht]
+\tabstart
+\caption{Numerical ranks of local MLP projections with eight banks. The single-layer column gives the rank of $W_{\mathrm O}$ in each of 24 layers. The last three columns stack layers vertically within each family. Dashes mark unmeasured stacks. NLL uses full validation at the stated training budget.}
+\label{tab:ranks}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}
+\toprule
+$d$ & Targets & Seed & NLL & Single $W_{\mathrm O}$ & Stacked QKV & Stacked $W_{\mathrm O}$ & Stacked up\\
+\midrule
+\RankRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We reconstructed the projections from the final checkpoints in FP64 and counted singular values greater than $10^{-10}$ times the largest for each matrix. All 72 four-value attention output matrices and all nine stacks reached their bounds (Table~\ref{tab:ranks}). The attention-plus-MLP decoder acts on 64 output values and falls outside this argument.
+
+\textbf{Can more banks compensate for shorter codes?}
+Doubling $M$ to 16 at $d=4$ permits full rank while adding only $4(16-8)\times64\times4=8{,}192$ parameters across the four families. Each tile still uses one bank. Keeping eight banks and widening each code to eight values also permits full rank. In the first design, more tiles can use distinct projections. In the second, each tile supplies more coordinates to its projection. We test both changes at 100M targets.
+
+\clearpage
+\subsection{Do more banks or wider codes improve prediction?}
+\label{sec:confirmation}
+
+\textbf{Full rank alone is insufficient.}
+We doubled either the bank count or the code width, holding the 32-unit local MLP, rank-16 corrections and training schedule fixed. Both changes restored rank 1,024 in all 72 attention output matrices per design (24 layers across three seeds), using the same FP64 reconstruction and cutoff as Table~\ref{tab:ranks}. Yet doubling the banks increased mean loss by 0.0065 nats and doubling the code width lowered it by 0.0666. Each difference has the same sign on all three seeds.
+
+\begin{table}[!ht]
+\tabstart
+\caption{Decoder comparison after 100M targets. $d$ is code width and $M$ the number of matrix decoder banks. Block counts are in millions. Ratios compare the dense stack to the stored block parameters. MACs count billions of multiply-accumulates to generate the stack once. The last four columns give final validation NLL and its summary across seeds.}
+\label{tab:confirmation}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrlrrrrrrr@{}}
+\toprule
+$d$ & $M$ & Decoder & Blocks & Ratio & MACs & Seed 7 & 1234 & 2025 & Mean $\pm$ SD\\
+\midrule
+\ConfirmationRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{What does an eight-value code buy?}
+At eight banks, going from four to eight values adds 823,152 parameters, one third of the increase from four to 16. It recovers 62.5\% of the mean loss gap from four to 16 values, while generation costs 29.37 billion MACs compared with 52.74 billion at 16 values. The stack needs 7.94M parameters and the whole model needs 60.46M. The 16-value linear row ($4.2805\pm0.0053$) repeats the compact hybrid from Table~\ref{tab:main} ($4.2792\pm0.0008$). Sixteen values with the local MLP give the lowest loss in Table~\ref{tab:confirmation}. Each tile still uses one assigned bank, while its code supplies both readout coordinates for 64 weights and the state read by the bank-blind update $g_f(z,\ell/23)$. More banks vary subspaces across tiles without widening either bottleneck; wider codes expand state size, transition and decoder capacity together, so the experiment cannot isolate which role matters.
+
+\textbf{The training budget changes the ranking.}
+At $d=4$, attention followed by an MLP led the local MLP by 0.0056 nats on average at 10M targets. At 100M, it trailed by 0.0728 and used $\MacRatio\times$ as many generation MACs. The local MLP led at all 25 sampled evaluations per seed from step 250 onward and on all three full evaluations. The 75 samples describe three trajectories. They are correlated within runs. These budgets use separate runs, GPUs, warmups and decay schedules.
+
+\textbf{Protocol.}
+All rows use 6,104 scheduled steps, 200 warmup steps and default learning rates. We paired the two bank interventions on the same RTX 3090 or 3090 Ti per seed. Their mean difference was 0.0731 nats in favor of eight values. The remaining rows used RTX 4090s. This hardware difference qualifies comparisons to the four-value, eight-bank control. All completed runs took every scheduled update. Six original attempts failed and one retry failed. Appendix~\ref{app:tradeoffs} details the replacements and the FP16 exception.
+
+\clearpage
+\section{Can we compress the embeddings too?}
+\label{sec:embeddings}
+
+With eight-value block codes, 24 layers store 7.94M parameters ($38.06\times$ reduction), leaving 52.51M (86.9\% of the model) in the tied vocabulary table ($50{,}257\times1{,}024=51.46$M), position table ($1{,}024\times1{,}024=1.05$M) and final LayerNorm ($2{,}048$). Neither table has a depth transition.
+
+\subsection{Factorizing tokens versus generating tiles}
+
+For an $N\times w$ table ($w=1{,}024$), we compare stored rows against two $k$-value representations ($k<w$). \emph{Linear factorization} (\texttt{Factor} $k$) stores $C\in\R^{N\times k}$ and bias-free $P\in\R^{w\times k}$ with $N(0,1/k)$ entries, forming $E=CP^\top$ at cost $(N+w)k$ so all $k$ values mix across the row. \emph{Tiled generation} (\texttt{Tiles} $k$, or \texttt{Generated} positions at $k=256$) splits each row into 16 codes of width $d_e=k/16$ in $C_e\in\R^{N\times16\times d_e}$, divides initial $N(0,0.02^2)$ entries by $0.02$, applies a shared 32-unit residual MLP and eight $64\times d_e$ banks ($(i+j)\bmod 8$), and scales by $0.02$ ($576 d_e$ shared parameters; $271{,}360$ total for positions at $k=256$). Unlike $W_{\mathrm O}$ tiles, position embeddings enter the residual stream before $W_{\mathrm{QKV}}$ mixes all $1{,}024$ features across heads.
+
+Tables are reconstructed once per pass in FP32 outside BF16 autocast; the tied output head autocasts in BF16. All embedding parameters belong to the $0.0003$ base optimizer group rather than the $0.01$ block generator group, though dividing $C_e$ by $0.02$ enlarges effective AdamW steps on tile codes. Compressed runs copy initial coordinates from the stored table and isolate extra RNG draws so block initializations match within each seed and backbone.
+
+\begin{table}[!ht]
+\tabstart
+\caption{Token and position representations at 10M targets (611 steps, microbatch 4, four accumulation steps, guarded BF16). Ratios compare total parameters to the 354.82M dense reference. DAWG uses four-value local-MLP blocks (7.12M block parameters). NLL is mean $\pm$ sample SD across three seeds.}
+\label{tab:embeddings}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{DAWG, $d=4$ local MLP} & \multicolumn{2}{c}{Dense blocks}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+Tokens & Positions & Total M & Ratio & NLL & Total M & NLL\\
+\midrule
+\EmbeddingRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Tokens favor factorization; positions tolerate generation.}
+All 54 runs completed without skips (Table~\ref{tab:embeddings}). Linear factorization beat tiled token generation at 512 and 256 values on both backbones (6.2109 vs.\ 6.2569 at 512 on DAWG, cutting token storage to 26.26M; 128 tiled values reached $24.29\times$ whole-model compression at 6.3728 NLL). Generating positions alone improved DAWG on all three seeds ($6.1804\to6.1638$) under this untuned rate.
+
+\clearpage
+\subsection{Combining factorized tokens and generated positions}
+
+Does position generation still help at 100M targets alongside factorized tokens? Holding the eight-value local-MLP DAWG stack fixed (7,943,904 block parameters), we trained all four combinations of stored or 512-value factorized tokens and stored or 256-value generated positions from scratch on three seeds. Each seed used one RTX 4090 across all four conditions under the 6,104-step guarded BF16 schedule (microbatch 8, two accumulation steps). All 12 runs completed every scheduled update without skips. Retraining the stored-table control on these GPUs gave $4.3163\pm0.0103$, compared with $4.3112\pm0.0044$ on RTX 3090 and 3090 Ti GPUs in Table~\ref{tab:confirmation}.
+
+\begin{table}[!ht]
+\tabstart
+\caption{Whole-model factorial at 100M targets with eight-value local-MLP DAWG blocks (7.94M block parameters). Ratios divide the 354.82M dense count by total stored parameters. Peak is the largest training allocation across three RTX 4090 runs in decimal GB. Minutes average elapsed training time. MACs count billions of multiply-accumulates to reconstruct blocks and tables once.}
+\label{tab:joint}
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Tokens & Positions & Total M & Ratio & Validation NLL & Peak GB & Min & MACs\\
+\midrule
+\JointRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!ht]
+\tabstart
+\caption{Paired NLL differences (nats per token) in the 100M embedding factorial. Negative values indicate lower loss from the stated change. Each effect is computed within seed before summarizing.}
+\label{tab:effects}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Comparison & Seed 7 & 1234 & 2025 & Mean $\pm$ SD\\
+\midrule
+\EffectsRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Storage, loss and reconstruction cost.}
+Combining both changes saves 25.99M parameters relative to stored tables, bringing the whole model to 34.47M ($10.29\times$ below dense, or 65.75 MiB versus 676.77 MiB at 16 bits without metadata). Token factorization accounts for 97.0\% of the parameter savings and raises NLL on every seed when positions are stored ($+0.0184\pm0.0067$ nats). Adding generated positions lowers NLL on all three seeds relative to factorized tokens alone ($-0.0160\pm0.0056$), closing 87.0\% of that mean penalty and leaving a net difference of $+0.0024\pm0.0069$ nats (Table~\ref{tab:effects}). With stored tokens, generated positions helped on two of three seeds ($-0.0006\pm0.0281$); the interaction remains uncertain across three seeds. Reconstructing the full FP32 token table (205.85 MB) adds 26.35B MACs per forward pass, yet smaller optimizer states reduce peak training memory from 6.22 to 5.82 GB at nearly identical wall time (Table~\ref{tab:joint}; per-seed values in Table~\ref{tab:jointseeds}, Appendix~\ref{app:tradeoffs}).
+
+\textbf{Comparing 100M operating points.}
+All 24-layer DAWG variants preserve the 1,024-feature residual stream instead of narrowing activations. Across our three 100M protocols, dense reaches $4.0049$ (354.82M, FP16 default rate), main DAWG reaches $4.2155$ at default rates and $4.1032$ when tuned $2\times$ (68.29M, FP16), compact reaches $4.2792$ in FP16 and $4.2712$ with the local MLP in BF16 (62.10M, default rates), and the untuned combined eight-value model reaches $4.3187$ at 34.47M parameters in BF16. Differences across studies combine storage, precision, hardware and learning-rate schedules.
+
+\clearpage
+\section{How does the comparison change with depth?}
+\label{sec:depth}
+
+Two series address different questions. In the first, shape grows from 12 layers at width 768 to 36 layers at width 1,280. In the second, width stays at 768 while an adapter-free generator is trained at three depths. Each point is a separately trained checkpoint. All runs in this comparison use training seed 1234.
+
+\begin{table}[!ht]
+\tabstart
+\caption{Validation NLL at 100M tokens on the development seed. The upper group compares hybrids with rank-16 \tl{}. The lower group compares adapter-free models with plain tying. A positive difference favors DAWG.}
+\label{tab:depth}
+\begin{tabular*}{0.95\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+Layers & Width & DAWG block parameters & DAWG & Baseline & Difference\\
+\midrule
+\DepthRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Changing width and depth together.}
+The 12-layer hybrid uses weight normalization, a base rate of 0.0006, a rate of 0.02 for initial codes and decoders, an adapter rate of 0.01 and a transition rate of 0.001. The tied adapter baseline uses a base rate of 0.001. The 36-layer pair uses the tuned 24-layer recipes, including $d=16$ and ranks $(32,32,30)$ for DAWG. The observed advantage is larger for both deeper shapes than for the 12-layer shape. The gain at 36 layers is slightly smaller than at 24 on this seed. Substituting the 24-layer three-seed mean of 0.0780 would reverse that ordering. Neither ordering isolates an effect of depth.
+
+\textbf{Holding width fixed.}
+With $d=56$ and no adapters or decoder residuals, the 12- and 24-layer models have exactly the same parameter count. At 48 layers normalization adds four scalar gains per layer. The 12-layer model uses FP16 autocast and a transition rate of 0.001. The 24-layer model runs the generator in FP32, and the 48-layer model runs the full forward pass in FP32 with normalization. Both use a transition rate of 0.0005. Tied models use FP16. All use the default base rate.
+
+From 24 to 48 layers, DAWG improves by 0.0006 nats while tying worsens by 0.0279. Most of the widening margin comes from the tied model. The nearly flat DAWG loss suggests that further unrolling may have limited value under these conditions. A controlled test would keep precision and normalization fixed, tune the tied model for each loop count~\cite{wang2026loop}, and repeat across seeds.
+
+\textbf{When width can change.}
+For the 12-layer shape, a width-384 dense model reaches 4.1320 at a base rate of 0.001, ahead of the tuned hybrid at 4.2122. It stores 40.99M parameters overall against the hybrid's 45.57M, although its blocks cost 21.29M against 6.19M. At 24 layers the tuned width-448 model reaches 4.0940 on the development seed, between the main model's 4.0818 on that seed and its three-seed mean of 4.1032. A hard limit on block storage and a limit on total parameters favor different design choices.
+
+\clearpage
+\section{Storage after quantization}
+\label{sec:quant}
+
+We quantize stored tensors in 35 checkpoints at 16, 8, 6, 5, 4, 3 and 2 bits. Figure~\ref{fig:bytes} follows four 24-layer models trained on seed 1234. For DAWG we use the 4.0781 checkpoint, whose transition rate is 0.0005. The other models are the higher-rate rank-16 tied baseline, width-448 narrow dense and default dense. The comparison measures the effect of quantizing these particular checkpoints.
+
+\pgfplotsset{
+ genline/.style={color=ocean,mark=*,thick,mark size=2pt},
+ tieline/.style={color=rust,mark=triangle*,thick,mark size=2.6pt},
+ narrowline/.style={color=grape,mark=square*,thick,mark size=1.9pt},
+ fullline/.style={color=ink,mark=diamond*,thick,mark size=2.6pt},
+ bytes/.style={width=.493\linewidth,height=5.45cm,
+    ymin=3.985,ymax=4.22,
+    ytick={4.00,4.05,4.10,4.15,4.20},yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2,/pgf/number format/fixed zerofill},
+    tick label style={font=\footnotesize},label style={font=\small},
+    grid=major,grid style={gray!18},axis line style={slate},tick align=outside}
+}
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xmode=log,log basis x=2,bytes,xmin=6,xmax=760,xtick={8,16,32,64,128,256,512},
+  xticklabels={8,16,32,64,128,256,512},xlabel={Block storage (MiB)},ylabel={Validation NLL},
+  legend to name=bytelegend,legend columns=4,legend style={draw=none,font=\small,/tikz/every even column/.append style={column sep=8pt}}]
+\PlotBlock
+\legend{DAWG,Tied + LoRA,Narrow dense,Dense}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[xmode=log,log basis x=2,bytes,xmin=55,xmax=780,xtick={64,128,256,512},
+  xticklabels={64,128,256,512},xlabel={Whole model (MiB)}]
+\PlotTotal
+\end{axis}
+\end{tikzpicture}
+
+\ref{bytelegend}
+\caption{Estimated packed storage versus NLL. Each line connects increasing bit widths within a checkpoint. We show 3--16 bits for dense models and 4--16 for the two shared models. Lower bit widths fall outside the plotted loss range or give nonfinite loss. Horizontal axes are logarithmic.}
+\label{fig:bytes}
+\end{figure}
+
+\begin{table}[!ht]
+\tabstart
+\caption{Selected points from Figure~\ref{fig:bytes}. At nearly identical total storage, 6-bit DAWG has 0.0992 lower NLL than the 5-bit tied model.}
+\label{tab:bytes}
+\begin{tabular*}{0.90\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Model & Bits & Block MiB & Total MiB & NLL\\
+\midrule
+\QuantRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Quantizing DAWG to five bits costs 0.0118 nats. At the same bit width the narrow model stores 25.62 MiB more block weights but saves 30.72 MiB overall because of its smaller embeddings. The NLL difference of 0.0068 is small for a single selected seed. The full dense model at three bits attains lower loss with about twice the total storage of five-bit DAWG. These figures estimate a packed representation. We evaluate reconstructed weights and make no inference-speed claim. Appendix~\ref{app:rates} gives the quantizer and bit accounting.
+
+\clearpage
+\section{What does regeneration cost on one GPU?}
+\label{sec:hardware}
+
+Saving the generator leaves a choice of when to produce the weights. We can generate all blocks once and export an ordinary dense checkpoint. This preserves the trained mapping in exact arithmetic but forfeits the storage savings. We check the exported model's logits on a short random input within numerical tolerances.
+
+During training we generate one block inside a non-reentrant activation checkpoint and recompute its weights during backpropagation. The transformer still multiplies dense matrices. Optimizer state, activations, boundary codes and temporary buffers also contribute to peak memory. We therefore measure memory and throughput separately from the number of parameters stored.
+
+\begin{table}[!ht]
+\tabstart
+\caption{Completed 100M-token runs on an RTX 4090, seed 1234. Shape sizes describe the equivalent untied model. Each row uses one run for all columns. Peak is PyTorch's maximum allocated memory in decimal GB. Throughput includes periodic evaluation.}
+\label{tab:hardware}
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Model, shape & Stored M & Peak GB & Tokens/s & NLL\\
+\midrule
+\HardwareRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The first three rows use default rates. Regenerating the 355M shape reduces peak allocation by about 40\% relative to dense while reducing throughput by 21\%. Tying with rank-16 adapters uses slightly less peak memory than DAWG and runs faster. The 774M DAWG row uses the higher rates. The 1.31B shape uses width 2,048, 16 heads and 24 layers with $d=16$, rank 32, $\alpha=16$, feed-forward decoder residuals, normalization and FP32 generation at default rates. Each row uses a microbatch of eight and two accumulation steps.
+
+The 1.31B DAWG model achieves lower loss than the 774M dense model, the largest dense shape that fit in our tests, at one third of its throughput. The smaller 355M dense model achieves lower loss than either and processes over six times as many tokens per second as the 1.31B shape. The weaker result for 774M dense could reflect training duration, tuning or other factors. We tested one rate at that shape.
+
+\textbf{What fits for twenty steps?}
+Separate short trials in Appendix~\ref{app:memory} test larger models with the same optimizer family. A 6.65B shape completes 20 steps with DAWG at 18.25 GB peak. The rank-16 tied model also completes, at 11.47 GB. Dense fails to fit in the tested setup. These trials establish initial feasibility only. The contrast with a longer run is instructive. A related 1.31B DAWG configuration developed nonfinite loss and halted at step 683, long after a twenty-step probe would have ended.
+
+\textbf{Inference.}
+A deployment could generate the stack once and keep it resident, regenerate one layer at a time, or cache selected weights and recompute the rest. These policies trade resident memory against repeated generation. First-token latency, decoding throughput, peak inference memory and hardware-specific energy or bandwidth costs require separate benchmarks. The training experiments also leave open comparisons at equal wall time and under other optimizers.
+
+\clearpage
+\section{Related work}
+
+\textbf{Across-layer sharing.}
+Universal Transformers and ALBERT reuse weights across depth~\cite{dehghani2019universal,lan2020albert}. Intermediate designs vary the number and order of shared blocks~\cite{takase2021lessons,reid2021subformer}. Relaxed Recursive Transformers~\cite{bae2025relaxed} convert pretrained networks and add depth-specific low-rank adapters. Our tied baseline trains one shared block plus adapters from scratch. It tests the architectural alternative under our data budget, leaving pretrained conversion and distillation outside the comparison.
+
+\textbf{Weight generation and shared bases.}
+HyperNetworks~\cite{ha2017hypernetworks} learn a mapping from codes to weights. Savarese and Maire~\cite{savarese2019} learn combinations of shared convolutional templates. Basis sharing~\cite{wang2025basis} exploits common matrix factors for language model compression. An earlier informal report describes attempts to generate weight tiles for shared-layer language models~\cite{diskin2022sharing}. DAWG associates each tile position with a learned initial state and applies the same transition at each subsequent depth. Independent banks determine the subspaces available to each strip, and the optional local corrections let us change how much storage grows with depth. Structured layers can also change the cost of the matrix multiplication itself~\cite{qiu2024compute}. Our decoder produces conventional dense matrices.
+
+\textbf{Recurrent depth.}
+Gated recurrent transformers~\cite{hegazy2026} modulate hidden states across applications of a shared core. DAWG instead evolves codes without consulting token activations. Recent work separates effective depth from storage and compute in looped models~\cite{schwethelm2026} and studies how residual scaling affects hyperparameter transfer with loop count~\cite{wang2026loop}. These distinctions motivate stronger controls for the exploratory depth comparisons in Section~\ref{sec:depth}.
+
+\section{Limitations and conclusion}
+
+Our experiments cover one corpus, one tokenizer and short pretraining horizons. NLL on a repeatedly consulted validation set measures neither transfer to a new distribution nor downstream task quality. Three seeds provide limited evidence about training variation. The numerical failures in Appendix~\ref{app:tradeoffs} further limit comparisons that rely on restarts. The search also gave the generated models more opportunities to improve. A stronger comparison would allocate the same tuning budget to the tied, direct and recurrent models, freeze the selected recipes, and evaluate fresh seeds on documents excluded from both current splits. Such a comparison could change the ranking.
+
+\textbf{Can we generate transformer layers instead of storing them?}
+Yes, if the goal is to represent a stack of distinct blocks with a small model. In one 24-layer run we stored 13.16M parameters for the entire stack, including the learned initial codes. The corresponding dense stack stores 302.31M. Embeddings and final normalization bring the totals to 65.67M and 354.82M. The generator costs extra computation and gives up 0.300 nats per token on that training seed.
+
+\textbf{How much should we generate?}
+The tuned hybrid narrows the gap to dense, though it received more tuning than the tied controls. Layer-specific corrections account for 79\% of its block parameters. Allowing the generated weights to vary across depth still helps, and direct depth conditioning captures much of that gain.
+
+\textbf{Where should a small generator spend its parameters?}
+The eight-value local MLP cuts block storage $38.06\times$ ($5.87\times$ overall). More banks restore full rank at lower cost, yet only wider codes lower loss, and attention plus an MLP reverses from $+0.0056$ ahead at 10M targets to $0.0728$ behind at 100M. Factorizing tokens to 512 values and generating 256-value positions brings the model to 34.47M ($10.29\times$ below dense) within $0.0024\pm0.0069$ nats of stored tables: layers favor evolving codes with thin local adapters, positions tolerate tile decoders, and tokens favor global linear factors.
+
+\clearpage
+\appendix
+\section{Optimization, precision and quantization}
+\label{app:rates}
+
+\begin{table}[!ht]
+\tabstart
+\caption{Main 24-layer recurrent model, seed 1234. All peak rates are in units of $10^{-3}$. The same rate applies to initial codes, decoders and decoder residuals. WN denotes learned weight normalization. FP32 refers to generation within an otherwise FP16 run.}
+\label{tab:rates}
+\begin{tabular*}{0.95\linewidth}{@{\extracolsep{\fill}}rrrrccr@{}}
+\toprule
+Base & Codes \& decoder & Adapters & Transition & WN & FP32 & NLL\\
+\midrule
+\RateRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We tried 11 settings for this architecture across learning rates, normalization and precision. One halted. For each of ranks 8 and 16 we evaluated the tied adapter model at base rates of 0.0003, 0.0006 and 0.001. Increasing the base rate to 0.001 yielded 4.2008 and 4.1832, respectively. The untied width-1,024 baseline, plain tying and width-448 dense each had two rates, 0.0003 and 0.0006. The higher rate worsened full dense to 4.9894. These counts describe individual families and exclude architectural changes and additional seeds.
+
+\textbf{Normalization.}
+We rescale each generated matrix $A$ to
+$\sigma_f \exp(\gamma_{f,\ell}) A/\max(\rms(A),10^{-8})$,
+where $\rms(A)$ is the root mean square of its entries. Each log gain starts at zero. These $4L$ learned scalars are local, including when there are no adapters or decoder residuals.
+
+\textbf{Stopping criteria.}
+Training stops after 25 consecutive steps with nonfinite loss or gradient norm. Reported steps are termination points. Two BF16 trials of the 12-layer hybrid halted on nonfinite gradient norms at steps 3,758 and 2,970, the latter with FP32 generation. The 48-layer adapter-free trials under FP16 halted on nonfinite loss at 291 without either intervention, 419 with FP32 generation, 544 with normalization, and 630 with both. The full FP32 run with normalization finished. These observations do not localize the source of numerical error. For the wider transition, numerical stability varied across hardware even at the same training seed.
+
+\textbf{Post-training quantizer.}
+For stored tensors with two or more dimensions, excluding embeddings, we divide the flattened values into groups of 256. For $b<16$ the symmetric integer grid runs from $-(2^{b-1}-1)$ to $2^{b-1}-1$. We round to nearest and select a scale per group by minimizing squared error over clipping fractions $0.3,0.4,\ldots,1.0$ of the maximum magnitude. The budget for $n$ entries is $nb+16\lceil n/256\rceil$ bits. Embeddings, one-dimensional parameters and the 16-bit reference use FP16. The block-byte estimate includes the final normalization. We omit serialization overhead and use FP16 evaluation after reconstruction.
+
+\clearpage
+\section{Short training and additional controls}
+\label{app:probes}
+
+\textbf{Short training.}
+In a three-seed experiment at 12 layers, width 768 and context 128, a single-bank hybrid ($d=32$, rank 16) reached $5.4140\pm0.0068$ after 2,442 steps of 4,096 targets. Rank-16 \tl{} reached $5.4281\pm0.0070$. The paired difference was $0.0140\pm0.0119$. At the longer budget and context, the default eight-bank hybrid instead trails that baseline ($4.3745\pm0.0042$ vs.\ $4.3176\pm0.0013$). Context, decoder and training schedule change along with token count. These observations cannot establish how the advantage evolves with data alone.
+
+\begin{table}[!ht]
+\tabstart
+\caption{Feed-forward decoder residuals at 24 layers, seed 1234, 100M tokens. Cosines compare adjacent flattened matrices. Step is the relative Frobenius change of the up projection. Each diagnostic averages 23 adjacent pairs.}
+\label{tab:residual}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcrrrrr@{}}
+\toprule
+Ranks & Residual & Block M & NLL & Up cosine & Up step & Down cosine\\
+\midrule
+\ResidualRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Feed-forward variation.}
+In the first two rows of Table~\ref{tab:residual}, the attention ranks and effective multipliers stay fixed. Adding 786,432 decoder residual parameters reduces loss by 0.0738 nats and makes adjacent feed-forward matrices less similar. In the third row we pay for the residuals by trimming attention ranks and use $\alpha=16$. This also changes adapter scaling. The uniform rank-4 model of Section~\ref{sec:allocation} has the same block count but places adapters in all four matrices.
+
+\begin{table}[!ht]
+\tabstart
+\caption{Selected additional controls at the default base rate. The shared-factor variant uses an adapter rate of 0.001. The 12-layer variants modify the $d=56$ adapter-free reference (4.4205). The 24-layer variants test partial sharing or concentrate the main model's adapter budget on one sublayer.}
+\label{tab:probes}
+\begin{tabular*}{0.97\linewidth}{@{\extracolsep{\fill}}rlrrr@{}}
+\toprule
+Layers & Variant & Block M & Seeds & NLL\\
+\midrule
+\ProbeRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Tile attention mixes codes within each matrix using 64 inducing queries~\cite{lee2019set}. Its mean gain of 0.0043 is small compared with the reference's seed SD of 0.0134. In a single-seed bank comparison the $d=56$ reference improves from 4.4425 to 4.4130 going from one to eight banks. At 24 layers cyclic and sequential sharing repeat two unique blocks in alternating or contiguous order. Concentrating adapters on the MLP (rank 49) or attention (rank 82) trails the balanced allocation at 4.2151 on the same seed.
+
+\clearpage
+\begin{table}[!ht]
+\tabstart
+\caption{Mean adjacent-layer cosines across 23 layer pairs at 24 layers and width 1,024, seed 1234, 100M targets. The last column averages the relative Frobenius step $\|W^{(\ell)}-W^{(\ell-1)}\|_F/\|W^{(\ell-1)}\|_F$ for $W_{\mathrm O}$. Matrices include any adapters and residuals; no hidden-unit alignment is applied.}
+\label{tab:adjacent}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Model & $W_{\mathrm O}$ & $W_{\mathrm{QKV}}$ & $W_{\mathrm{up}}$ & $W_{\mathrm{down}}$ & $W_{\mathrm O}$ step\\
+\midrule
+\AdjacentRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Additional 10M decoder controls.}
+In the 48-run width-and-shape grid around Table~\ref{tab:shortcodes}, varying MLP depth (1--3 layers) and hidden width (16, 32, 64) at $d=16$ gave the lowest mean NLL at one 64-unit layer (6.1813 vs.\ 6.1910 at 32 units), while three layers worsened loss at every width. Without a post-attention MLP or decoder banks, direct tile attention trailed the banked local MLP at $d=16$, and adding sinusoidal or gated learned tile coordinates gave no clear gain. Replacing continuous $d=16$ initial codes with 12-bit lookups into 4,096 shared embeddings also trailed banked decoding; omitting fixed tile coordinates improved both completed learned-ID pairs (Table~\ref{tab:ids}).
+
+\begin{table}[!ht]
+\tabstart
+\caption{Discrete initial tile identifiers (4,096 shared 16-value embeddings) and continuous control with direct tile attention at 24 layers, width 1,024 and 10M targets. Seed 1234 used a Radeon RX 6900 XT and the others RTX 4090s; its learned-ID fixed-position run stopped after step 100.}
+\label{tab:ids}
+\begin{tabular*}{0.90\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Initial codes and readout & Seed 7 & 1234 & 2025\\
+\midrule
+\IdentifierRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
+\section{Large-shape memory probes}
+\label{app:memory}
+
+\begin{table}[!ht]
+\tabstart
+\caption{Twenty scheduled steps on an RTX 4090 with FP16 autocast, checkpointing, context 1,024 and effective batch 16. $b$ is the microbatch. Each group reports total stored parameters in millions, peak allocated GB and overall tokens per second.}
+\label{tab:memory}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrr rrr rrr@{}}
+\toprule
+& & & \multicolumn{3}{c}{DAWG, rank 32} & \multicolumn{3}{c}{Tied + LoRA, rank 16}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+$L$ & $w$ & $b$ & Stored M & GB & Tok/s & Stored M & GB & Tok/s\\
+\midrule
+\MemoryRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+These correspond to 1.31B, 2.65B and 6.65B untied shapes. The DAWG probes use $d=16$, eight banks, $\alpha=16$ and no decoder residuals. We measured the DAWG and tied models separately at matching microbatch sizes. The dense models exhausted memory even at microbatch one for all three shapes with FP32 parameter storage and AdamW. This does not rule out memory-efficient optimizer implementations or offloading.
+
+\section{Data and experimental coverage}
+\label{app:data}
+
+We used the FineWeb-Edu snapshot at commit
+\texttt{87f09149ef4734204d70ed1d046ddc9ca3f2b8f9}, GPT-2 tokenization with \texttt{tiktoken} 0.14.0 and split seed 1234. SHA-256 prefixes for the little-endian 16-bit token payloads are \texttt{6ddd7c560dacbf22} (training) and \texttt{d7c0bc4dfad4d6c5} (validation). The 220 full evaluations in Table~\ref{tab:outcomes} and the 12 short runs in Table~\ref{tab:shortcodes} share these hashes. We trained with PyTorch 2.5.1 on NVIDIA RTX 3090, 3090 Ti, 4070 Ti, 4090 and A100 GPUs. Only 4090 runs enter Tables~\ref{tab:hardware} and~\ref{tab:memory}.
+
+\textbf{Sampling coverage.}
+To estimate distinct target positions we replayed NumPy's default generator (NumPy 2.5.5) seeded with the training seed plus 123. We sampled $6{,}104\times16$ integer starts from $[0,100{,}000{,}000-1{,}024)$, sorted them as $a_i$, and counted the union of length-1,024 target intervals as
+$1{,}024+\sum_{i>1}\min(1{,}024,a_i-a_{i-1})$.
+Seeds 7, 1234 and 2025 yield 63,190,589, 63,331,102 and 63,145,896 positions. This reconstructs the nominal sampling schedule. It does not count unique token strings or recover the exact windows used in successful optimizer updates.
+
+\textbf{Evaluation criteria.}
+Table~\ref{tab:outcomes} summarizes the main training experiments by transformer depth. The separate decoder and embedding studies in Sections~\ref{sec:shortcodes}--\ref{sec:embeddings}, including the trials described in Appendix~\ref{app:tradeoffs}, and the controls in Appendix~\ref{app:probes} are excluded. We count each combination of configuration and training seed once, using its final outcome. Of the 251 combinations, 220 completed the full validation protocol. We report loss at the final checkpoint over the full validation set. The smaller periodic samples measure training progress and do not enter final scores.
+
+\clearpage
+\begin{table}[!ht]
+\tabstart
+\caption{Training outcomes by depth. Full evaluations followed 6,104 scheduled steps. The 20-step trials measured peak memory for the tied models in Table~\ref{tab:memory}. Nonfinite denotes termination under the stopping rule in Appendix~\ref{app:rates}. Partial trials ended at 500 or 1,000 steps.}
+\label{tab:outcomes}
+\begin{tabular*}{0.95\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Layers & Full evaluations & 20-step trials & Nonfinite & Partial & Total\\
+\midrule
+\OutcomeRows
+\midrule
+\OutcomeTotal
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Scope of the counts.}
+The short-budget controls and feed-forward diagnostics in Appendix~\ref{app:probes} and the separate DAWG and dense memory trials in Appendix~\ref{app:memory} fall outside Table~\ref{tab:outcomes}. The 245 quantization evaluations reuse 35 checkpoints at seven precisions.
+
+\textbf{Separate decoder and embedding comparisons.}
+The studies in Sections~\ref{sec:shortcodes}--\ref{sec:embeddings} and their exploratory controls index 204 separate training attempts (196 full evaluations, seven nonfinite failures and one early stop), all sharing the training and validation token hashes above. At 10M targets these comprise 48 width-and-MLP-shape runs (24 in Table~\ref{tab:shortcodes}, 12 shared with Table~\ref{tab:tradeoffs}), nine pilot runs, six attention-plus-MLP runs, 18 direct-attention runs, 11 tile-position runs, 15 discrete-ID runs (14 completed, Table~\ref{tab:ids}) and 54 embedding-screening runs (Table~\ref{tab:embeddings}). At 100M targets they comprise 24 completed decoder runs and seven failed attempts (Table~\ref{tab:confirmation}) plus 12 completed whole-model runs (Table~\ref{tab:joint}). Rank diagnostics reuse trained checkpoints. All comparisons reuse the main study's validation split.
+
+\section{Accounting for weight generation and training time}
+\label{app:tradeoffs}
+
+\textbf{One generation of the stack.}
+We count one multiply-accumulate (MAC) per term in a matrix product. For a matrix with $R$ rows and $C$ columns, let $T=C/64$ be the tiles per row. For each of its $RT$ tiles, the decoder uses the following number of MACs per layer.
+\[
+\begin{aligned}
+ \text{Linear}\quad &64d,\\
+ \text{Local MLP}\quad &64d+2\cdot32d,\\
+ \text{Row attention}\quad &64d+4d^2+2Td,\\
+ \text{Attention + MLP}\quad &d(64+2d)+T(d+64)+2\cdot64\cdot32.
+\end{aligned}
+\]
+Row attention mixes codes using one head with $d$-dimensional queries, keys and values. Its output projection adds a residual to the code before banked decoding. The last expression counts the three projections, the query--key and attention--value products, and the MLP. The 208 bias and LayerNorm tiles always cost $64d$ each. Every layer also forms four rank-16 corrections at $16RC$ MACs per matrix. Each of the 23 depth transitions costs $256(2d+1)$ MACs per code across all 196,816 codes. We exclude elementwise operations, softmax, data movement, token processing and backpropagation.
+
+\begin{table}[!ht]
+\tabstart
+\caption{Block parameters, billions of MACs by operation and elapsed training seconds. Components are rounded independently. Elapsed time includes periodic validation and excludes the separate full validation. Compare times within a seed because the three GPUs differ.}
+\label{tab:genparts}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrrrrrr@{}}
+\toprule
+& & & \multicolumn{3}{c}{Generation (billions of MACs)} & \multicolumn{3}{c}{Seconds by seed} \\
+\cmidrule(lr){4-6}\cmidrule(l){7-9}
+$d$ & Decoder & Parameters & Transition & Decoder & Rank 16 & 7 & 1234 & 2025\\
+\midrule
+\GenerationRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Interpreting time.}
+For any two models $a,b$ we average $t_{a,s}/t_{b,s}$ over the three seeds $s$ before rounding. Table~\ref{tab:tradeoffs} uses the four-value linear decoder as $b$. The $\ExtraTime\%$ comparison uses the four-value local MLP as $b$. Each time comes from one run per seed, so small differences could reflect timing variation. Peak memory measures PyTorch allocation during training.
+
+\begin{table}[!ht]
+\tabstart
+\caption{Full validation NLL for attention plus an MLP. Differences subtract the local MLP on the same seed and GPU. Negative differences favor attention plus an MLP.}
+\label{tab:attnpairs}
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Attention + MLP} & \multicolumn{3}{c}{Difference} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+$d$ & 7 & 1234 & 2025 & 7 & 1234 & 2025\\
+\midrule
+\AttentionRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\newpage
+\textbf{Longer runs and numerical failures.}
+At 100M targets, six of nine initial BF16 runs with $d=16$ stopped on nonfinite gradient norms. We kept all three completed results and restarted the other six from scratch with a gradient guard. The guard skips a nonfinite update and stops after 25 consecutive skips. A skipped batch advances the schedule. The three original completions were linear on seed 1234 and the local MLP and row attention on seed 2025. Five guarded BF16 retries completed. The linear model on seed 7 reached the stopping limit, so we trained it again in FP16 with dynamic loss scaling. All final evaluations used BF16. The $d=4$ and $d=8$ comparisons used the guard from the outset. Table~\ref{tab:confirmation} reports completed runs, including replacements. Success after a restart does not establish that the guard resolved the underlying instability.
+
+The periodic comparisons use 65,536 sampled targets within a seed at steps 250, 500, \ldots, 6,000 and 6,104. Final scores use a separate evaluation over 999,424 targets. The decoder and embedding studies are exploratory and reuse the same validation split and seeds throughout. In Table~\ref{tab:joint}, reconstructing the 512-value factorized token table adds $50{,}257\times512\times1{,}024=26.349$ billion MACs once per forward pass, and decoding 16,384 position tiles at $d_e=16$ adds $1{,}024\times16\times(2\cdot32\cdot16+64\cdot16)=0.034$ billion MACs. Table~\ref{tab:jointseeds} lists the per-seed outcomes.
+
+\begin{table}[!ht]
+\tabstart
+\caption{Per-seed full validation NLL, elapsed training minutes (excluding separate final evaluation) and peak allocated decimal GB on RTX 4090 GPUs for the 100M embedding factorial in Table~\ref{tab:joint}.}
+\label{tab:jointseeds}
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll rrr rrr rrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Validation NLL} & \multicolumn{3}{c}{Minutes} & \multicolumn{3}{c}{Peak GB}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-11}
+Tokens & Positions & 7 & 1234 & 2025 & 7 & 1234 & 2025 & 7 & 1234 & 2025\\
+\midrule
+\JointSeedRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begingroup
+\small
+\setlength{\bibsep}{4pt plus 1pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\endgroup
+\end{document}
