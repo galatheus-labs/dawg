@@ -2738,9 +2738,10 @@
           <a class="ref" href="main.pdf#page=11">§6 · Longer training ↗</a>
         </div>
         <h2>How much must a tile remember?</h2>
-        <p class="intro">Start with Compact from Part I. Its linear decoder reads 16 values at each
-          of 196,816 tile positions. Cutting that to four would save over two million parameters.
-          Can a better decoder make four values enough?</p>
+        <p class="intro">Part I beat weight tying by pairing evolving 16-value codes with thin per-layer
+          subspaces (<strong>Compact</strong>). Now we push that shared representation to test how little
+          each tile actually needs to remember: cutting 16 values to four across 196,816 tile positions
+          would save over two million parameters. Can a better decoder make four values enough?</p>
         <article id="short-codes" class="panel">
           <div class="head">
             <span class="kicker">24 layers · 10M training targets</span>
@@ -2978,12 +2979,14 @@
         <div class="head"><span class="kicker">Part III / Representing the entire model</span>
           <a class="ref" href="main.pdf#page=12">§7.1 · Table 10 ↗</a></div>
         <h2>Can we generate the embeddings too?</h2>
-        <p class="intro">We reduced the stored parameters for 24 transformer layers from
-          <strong>302.31M to 7.94M</strong>, a 38.06× reduction. Yet the vocabulary table alone still
-          needed <strong>51.46M</strong>, more than six times the entire stack.</p>
-        <p>The two embedding tables have different jobs. A token ID selects one of 50,257 vocabulary
-          entries. A position index tells us where the token occurs in the sequence. Neither table has
-          a next layer to predict. Does it still help to build their rows from tiles?</p>
+        <p class="intro">Part II cut the stored parameters for 24 transformer layers from
+          <strong>302.31M to 7.94M</strong> (a 38.06× reduction) by separating matrix rank from per-tile
+          capacity. Yet the vocabulary table alone still needed <strong>51.46M</strong>—more than six times
+          the entire stack.</p>
+        <p>Do the two embedding tables obey the same geometry as the blocks? A position index marks a place
+          along an ordered sequence, whereas a token ID selects one of 50,257 arbitrary vocabulary entries.
+          Neither table has a next layer to predict. Where does local tile generation still work, and where
+          do global linear factors work better?</p>
         <article class="panel decoder-study">
           <h3>Can we shorten each token’s vector?</h3>
           <p>Each token has 1,024 coordinates. We could generate them in tiles as we did for the layers.
