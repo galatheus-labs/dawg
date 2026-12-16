@@ -115,7 +115,7 @@ def collect():
             continue
         c = r["config"]["counts"]
         item.update(block=c["stored_blocks"], total=c["stored"])
-        if {"exchange", "budget", "transition", "comparison"} & set(tags):
+        if {"exchange", "budget", "transition", "comparison"} & set(tags) or name == "s24_dawg_d16_r0_b8__s1234":
             item["codeParameters"] = c.get("seed_parameters", 0)
             item["local"] = c.get("low_rank_parameters", 0) + c.get(
                 "decoder_residual_parameters", 0
@@ -182,6 +182,7 @@ def collect():
     # Only the keys below and numeric measurements reach the reader.
     names = {
         "generatorOnly": "s24_share_iso_d64_r0_nores_gfp32",
+        "generatorOnly16": "s24_dawg_d16_r0_b8",
         "mainTuned": "s24_dawg_dr07_lr6e4_all2x",
         "compactTuned": "s24_dawg_sub1_lr6e4_all2x",
         "dense": "s24_dense",
@@ -244,17 +245,20 @@ def collect():
     example = public["generatorOnly"]
     assert set(example) == {1234}
     assert example[1234]["local"] == 0 and example[1234]["block"] == 13_160_192
+    example16 = public["generatorOnly16"]
+    assert set(example16) == {1234}
+    assert example16[1234]["local"] == 0 and example16[1234]["block"] == 3_294_656
     assert public["dense"][1234]["block"] == 302_309_376
     by_name = {r["name"]: r for r in records}
     adjacent = {
         label: adjacent_statistics(by_name[names[label] + "__s1234"])
-        for label in ("dense", "generatorOnly", "compactConstant", "compactRecurrent",
-                      "rank16Tuned", "mainTuned")
+        for label in ("dense", "generatorOnly16", "generatorOnly", "compactConstant",
+                      "compactRecurrent", "rank16Tuned", "mainTuned")
     }
     configs = {r["name"]: r["config"] for r in records}
     appendix = {
         label: architecture(configs[names[label] + "__s1234"])
-        for label in ("generatorOnly", "mainRecurrent", "compactRecurrent", "tied", "dense")
+        for label in ("generatorOnly16", "generatorOnly", "mainRecurrent", "compactRecurrent", "tied", "dense")
     }
     # Compare the same training seed. The tile-size probes change code width
     # proportionally so the initial table has the same parameter count.
