@@ -606,9 +606,11 @@ def installed(transition_mode: str = 'recurrent', generator_fp32: bool = False, 
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    p = argparse.ArgumentParser(add_help=False, allow_abbrev=False)  # --tile must pass through
-    p.add_argument('--transition-mode', choices=TRANSITION_MODES, default='recurrent')
-    p.add_argument('--generator-fp32', action='store_true')
+    p = argparse.ArgumentParser(prog='python -m weightlab.dawg_ext', add_help=False, allow_abbrev=False)  # --tile must pass through
+    p.add_argument('--transition-mode', choices=TRANSITION_MODES, default='recurrent',
+                   help='depth evolution mode (recurrent, direct, none, ...)')
+    p.add_argument('--generator-fp32', action='store_true',
+                   help='run weight generation in FP32 inside AMP training')
     p.add_argument('--tile-attn-dim', type=int, default=64)
     p.add_argument('--tile-attn-heads', type=int, default=4)
     p.add_argument('--tile-attn-inducing', type=int, default=64)
@@ -620,6 +622,9 @@ def main(argv=None):
     p.add_argument('--identity-hidden', type=int, default=512)
     p.add_argument('--share-pattern', choices=SHARE_PATTERNS, default='none')
     p.add_argument('--share-unique', type=int, default=0)
+    if '-h' in argv or '--help' in argv:
+        p.print_help()
+        print()
     ext, rest = p.parse_known_args(argv)
     saved_argv = sys.argv
     sys.argv = [saved_argv[0]] + rest

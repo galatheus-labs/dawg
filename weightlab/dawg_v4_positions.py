@@ -105,8 +105,13 @@ def installed(position_mode='learned'):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
-    parser.add_argument('--position-mode', choices=MODES, default='learned')
+    raw = list(sys.argv[1:] if argv is None else argv)
+    parser = argparse.ArgumentParser(prog='python -m weightlab.dawg_v4_positions', add_help=False, allow_abbrev=False)
+    parser.add_argument('--position-mode', choices=MODES, default='learned',
+                        help='tile coordinate position mode')
+    if '-h' in raw or '--help' in raw:
+        parser.print_help()
+        print()
     options, rest = parser.parse_known_args(argv)
     saved = sys.argv
     try:

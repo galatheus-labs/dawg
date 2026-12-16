@@ -163,9 +163,15 @@ def installed(**defaults):
 
 
 def main():
-    parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
-    parser.add_argument('--readout', choices=direct.READOUTS, default='attention-pos')
-    parser.add_argument('--assignment', choices=('fixed', 'learned'), default='learned')
+    raw = list(sys.argv[1:])
+    parser = argparse.ArgumentParser(prog='python -m weightlab.dawg_v4_tile_ids', add_help=False, allow_abbrev=False)
+    parser.add_argument('--readout', choices=direct.READOUTS, default='attention-pos',
+                        help='direct tile-attention readout mode')
+    parser.add_argument('--assignment', choices=('fixed', 'learned'), default='learned',
+                        help='discrete tile ID assignment mode')
+    if '-h' in raw or '--help' in raw:
+        parser.print_help()
+        print()
     opts, rest = parser.parse_known_args()
     old = sys.argv
     try:

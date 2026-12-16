@@ -1,6 +1,6 @@
 # DAWG — Can We Generate Transformer Layers Instead of Storing Them?
 
-**[Interactive Tutorial](https://galatheus-labs.github.io/dawg/paper/tutorial.html)** · **[Paper (PDF)](https://galatheus-labs.github.io/dawg/paper/main.pdf)** · **[LaTeX Source (`main.tex`)](paper/main.tex)**
+**[Interactive Tutorial](https://galatheus-labs.github.io/dawg/paper/tutorial.html)** · **[Paper (PDF)](https://galatheus-labs.github.io/dawg/paper/main.pdf)** · **[LaTeX Source (`main.tex`)](paper/main.tex)** · **[Agent & Porting Guide (`AGENTS.md`)](AGENTS.md)**
 
 Every block in a standard transformer reads and writes the same residual stream, yet adjacent attention output matrices in our 24-layer, width-1,024 dense baseline have mean cosine similarity `0.0010`. The **Depth-Autoregressive Weight-Generating Transformer (DAWG)** trains initial vectors for 64-weight tiles, a shared depth transition, and shared decoder banks from scratch through next-token prediction on FineWeb-Edu—so layers evolve in common coordinates without a pretrained teacher.
 
@@ -25,6 +25,39 @@ Every block in a standard transformer reads and writes the same residual stream,
 2. **Full matrix rank is necessary, not sufficient:** Four-value tile codes with eight decoder banks and rank-16 adapters cap single-layer $W_{\mathrm O}$ rank at `528 / 1,024` (and 24-layer vertically stacked projections at `896 / 1,024`). Doubling decoder banks ($M: 8 \to 16$) and doubling code width ($d: 4 \to 8$) *both* restore full rank `1,024` across all 72 measured matrices, yet more banks worsen loss on every seed (`+0.0065` nats) while wider codes lower loss by `0.0666` nats (`7.94M` block parameters, `38.06×` block compression).
 3. **Training horizon reverses decoder rankings:** Cross-tile attention + MLP leads the per-tile local MLP at 10M targets (`-0.0056` nats) but trails by `+0.0728` nats at 100M targets while costing `2.61×` as many weight-generation MACs.
 4. **Whole-model compression (`354.82M → 34.47M`):** With 24 blocks reduced to `7.94M` parameters, embeddings and final LayerNorm account for `86.9%` (`52.51M`) of the model. Combining 512-value linear token factorization with 256-value tiled position generation reduces total parameters `10.29×` to `34.47M` (`65.75 MiB` vs. `676.77 MiB` at 16 bits) within `+0.0024 ± 0.0069` nats of stored tables.
+
+---
+
+## Quick Start: Standalone PyTorch Module & Modern Transformers
+
+[`weightlab/standalone_dawg.py`](weightlab/standalone_dawg.py) is a single-file, dependency-free (`torch >= 2.0` only), monkey-patch-free reference implementation of DAWG—bit-exact with the paper's training harness and ready to drop into modern `RMSNorm + RoPE + GQA + SwiGLU` transformers (`DAWGLlamaModel`, `llama_block_specs`) or GPT-2 (`DAWGGPTModel`, `gpt_block_specs`).
+
+Run the built-in verification suite (asserts exact `34,473,184` and `15,779,264` paper parameter counts, Section 10 cached-code + factored-adapter inference equivalence, and a GQA/RoPE/SwiGLU backward step on CPU in `< 2s`):
+
+```sh
+python3 -m weightlab.standalone_dawg
+```
+
+Minimal PyTorch usage (`RMSNorm + RoPE + GQA + SwiGLU` with 4-group decoupled AdamW and Section 10 cached inference):
+
+```python
+import torch
+from weightlab.standalone_dawg import DAWGLlamaModel, dawg_optimizer_groups
+
+model = DAWGLlamaModel(
+    vocab_size=32000, context=2048, width=1024, heads=16, kv_heads=4,
+    layers=24, latent=8, decoder_banks=8, low_rank=16, local_mlp_hidden=32,
+    token_rank=512, checkpoint_blocks=True,
+)
+optimizer = torch.optim.AdamW(dawg_optimizer_groups(model, scale_matched_wd=True))
+
+# Section 10 inference: precompute z_tilde^(l) once, run two-stage embeddings + factored LoRA
+model.eval()
+code_cache = model.stack.precompute_refined_codes()
+logits = model.forward_cached(torch.randint(0, 32000, (1, 128)), cache=code_cache)
+```
+
+> **Using Claude Code, Codex, Cursor, or Antigravity?** Point your agent at [`AGENTS.md`](AGENTS.md) for the full module map, zero-download verification checks, exact CLI recipes, and the 5 invariants required when porting DAWG to new backbones.
 
 ---
 
@@ -63,22 +96,62 @@ python3 -m weightlab.gpt2_data prepare \
   --seed 1234
 ```
 
-### 2. Example training entry points
-- **Main study & transition controls (`weightlab.dawg_ext` / `weightlab.predict_gpt2`):**
+### 2. Zero-download synthetic smoke test (CPU, < 2 seconds)
+Verify end-to-end training and dense checkpoint materialization (`export`) without downloading FineWeb-Edu:
+
+```sh
+TMP_RUN=$(mktemp -d)
+python3 -m weightlab.dawg_v4_embeddings \
+  --decoder-mix local-mlp --decoder-hidden 16 \
+  --token-mode factor --token-values 64 --position-values 64 \
+  train --synthetic --out "$TMP_RUN/run" --device cpu \
+  --layers 4 --width 128 --heads 4 --context 64 --vocab 512 --tile 64 \
+  --mode latent --history 1 --seeds 1 --latent 8 --low-rank 8 \
+  --predictor-hidden 64 --transition-layers 2 --decoder-banks 2 \
+  --depth-key --checkpoint-blocks \
+  --lr 3e-4 --generator-lr 1e-2 --low-rank-lr 1e-2 --transition-lr 5e-4 \
+  --steps 2 --eval-every 2 --batch 2 --eval-batches 1
+python3 -m weightlab.dawg_v4_embeddings export \
+  --checkpoint "$TMP_RUN/run/final.pt" --out "$TMP_RUN/dense.pt"
+rm -rf "$TMP_RUN"
+```
+
+### 3. Flagship 24-layer FineWeb-Edu training & full-validation commands
+Paper tables report deterministic full-split NLL (`evaluate` over all 976 non-overlapping 1,024-token windows = `999,424` targets) across seeds `1234`, `2025`, and `7`:
+
+- **DAWG 34.47M Combined Whole-Model (`10.29×` total compression, `4.3187 ± 0.0059` NLL, BF16):**
   ```sh
-  python3 -m weightlab.dawg_ext --help
-  python3 -m weightlab.dawg_ext_quant --help
+  python3 -m weightlab.dawg_v4_embeddings \
+    --decoder-mix local-mlp --decoder-hidden 32 \
+    --token-mode factor --token-values 512 --position-values 256 \
+    train --data build/gpt2_tokens --out build/runs/dawg_34m_combined_s1234 --seed 1234 \
+    --layers 24 --width 1024 --heads 16 --context 1024 --vocab 50257 --tile 64 \
+    --mode latent --history 1 --seeds 1 --latent 8 --low-rank 16 \
+    --predictor-hidden 256 --transition-layers 2 --decoder-banks 8 \
+    --depth-key --checkpoint-blocks \
+    --lr 3e-4 --generator-lr 1e-2 --low-rank-lr 1e-2 --transition-lr 5e-4 --weight-decay 0.01 \
+    --amp bf16 --skip-nonfinite-grads --batch 8 --accum 2 --steps 6104 --warmup 200 --eval-every 250
+
+  python3 -m weightlab.dawg_v4_embeddings evaluate \
+    --checkpoint build/runs/dawg_34m_combined_s1234/final.pt --data build/gpt2_tokens --amp bf16
   ```
-- **Short-code & local-MLP decoder studies (`weightlab.dawg_v4`):**
+- **DAWG Main, Tuned (`15.78M` block params, `68.29M` total, `4.1032 ± 0.0196` NLL, FP16):**
   ```sh
-  python3 -m weightlab.dawg_v4 --help
-  python3 -m weightlab.dawg_v4_attention --help
-  python3 -m weightlab.dawg_v4_tile_ids --help
+  python3 -m weightlab.dawg_ext train \
+    --data build/gpt2_tokens --out build/runs/dawg_main_tuned_s1234 --seed 1234 \
+    --layers 24 --width 1024 --heads 16 --context 1024 --vocab 50257 --tile 64 \
+    --mode latent --history 1 --seeds 1 --latent 16 --low-rank 0 \
+    --qkv-low-rank 32 --attn-low-rank 32 --mlp-low-rank 30 --lora-alpha 16 --decoder-residual mlp \
+    --predictor-hidden 256 --transition-layers 2 --decoder-banks 8 \
+    --depth-key --checkpoint-blocks \
+    --lr 6e-4 --generator-lr 2e-2 --low-rank-lr 2e-2 --transition-lr 1e-3 --weight-decay 0.01 \
+    --amp fp16 --skip-nonfinite-grads --batch 8 --accum 2 --steps 6104 --warmup 200 --eval-every 250
+
+  python3 -m weightlab.dawg_ext evaluate \
+    --checkpoint build/runs/dawg_main_tuned_s1234/final.pt --data build/gpt2_tokens --amp fp16
   ```
-- **Token factorization & generated position embeddings (`weightlab.dawg_v4_embeddings`):**
-  ```sh
-  python3 -m weightlab.dawg_v4_embeddings --help
-  ```
+- **Baselines & ablations (`Dense 355M`, `Tied + LoRA rank 16`, quantization, short-code & tile-ID controls):**
+  See [`AGENTS.md`](AGENTS.md) or run `--help` on any `weightlab.dawg_*` entry point (`dawg_ext`, `dawg_ext_quant`, `dawg_v4`, `dawg_v4_embeddings`, `dawg_v4_attention`, `dawg_v4_tile_ids`).
 
 ---
 
@@ -86,6 +159,7 @@ python3 -m weightlab.gpt2_data prepare \
 
 ```text
 .
+├── AGENTS.md                     # Coding-agent guide: architecture, exact CLI recipes & porting rules
 ├── index.html                    # Redirects GitHub Pages root to the interactive tutorial
 ├── paper/
 │   ├── tutorial.html             # Self-contained offline/online interactive tutorial
@@ -95,7 +169,9 @@ python3 -m weightlab.gpt2_data prepare \
 │   ├── references.bib            # Bibliography
 │   └── analysis/                 # Deterministic table, tutorial, and SVD rank verification scripts
 ├── results/                      # Archived JSONL/CSV experiment ledgers & rank diagnostics
-└── weightlab/                    # PyTorch model, data preparation, training, and quantization code
+└── weightlab/
+    ├── standalone_dawg.py        # Dependency-free PyTorch reference (GPT-2 & RMSNorm/RoPE/GQA/SwiGLU)
+    └── ...                       # Archival training, FineWeb-Edu data prep, and quantization modules
 ```
 
 ---

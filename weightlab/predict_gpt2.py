@@ -743,7 +743,10 @@ def train(args):
     amp_mode = resolve_amp_mode(device, args.amp)
     dev_info = device_info(device)
     manual_seed_all(args.seed, device)
-    scaler = torch.amp.GradScaler('cuda', enabled=(amp_mode == 'fp16' and device.type == 'cuda'))
+    use_scaler = amp_mode == 'fp16' and device.type == 'cuda'
+    scaler = (torch.amp.GradScaler('cuda', enabled=use_scaler)
+              if hasattr(torch.amp, 'GradScaler')
+              else torch.cuda.amp.GradScaler(enabled=use_scaler))
     if args.preset == 'gpt2-small':
         width, heads, layers, context = 768,12,12,1024
     else:

@@ -112,10 +112,17 @@ def installed(**options):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
-    parser.add_argument('--decoder-mix', choices=DECODER_MIXES, default='none')
-    parser.add_argument('--decoder-hidden', type=int, default=0)
-    parser.add_argument('--decoder-depth', type=int, default=1)
+    raw = list(sys.argv[1:] if argv is None else argv)
+    parser = argparse.ArgumentParser(prog='python -m weightlab.dawg_v4', add_help=False, allow_abbrev=False)
+    parser.add_argument('--decoder-mix', choices=DECODER_MIXES, default='none',
+                        help='pre-bank matrix code mixer (none, local-mlp, row-attn)')
+    parser.add_argument('--decoder-hidden', type=int, default=0,
+                        help='local-mlp hidden width (32 in paper; 0 defaults to 2*d)')
+    parser.add_argument('--decoder-depth', type=int, default=1,
+                        help='number of hidden layers in local-mlp (default: 1)')
+    if '-h' in raw or '--help' in raw:
+        parser.print_help()
+        print()
     options, rest = parser.parse_known_args(argv)
     saved = sys.argv
     try:

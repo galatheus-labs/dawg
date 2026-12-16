@@ -119,8 +119,13 @@ def installed(readout='attention-pos'):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
-    parser.add_argument('--readout', choices=READOUTS, default='attention-pos')
+    raw = list(sys.argv[1:] if argv is None else argv)
+    parser = argparse.ArgumentParser(prog='python -m weightlab.dawg_v4_attention', add_help=False, allow_abbrev=False)
+    parser.add_argument('--readout', choices=READOUTS, default='attention-pos',
+                        help='cross-tile attention readout mode')
+    if '-h' in raw or '--help' in raw:
+        parser.print_help()
+        print()
     opts, rest = parser.parse_known_args(argv)
     old = sys.argv
     try:
