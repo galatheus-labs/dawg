@@ -3079,7 +3079,9 @@
           <p id="jointTime"></p>
           <p class="note">One multiply-accumulate (MAC) per matrix-product term. These totals cover weight
             construction once per forward pass. Token processing, backpropagation and data movement add work.
-            The implementation forms the full token table in FP32. That table alone occupies 205.85 MB.</p>
+            The implementation forms the full token table in FP32 during training (205.85 MB). At inference,
+            multiplying by the two factors in stages avoids forming that table and takes 26.8M MACs per token,
+            below the 51.5M-MAC dense output head.</p>
           <details open><summary>Compare all four designs on each seed</summary>
             <div class="experiment-scroll" tabindex="0" aria-label="Joint results by seed">
               <table class="trial-table" id="jointScores" aria-label="100M validation and resource measurements"></table>
@@ -3177,6 +3179,22 @@
         <p>These experiments measure next-token prediction on one corpus. Three seeds tell us little
           about how the tradeoff will change with a different dataset, a larger model or longer training.
           We did not measure inference speed.</p>
+        <details class="extend"><summary>What does weight generation cost at inference?</summary>
+          <p>Training reconstructs full matrices because each step processes 16,384 tokens. At inference,
+            low-rank terms can act directly on activations: for the 34.47M combined eight-value model
+            (65.75 MiB at 16 bits versus 676.77 MiB dense), two-stage token projection avoids the 205.85 MB
+            token buffer at 26.8M MACs per token, and applying rank-16 adapters as <i>U</i>(<i>V</i>ᵀ<i>x</i>)
+            replaces 4.83B outer-product MACs with 6.3M per token.</p>
+          <p>Streaming one generated block at a time adds 3.00 MiB of running codes and 24.03 MiB of
+            single-block weight scratch (92.78 MiB before activations and KV cache) and costs 24.53B
+            transition-and-decode MACs per pass—about 81 tokens of dense block matrix products (0.302B MACs
+            per token), or 8.0% extra block arithmetic across a 1,024-token prefill versus 81× in single-token
+            batch-1 decoding. Caching all 24 layers of refined eight-value codes (72.08 MiB, 134.72 MiB before
+            scratch) drops per-pass decoding tenfold to 2.42B linear-bank MACs (eight tokens of block compute).
+            Realized latency and energy depend on keeping decoded tiles in on-chip cache or SRAM rather than
+            writing materialized matrices back to off-chip memory.
+            <a href="main.pdf#page=16">See §10 in the paper ↗</a></p>
+        </details>
       </section>
       <section class="chapter" id="further">
         <div class="head"><span class="kicker">Interactive appendix</span></div>
@@ -5850,10 +5868,11 @@
         });
         const stacked=projectionRanks.filter(r=>r.stacks.length);
         $("rankEvidence").textContent=`We measured rank ${stacked[0].stacks[0]} in all ${stacked.length*3} stacks across ${stacked.length} trained four-value models. We reconstructed weights in FP64 and counted singular values above 10⁻¹⁰ times the largest. The role of this constraint in the longer-training loss gap remains a hypothesis.`;
-        tabs("inferencePolicy",["Generate once","Stream by layer","Cache some layers"],0,()=>{
+        tabs("inferencePolicy",["Generate once","Cache refined codes","Stream by layer","Cache some layers"],0,()=>{
           $("policyNote").textContent=[
-            "Generate all 24 blocks once, then reuse them for every token. This pays the generation cost once and keeps the dense stack in memory.",
-            "Generate a block, apply it and release its weights. Each new pass through the stack repeats the generation work. A single pass can process many tokens together.",
+            "Generate all 24 blocks once at load time, then reuse them for every token. This pays generation once and uses dense block memory while keeping the 10.29× smaller checkpoint on disk.",
+            "Run the 23 depth transitions and local MLPs once and cache all 24 layers of refined eight-value codes (72.08 MiB at 16 bits, 134.72 MiB before scratch). That cuts runtime block decoding tenfold from 24.53B to 2.42B bank MACs per pass—about eight tokens of dense block matmuls.",
+            "Keep the 65.75 MiB checkpoint, 3.00 MiB of running codes and 24.03 MiB for one block (92.78 MiB before activations and KV cache). Each pass costs 24.53B generation MACs—about 8.0% extra block compute across a 1,024-token prefill, versus 81× for a single batch-1 token.",
             "Keep selected blocks resident and regenerate the others. Skipping a cached block’s decoder still requires advancing the tile codes unless we also save the relevant states."
           ][state.inferencePolicy];
         });

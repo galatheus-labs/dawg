@@ -627,9 +627,7 @@ Quantizing DAWG to five bits costs 0.0118 nats. At the same bit width the narrow
 \section{What does regeneration cost on one GPU?}
 \label{sec:hardware}
 
-Saving the generator leaves a choice of when to produce the weights. We can generate all blocks once and export an ordinary dense checkpoint. This preserves the trained mapping in exact arithmetic but forfeits the storage savings. We check the exported model's logits on a short random input within numerical tolerances.
-
-During training we generate one block inside a non-reentrant activation checkpoint and recompute its weights during backpropagation. The transformer still multiplies dense matrices. Optimizer state, activations, boundary codes and temporary buffers also contribute to peak memory. We therefore measure memory and throughput separately from the number of parameters stored.
+Generating all blocks once exports an ordinary dense checkpoint (verified on random-input logits within numerical tolerances) but forfeits storage savings. During training we instead generate one block inside a non-reentrant activation checkpoint and recompute its weights during backpropagation; optimizer state, activations, boundary codes and temporary buffers also contribute to peak memory.
 
 \begin{table}[!ht]
 \tabstart
@@ -644,15 +642,13 @@ Model, shape & Stored M & Peak GB & Tokens/s & NLL\\
 \end{tabular*}
 \end{table}
 
-The first three rows use default rates. Regenerating the 355M shape reduces peak allocation by about 40\% relative to dense while reducing throughput by 21\%. Tying with rank-16 adapters uses slightly less peak memory than DAWG and runs faster. The 774M DAWG row uses the higher rates. The 1.31B shape uses width 2,048, 16 heads and 24 layers with $d=16$, rank 32, $\alpha=16$, feed-forward decoder residuals, normalization and FP32 generation at default rates. Each row uses a microbatch of eight and two accumulation steps.
-
-The 1.31B DAWG model achieves lower loss than the 774M dense model, the largest dense shape that fit in our tests, at one third of its throughput. The smaller 355M dense model achieves lower loss than either and processes over six times as many tokens per second as the 1.31B shape. The weaker result for 774M dense could reflect training duration, tuning or other factors. We tested one rate at that shape.
+The first three rows use default rates, with microbatch eight and two accumulation steps throughout. Regenerating the 355M shape cuts peak allocation by about 40\% relative to dense while reducing throughput by 21\%; rank-16 tying uses slightly less memory and runs faster. The 774M DAWG row uses the higher rates. The 1.31B shape (width 2,048, 16 heads, 24 layers, $d=16$, rank 32, $\alpha=16$, feed-forward residuals, normalization and FP32 generation at default rates) achieves lower loss than 774M dense---the largest dense shape that fit, tested at one rate---at one third of its throughput, while 355M dense achieves lower loss than either at over six times the 1.31B throughput.
 
 \textbf{What fits for twenty steps?}
-Separate short trials in Appendix~\ref{app:memory} test larger models with the same optimizer family. A 6.65B shape completes 20 steps with DAWG at 18.25 GB peak. The rank-16 tied model also completes, at 11.47 GB. Dense fails to fit in the tested setup. These trials establish initial feasibility only. The contrast with a longer run is instructive. A related 1.31B DAWG configuration developed nonfinite loss and halted at step 683, long after a twenty-step probe would have ended.
+In Appendix~\ref{app:memory}, a 6.65B shape completes 20 AdamW steps with DAWG at 18.25 GB peak and rank-16 tying at 11.47 GB, whereas dense fails to fit. These probes test initial feasibility only: a related 1.31B DAWG configuration halted on nonfinite loss at step 683. Training comparisons at equal wall time and under other optimizers remain open.
 
 \textbf{Inference.}
-A deployment could generate the stack once and keep it resident, regenerate one layer at a time, or cache selected weights and recompute the rest. These policies trade resident memory against repeated generation. First-token latency, decoding throughput, peak inference memory and hardware-specific energy or bandwidth costs require separate benchmarks. The training experiments also leave open comparisons at equal wall time and under other optimizers.
+Table~\ref{tab:joint} counts full-table training reconstructions, whereas inference can apply low-rank terms directly to activations. For the 34.47M combined $d=8$ model (65.75 MiB at 16 bits vs.\ 676.77 MiB dense), evaluating $C_t P^\top$ and $(h P)C^\top$ avoids the 205.85 MB token-table buffer at 26.8M MACs per token (below the 51.5M dense head), and $s_f U(V^\top x)$ replaces 4.83B adapter outer-product MACs with 6.3M per token. Streaming one generated block at a time adds 3.00 MiB of running codes and 24.03 MiB of single-block weight scratch (92.78 MiB before activations and KV cache) and requires 24.53B transition-and-decode MACs per pass---about 81 tokens of dense block matrix products (0.302B MACs/token), or 8.0\% extra block arithmetic across a 1,024-token prefill versus $81\times$ at batch-1 decoding. Caching all 24 layers of refined eight-value codes $\tilde{z}^{(\ell)}$ (72.08 MiB, 134.72 MiB before scratch) removes runtime transitions and local MLPs, leaving 2.42B bank MACs per pass (eight tokens of block products); materializing all blocks once removes runtime generation at dense block memory. Realized latency, throughput and energy depend on keeping decoded tiles in on-chip cache or SRAM rather than writing materialized weights to off-chip memory, requiring separate benchmarks.
 
 \clearpage
 \section{Related work}
