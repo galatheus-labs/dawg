@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software or reference these results, please cite DAWG as below."
+type: software
+title: "DAWG: Can We Generate Transformer Layers Instead of Storing Them?"
+abstract: >-
+  Code, experimental ledgers, interactive tutorial, and manuscript for the
+  Depth-Autoregressive Weight-Generating Transformer (DAWG). DAWG trains
+  initial vectors for 64-weight tiles, a shared depth transition, and shared
+  decoder banks from scratch through next-token prediction on FineWeb-Edu so
+  transformer layers evolve in common coordinates without a pretrained teacher.
+authors:
+  - family-names: Guarraci
+    given-names: Brian
+    affiliation: Galatheus
+version: 1.0.0
+date-released: "2026-12-15"
+license: MIT
+repository-code: "https://github.com/galatheus-labs/dawg"
+url: "https://galatheus-labs.github.io/dawg/paper/tutorial.html"
+keywords:
+  - transformers
+  - parameter sharing
+  - weight generation
+  - hypernetworks
+  - model compression
+  - PyTorch

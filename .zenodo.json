@@ -1,0 +1,22 @@
+{
+  "upload_type": "software",
+  "title": "DAWG: Can We Generate Transformer Layers Instead of Storing Them?",
+  "description": "Code, experimental ledgers, interactive tutorial, and manuscript for the Depth-Autoregressive Weight-Generating Transformer (DAWG). DAWG trains initial vectors for 64-weight tiles, a shared depth transition, and shared decoder banks from scratch through next-token prediction on FineWeb-Edu so transformer layers evolve in common coordinates without a pretrained teacher. Combining 8-value tile codes, zero-initialized local-MLP refinement, rank-16 per-layer adapters, 512-value token factorization, and 256-value generated position tables compresses a 24-layer, width-1024 GPT transformer 10.29x from 354.82M to 34.47M parameters within 0.0024 nats of stored embedding tables.",
+  "creators": [
+    {
+      "name": "Guarraci, Brian",
+      "affiliation": "Galatheus"
+    }
+  ],
+  "access_right": "open",
+  "license": "mit",
+  "keywords": [
+    "transformers",
+    "parameter sharing",
+    "weight generation",
+    "hypernetworks",
+    "model compression",
+    "language modeling",
+    "PyTorch"
+  ]
+}
