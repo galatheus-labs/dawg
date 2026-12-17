@@ -706,7 +706,7 @@ summary {
   <section class="hero">
     <div class="intro"><div class="eyebrow"><span></span> Local language model</div>
     <h1>What’s up, <em>DAWG?</em></h1>
-    <p>With just 67&nbsp;MB of weights, DAWG generates all 24 layers of a 355M-parameter transformer right in your browser. Start a sentence and see what DAWG predicts next.</p></div>
+    <p>With a 67&nbsp;MB download, DAWG generates 24 layers in your browser with the same dimensions as GPT-2 Medium. Start a sentence and see what DAWG predicts next.</p></div>
     <div class="art" aria-hidden="true"><svg viewBox="0 0 504 330" xmlns="http://www.w3.org/2000/svg">
 <defs>
  <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#bfcfc3"/></pattern>
@@ -791,8 +791,8 @@ summary {
   </section>
   <div class="below"><span id="status" role="status">First run loads 67 MB from Hugging Face · Your text stays on this device</span><span id="runtime">WebGPU + WASM</span></div>
   <section class="facts" aria-labelledby="comparison">
-    <h2 id="comparison">DAWG vs. dense GPT-2 Medium</h2>
-    <p>Both have 24 layers and a hidden width of 1,024. At FP16, the dense model requires <strong>10.59× as much weight storage</strong>.</p>
+    <h2 id="comparison">Weight storage at the same transformer dimensions</h2>
+    <p>The 355M in DAWG-355M-d4 describes the size of a dense transformer with the same 24 layers and hidden width of 1,024. DAWG stores 33.51M parameters. At FP16, the dense model requires <strong>10.59× as much weight storage</strong>.</p>
     <div class="weight-row">
       <div>DAWG<span>33.51M parameters</span></div>
       <div class="track" aria-hidden="true"><div style="width:9.44537%"></div></div>
@@ -803,10 +803,10 @@ summary {
       <div class="track" aria-hidden="true"><div></div></div>
       <strong>709.65 MB</strong>
     </div>
-    <p><strong>Full-precision inference (FP32).</strong> Your browser converts the stored FP16 weights to FP32 before running DAWG. The sizes above cover weights only.</p>
+    <p><strong>Full-precision inference (FP32).</strong> Your browser converts the stored FP16 weights to FP32 before running DAWG. The chart compares weight storage only. Prediction quality, working memory and speed can differ.</p>
     <p class="demo-context">Why 10.59× here and 10.29× in the tutorial? This demo uses a smaller model with four values per tile and 128 values per position. The main experiment used eight and 256, respectively.</p>
   </section>
-  <footer><span>DAWG · Experimental base model · 409.6M training tokens</span><button id="credits">Model &amp; credits</button></footer>
+  <footer><span>DAWG-355M-d4 · 1B training targets</span><button id="credits">Model &amp; credits</button></footer>
 </main>
 <dialog id="details"><form method="dialog"><button aria-label="Close">×</button></form>
   <h2>How DAWG works</h2>
@@ -817,9 +817,9 @@ summary {
   <p>DAWG stores 33,514,352 parameters in FP16, including factorized token embeddings and generated positions. A dense model with the same GPT-2 Medium shape would store 354,823,168 parameters. Prediction quality and speed can differ.</p>
   <p>The browser converts the weights to FP32 for computation. This preserves the rounding from FP16 storage. The weights, cached codes and other working data use several hundred MB of memory.</p>
   <p>WebGPU runs the weight transitions, bank-projected latent transformer layers and vocabulary head when available, falling back automatically to WebAssembly SIMD on CPU. Klong samples from the top 40 tokens. Sampling avoids repeating three-token sequences. At zero temperature the model simply selects the most likely token. Choose 1 token and press Continue to step through predictions.</p>
-  <h3>Research preview</h3>
-  <p>This checkpoint trained on 409.6M tokens of FineWeb-Edu using GPT-2 tokenization. It completes text and may repeat itself or invent facts. The demo allows 256 tokens including your prompt.</p>
-  <p><a href="https://galatheus-labs.github.io/dawg/paper/tutorial.html" target="_blank" rel="noopener noreferrer">Read the tutorial ↗</a> &nbsp; <a href="https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu" target="_blank" rel="noopener noreferrer">Training data ↗</a></p>
+  <h3>DAWG-355M-d4 · 33.5M stored parameters</h3>
+  <p>This model trained on 1B next-token predictions from FineWeb-Edu using GPT-2 tokenization. It completes text and may repeat itself or invent facts. The demo allows 256 tokens including your prompt.</p>
+  <p><a href="https://galatheus-labs.github.io/dawg/paper/tutorial.html" target="_blank" rel="noopener noreferrer">Read the tutorial ↗</a> &nbsp; <a href="https://huggingface.co/galatheuslabs/dawg-33m" target="_blank" rel="noopener noreferrer">Model card ↗</a> &nbsp; <a href="https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu" target="_blank" rel="noopener noreferrer">Training data ↗</a></p>
   <details><summary>Software credits</summary><pre>KlongPy · https://klongpy.org
 MIT License
 
