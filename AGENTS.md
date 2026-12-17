@@ -159,11 +159,11 @@ If you port DAWG to LLaMA, Qwen, Mistral, ViT, or MoE backbones (or extend [`DAW
    - Without activation checkpointing, PyTorch autograd retains all $L$ materialized $(R, C)$ weight tensors across the forward pass, negating DAWG's parameter memory savings during training.
    - `DAWGStackGenerator.forward_blocks(..., checkpoint_blocks=True)` wraps each layer's weight generation and block forward pass inside `torch.utils.checkpoint.checkpoint(..., use_reentrant=False)`, keeping only one block's materialized matrices live at a time.
 
-5. **Use cached $\tilde{z}^{(\ell)}$ + factored adapters + two-stage embeddings at inference (Section 10):**
-   - Never materialize the full `[vocab_size, width]` table or `U @ V^T` adapter matrices during deployment, and never re-run the transition MLP or `LocalTileMLP` on every forward pass:
-     - Call `cache = model.stack.precompute_refined_codes()` once at model load (`36.04 MiB` at $d = 8$ FP16 for 24 layers, cutting per-pass generation MACs by `93.3%`).
-     - Decode one block's base weights at a time via `decode_cached_layer(layer, cache, include_lora=False)`, apply `(x @ V) @ U^T` via `linear_cached(...)`, and discard the block buffer before the next layer (`16.02 MiB` transient peak for $1024 \times 4096$ SwiGLU/FFN).
-     - Execute `FactorizedEmbedding.embed_two_stage(ids)` and `logits_two_stage(hidden)` to eliminate the `98.16 MiB` `[50257, 1024]` buffer (`forward_cached()` implements this end-to-end for both `DAWGGPTModel` and `DAWGLlamaModel`).
+5. **Use bank-projected latent GEMV (`z_tilde (D_b^T x)`), factored adapters, and two-stage embeddings at inference (Section 10):**
+   - Never materialize the full `[vocab_size, width]` table, `U @ V^T` adapter matrices, or `64`-weight 2D tiles during cached deployment:
+     - Call `cache = model.stack.prepare_latent_cache()` once at model load (`72.08 MiB` at $d = 8$ 16-bit for 24 layers, pre-packing 2D refined codes by row residue `row % M` and pre-decoding 1D norm/bias vectors).
+     - Because `(z_{i,s} D_{b(i,s)}^T) x_s = z_{i,s} (D_{b(i,s)}^T x_s)`, `linear_from_refined()` projects each `64`-feature input strip through the `M = 8` tiny `64 × d` banks once and multiplies directly in `d`-value latent space via `torch.bmm`—eliminating single-block `[rows, cols]` weight scratch buffers and cutting 2D block MACs/token **below dense** (`55.05M` vs. `301.99M` = **`5.49×` fewer MACs/token** on `355M d=8`; `0.922B` vs. `6.476B` = **`7.02×` fewer** on `7B d=8`; `0.994B` vs. `6.979B` = **`7.02×` fewer** on `8B d=8`).
+     - Execute `FactorizedEmbedding.embed_two_stage(ids)` and `logits_two_stage(hidden)` to eliminate the `[vocab_size, width]` token buffer (`forward_cached()` implements this end-to-end for both `DAWGGPTModel` and `DAWGLlamaModel`).
 
 ---
 

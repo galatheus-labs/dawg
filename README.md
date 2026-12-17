@@ -53,10 +53,11 @@ model = DAWGLlamaModel(
 )
 optimizer = torch.optim.AdamW(dawg_optimizer_groups(model, scale_matched_wd=True))
 
-# Section 10 inference: precompute z_tilde^(l) once, run two-stage embeddings + factored LoRA
+# Zero-materialization inference: pre-pack z_tilde^(l) once and run bank-projected latent
+# matmuls z_tilde @ (D_b^T x) + factored LoRA + two-stage embeddings (5.5x-7.0x fewer block MACs/tok than dense)
 model.eval()
-code_cache = model.stack.precompute_refined_codes()
-logits = model.forward_cached(torch.randint(0, 32000, (1, 128)), cache=code_cache)
+latent_cache = model.stack.prepare_latent_cache()
+logits = model.forward_cached(torch.randint(0, 32000, (1, 128)), cache=latent_cache)
 ```
 
 > **Using Claude Code, Codex, Cursor, or Antigravity?** Point your agent at [`AGENTS.md`](AGENTS.md) for the full module map, zero-download verification checks, exact CLI recipes, and the 5 invariants required when porting DAWG to new backbones.

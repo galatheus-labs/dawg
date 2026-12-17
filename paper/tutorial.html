@@ -3266,12 +3266,17 @@
             replaces 4.83B outer-product MACs with 6.3M per token.</p>
           <p>Streaming one generated block at a time adds 3.00 MiB of running codes and 24.03 MiB of
             single-block weight scratch (92.78 MiB before activations and KV cache) and costs 24.53B
-            transition-and-decode MACs per pass—about 81 tokens of dense block matrix products (0.302B MACs
+            transition-and-decode MACs per pass—about 81 tokens of dense block matrix products (301.99M 2D MACs
             per token), or 8.0% extra block arithmetic across a 1,024-token prefill versus 81× in single-token
-            batch-1 decoding. Caching all 24 layers of refined eight-value codes (72.08 MiB, 134.72 MiB before
-            scratch) drops per-pass decoding tenfold to 2.42B linear-bank MACs (eight tokens of block compute).
-            Realized latency and energy depend on keeping decoded tiles in on-chip cache or SRAM rather than
-            writing materialized matrices back to off-chip memory.
+            batch-1 decoding. Caching all 24 layers of refined eight-value codes (72.08 MiB, 134.72 MiB total)
+            drops per-pass tile decoding tenfold to 2.42B linear-bank MACs (eight tokens of block compute)—or
+            eliminates 2D tile materialization and the 24.03 MiB block scratch buffer altogether by associating
+            (<i>z̃</i><i>D</i><sub><i>b</i></sub><sup>ᵀ</sup>)<i>x</i> = <i>z̃</i>(<i>D</i><sub><i>b</i></sub><sup>ᵀ</sup><i>x</i>):
+            projecting each 64-feature input strip through the eight banks once (11.01M MACs/token) and
+            multiplying directly against the eight-value codes (37.75M MACs/token, plus 6.29M for adapters)
+            totals <strong>55.05M block MACs per token—5.49× fewer than the 301.99M dense 2D block MACs</strong>
+            (and 9.85× fewer on the four-value browser demo).
+            Realized latency and energy depend on cache residency and kernel layout.
             <a href="main.pdf#page=16">See §10 in the paper ↗</a></p>
         </details>
       </section>
@@ -5997,7 +6002,7 @@
         tabs("inferencePolicy",["Generate once","Cache refined codes","Stream by layer","Cache some layers"],0,()=>{
           $("policyNote").textContent=[
             "Generate all 24 blocks once at load time, then reuse them for every token. This pays generation once and uses dense block memory while keeping the 10.29× smaller checkpoint on disk.",
-            "Run the 23 depth transitions and local MLPs once and cache all 24 layers of refined eight-value codes (72.08 MiB at 16 bits, 134.72 MiB before scratch). That cuts runtime block decoding tenfold from 24.53B to 2.42B bank MACs per pass—about eight tokens of dense block matmuls.",
+            "Run the 23 depth transitions and local MLPs once and cache all 24 layers of refined eight-value codes (72.08 MiB at 16 bits, 134.72 MiB total). Materializing tiles from that cache costs 2.42B bank MACs per pass (eight tokens of dense block matmuls), whereas projecting each 64-feature input strip through the eight banks first—z̃(Dᵀx), as used in the browser demo—avoids 2D tile materialization and reduces per-token 2D block arithmetic to 55.05M MACs (5.49× below the 301.99M dense block MACs).",
             "Keep the 65.75 MiB checkpoint, 3.00 MiB of running codes and 24.03 MiB for one block (92.78 MiB before activations and KV cache). Each pass costs 24.53B generation MACs—about 8.0% extra block compute across a 1,024-token prefill, versus 81× for a single batch-1 token.",
             "Keep selected blocks resident and regenerate the others. Skipping a cached block’s decoder still requires advancing the tile codes unless we also save the relevant states."
           ][state.inferencePolicy];
