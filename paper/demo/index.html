@@ -75,7 +75,8 @@ nav a,
 .settings,
 .below,
 footer,
-#run,
+.generation-actions,
+.generation-actions button,
 #actions {
   display: flex;
   align-items: center;
@@ -284,6 +285,7 @@ textarea:focus {
   border-top: 1px solid #e1e6e1;
   padding-top: 18px;
   gap: 15px;
+  flex-wrap: wrap;
 }
 .settings {
   font-size: 14px;
@@ -309,7 +311,11 @@ select {
   padding: 7px 9px;
   color: var(--ink);
 }
-#run {
+.generation-actions {
+  gap: 10px;
+  margin-left: auto;
+}
+.generation-actions button {
   padding: 13px 23px;
   min-width: 155px;
   background: var(--mint);
@@ -320,8 +326,20 @@ select {
   gap: 16px;
   transition: background 0.15s;
 }
-#run:hover {
+.generation-actions button:hover {
   background: #09564f;
+}
+#run.secondary {
+  color: var(--mint);
+  background: #edf7f3;
+  box-shadow: inset 0 0 0 1px #b3dacc;
+}
+#run.secondary:hover {
+  background: #def5ec;
+}
+#run.secondary svg,
+.busy #more {
+  display: none;
 }
 .busy #run {
   background: var(--ink);
@@ -483,6 +501,16 @@ pre {
 summary {
   cursor: pointer;
 }
+@media (min-width: 681px) and (max-width: 900px) {
+  .generation-actions button {
+    min-width: 120px;
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  input[type='range'] {
+    width: 72px;
+  }
+}
 @media (max-width: 830px) {
   .wrap {
     width: 92%;
@@ -588,9 +616,14 @@ summary {
   #editor {
     margin: 18px 0 10px;
   }
-  #run {
+  .generation-actions {
     width: 100%;
-    padding: 12px;
+  }
+  .generation-actions button {
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+    padding: 12px 6px;
   }
   .below,
   footer {
@@ -744,12 +777,15 @@ summary {
       <div id="completion" hidden><span id="start"></span><span id="generated"></span></div>
     </div>
   <section id="predictions" hidden><div class="bar"><h2>Last prediction</h2><span>Top 5 · Before sampling</span></div><div id="choices"></div></section>
-    <div id="actions" hidden><button id="edit">Edit prompt</button><button id="copy">Copy text</button><button id="more">Continue →</button></div>
+    <div id="actions" hidden><button id="edit">Edit prompt</button><button id="copy">Copy text</button></div>
     <div class="tools">
       <div class="settings"><label for="temp">Temperature <output for="temp" id="value">0.7</output></label>
       <input id="temp" aria-label="Temperature" type="range" min="0" max="1.2" step="0.1" value="0.7">
       <select id="limit" aria-label="Maximum new tokens"><option value="1">1 token</option><option value="16">16 tokens</option><option value="32">32 tokens</option><option value="64">64 tokens</option><option value="96">96 tokens</option></select></div>
-      <button id="run"><span>Generate</span><svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M2 10h15m-6-6 6 6-6 6"/></svg></button>
+      <div class="generation-actions">
+        <button id="run"><span>Generate</span><svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M2 10h15m-6-6 6 6-6 6"/></svg></button>
+        <button id="more" hidden>Continue <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M2 10h15m-6-6 6 6-6 6"/></svg></button>
+      </div>
     </div>
     <progress id="progress" max="100" value="0" hidden></progress>
   </section>
@@ -863,6 +899,7 @@ function progress(p, text) {
 function setBusy(flag) {
   busy = flag;
   document.body.classList.toggle('busy', flag);
+  $('run').classList.toggle('secondary', !flag && !$('more').hidden);
   $('run').querySelector('span').textContent = flag
     ? 'Stop'
     : $('completion').hidden
@@ -873,7 +910,7 @@ function setBusy(flag) {
   if (!flag) $('progress').hidden = true;
 }
 function edit() {
-  $('completion').hidden = $('actions').hidden = $('predictions').hidden = true;
+  $('more').hidden = $('completion').hidden = $('actions').hidden = $('predictions').hidden = true;
   $('prompt').hidden = false;
   $('prompt').focus();
   setBusy(false);
