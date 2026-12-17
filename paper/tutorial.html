@@ -154,6 +154,41 @@
         padding: 26px 0 46px;
       }
       .hero .eyebrow {display:flex;align-items:center;min-height:40px}
+      .tutorial-start {display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}
+      #tryDawg {
+        display:inline-flex;align-items:center;gap:8px;border:0;border-radius:8px;
+        background:var(--teal);color:white;font-weight:650;min-height:38px;padding:7px 16px;
+      }
+      #tryDawg:hover {background:var(--ink)}
+      #demoView {
+        width:min(1020px,96vw);max-width:100%;height:min(940px,94dvh);max-height:100%;
+        padding:0;border:0;border-radius:16px;color:var(--ink);background:#faf9f3;
+      }
+      #demoView[open] {display:flex;flex-direction:column}
+      #demoView::backdrop {background:#102e3cb3}
+      #demoView form {
+        display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 4%;
+        border-bottom:1px solid var(--divider);font-size:14px;font-weight:600;
+      }
+      #demoView button {flex-shrink:0;min-height:36px;padding:5px 12px}
+      #demoView iframe {width:100%;border:0;flex:1;min-height:0}
+      #demoMessage {padding:24px 4%;color:var(--quiet)}
+      html:has(#demoView[open]) {overflow:hidden}
+      @media(max-width:500px) {
+        header nav {gap:8px}
+        header .paper, header .mobile-menu summary {padding-inline:8px;white-space:nowrap;font-size:13px}
+        .tutorial-start {gap:8px;justify-content:space-between}
+        .tutorial-start .eyebrow {font-size:10px;letter-spacing:.05em}
+        .tutorial-start .eyebrow:before {display:none}
+        #tryDawg {padding-inline:11px}
+        #demoView {width:100%;height:100dvh;border-radius:0}
+      }
+      @media(max-width:380px) {
+        header .paper span {display:none}
+        header .paper::first-letter {text-transform:uppercase}
+        header .logo {font-size:20px;gap:6px}
+      }
+      @media print {#tryDawg {display:none}}
       h1,
       h2,
       h3,
@@ -1990,7 +2025,7 @@
             <a href="#codes">Code width</a><a href="#embeddings">Embeddings</a><a href="#discussion">Discussion</a><a href="#further">Interactive appendix</a>
           </div>
         </details>
-        <a class="paper" href="main.pdf">Read the paper ↗</a>
+        <a class="paper" href="main.pdf" aria-label="Read the paper"><span>Read the </span>paper ↗</a>
       </nav>
       <div id="progress"></div>
     </header>
@@ -2003,7 +2038,13 @@
     <main id="top">
       <section class="hero">
         <div>
-          <div class="eyebrow">Interactive research tutorial</div>
+          <div class="tutorial-start">
+            <div class="eyebrow">Interactive research tutorial</div>
+            <button type="button" id="tryDawg" aria-haspopup="dialog" aria-controls="demoView">
+              <svg aria-hidden="true" width="12" height="14" viewBox="0 0 12 14"><path fill="currentColor" d="M1 1v12l10-6z"/></svg>
+              Try it!
+            </button>
+          </div>
           <h1><span class="premise">A transformer learns to predict the next token.</span>
             What if the transformer<br /> <em>itself were predictable?</em></h1>
           <p class="lead">Read a sentence from left to right and you see a sequence of tokens.
@@ -3706,6 +3747,13 @@
         </figcaption>
       </figure>
     </template>
+    <dialog id="demoView" aria-labelledby="demoTitle">
+      <form method="dialog">
+        <span id="demoTitle">DAWG · Live demo</span>
+        <button autofocus>Close <span aria-hidden="true">×</span></button>
+      </form>
+      <p id="demoMessage" role="status">Opening the demo…</p>
+    </dialog>
     <dialog id="figureView" aria-label="DAWG Compact and Dense">
       <form method="dialog">
         <button type="button" id="zoomFigure">Actual size</button>
@@ -5549,6 +5597,36 @@
       $("layers").onchange=showOutcomes;
       showOutcomes();
       const tutorialTitle = document.title;
+      const demoView = $("demoView");
+      $("tryDawg").onclick = () => {
+        const frame = document.createElement("iframe");
+        const message = $("demoMessage");
+        frame.title = "Run DAWG in your browser";
+        frame.hidden = true;
+        message.hidden = false;
+        message.textContent = "Opening the demo…";
+        const timeout = setTimeout(() => {
+          message.textContent = "Still waiting for the demo. If you’re offline, extract the full demo bundle and keep the demo folder beside tutorial.html.";
+        }, 10000);
+        function onDemo(event) {
+          if (event.source !== frame.contentWindow) return;
+          if (event.data === "dawg-ready") {
+            clearTimeout(timeout);
+            message.hidden = true;
+            frame.hidden = false;
+          }
+          if (event.data === "dawg-close") demoView.close();
+        }
+        window.addEventListener("message", onDemo);
+        demoView.onclose = () => {
+          clearTimeout(timeout);
+          window.removeEventListener("message", onDemo);
+          frame.remove();
+        };
+        frame.src = "demo/index.html?embed";
+        demoView.append(frame);
+        demoView.showModal();
+      };
       const viewer = $("figureView");
       const viewport = viewer.querySelector(".viewport");
       const enlarged = viewer.querySelector("img");

@@ -24,3 +24,8 @@ build/
 
 # OS
 .DS_Store
+
+# Browser weights and offline packages live outside Git
+*.f16
+DAWG.html
+DAWG*.zip

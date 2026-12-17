@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What’s up, DAWG? · A transformer in your browser</title>
+<meta name="description" content="Generate text locally with DAWG. Explore how a 33.5M-parameter language model generates 24 transformer layers in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2309766a' d='M2 2l14 7L30 2v7l-14 7L2 9zm0 10 14 7 14-7v7l-14 7-14-7z'/%3E%3C/svg%3E">
+<style>* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  --ink: #142e34;
+  --mint: #087465;
+  --muted: #536a6c;
+  --line: #d5dcd4;
+  --paper: #faf9f3;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    16px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+.wrap {
+  max-width: 1060px;
+  width: 89%;
+  margin: auto;
+}
+button,
+a,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button {
+  background: none;
+  padding: 0;
+  border: 0;
+}
+a {
+  text-underline-offset: 4px;
+}
+button:hover,
+a:hover {
+  color: var(--mint);
+}
+:focus-visible {
+  outline: 3px solid #cc742d;
+  outline-offset: 4px;
+}
+button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.nav,
+.brand,
+nav,
+nav a,
+.bar,
+.examples,
+.tools,
+.settings,
+.below,
+footer,
+#run,
+#actions {
+  display: flex;
+  align-items: center;
+}
+.nav,
+.bar,
+.tools,
+.below,
+footer {
+  justify-content: space-between;
+}
+.nav {
+  height: 78px;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-size: 25px;
+  letter-spacing: -1px;
+  font-weight: 850;
+  gap: 9px;
+}
+nav {
+  gap: 30px;
+  font-size: 14px;
+  font-weight: 550;
+}
+nav a {
+  gap: 7px;
+  text-decoration: none;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  align-items: center;
+  padding: clamp(26px, 4vw, 58px) 0 38px;
+}
+.eyebrow,
+.below,
+#predictions .bar span,
+footer,
+.facts span {
+  font:
+    12px/1.5 ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    monospace;
+  color: var(--muted);
+}
+.eyebrow {
+  color: var(--mint);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #15a384;
+  box-shadow: 0 0 0 4px #e0f1e8;
+  margin-left: 4px;
+}
+h1 {
+  font:
+    normal min(5.7vw, 68px) / 0.99 Georgia,
+    'Times New Roman',
+    serif;
+  letter-spacing: -0.062em;
+  white-space: nowrap;
+  margin: 17px 0 19px;
+}
+h1 em {
+  font-weight: 400;
+  color: var(--mint);
+}
+.hero p {
+  max-width: 460px;
+  color: #41585c;
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+}
+.art svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.demo-context, .embedded-demo header, .embedded-demo .eyebrow {
+  display: none;
+}
+.embedded-demo .demo-context {
+  display: block;
+  color: var(--muted);
+  margin: 0 0 18px;
+  font-size: 14px;
+}
+.embedded-demo .hero {
+  padding-block: 18px;
+}
+.embedded-demo h1 {
+  margin: 0 0 10px;
+}
+@media(min-width:681px) {
+  .embedded-demo .hero {grid-template-columns: 70% 30%}
+  .embedded-demo .art {max-width: 220px; justify-self: center}
+  .embedded-demo .hero p {max-width: 56ch; font-size: 16px}
+}
+@media(max-width:680px) {
+  .embedded-demo .hero .art {top: 10px; width: 24%}
+  .embedded-demo .hero h1 {margin: 0 0 12px}
+  .embedded-demo .hero p {max-width: 72%}
+}
+.paper {
+  border-radius: 21px;
+  border: 1px solid #c8d4cc;
+  background: #fff;
+  padding: 23px 28px;
+  box-shadow:
+    0 6px 0 #e7ebe3,
+    0 15px 35px #14373507;
+  position: relative;
+}
+.bar label,
+h2 {
+  font-weight: 650;
+  font-size: 17px;
+  letter-spacing: -0.025em;
+}
+.examples {
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.examples span {
+  margin-right: 4px;
+}
+.examples button,
+#actions button {
+  padding: 5px 12px;
+  border: 1px solid #dae2db;
+  border-radius: 20px;
+  background: #fafbf8;
+  color: #345454;
+  font-size: 13px;
+}
+.examples button:hover,
+#actions button:hover {
+  background: #def5ec;
+  border-color: #b3dacc;
+}
+#editor {
+  margin: 21px 0 12px;
+}
+textarea,
+#completion {
+  font:
+    normal clamp(21px, 2vw, 26px) / 1.5 Georgia,
+    serif;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  min-height: 4.5em;
+  width: 100%;
+  background: none;
+  border: 0;
+  display: block;
+  resize: vertical;
+  padding: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+textarea {
+  caret-color: var(--mint);
+  cursor: text;
+}
+textarea:focus {
+  outline: none;
+}
+.paper:focus-within {
+  border-color: #79a799;
+}
+#generated {
+  color: var(--mint);
+}
+.busy #generated:after {
+  content: '';
+  display: inline-block;
+  background: #138871;
+  width: 3px;
+  height: 0.9em;
+  animation: pulse 0.9s infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.18;
+  }
+}
+#actions {
+  gap: 8px;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+.tools {
+  border-top: 1px solid #e1e6e1;
+  padding-top: 18px;
+  gap: 15px;
+}
+.settings {
+  font-size: 14px;
+  gap: 14px;
+  color: var(--muted);
+}
+output {
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  margin-left: 3px;
+}
+input[type='range'] {
+  width: 102px;
+  accent-color: var(--mint);
+  margin: 0;
+}
+select {
+  margin-left: 5px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+  padding: 7px 9px;
+  color: var(--ink);
+}
+#run {
+  padding: 13px 23px;
+  min-width: 155px;
+  background: var(--mint);
+  border-radius: 12px;
+  color: white;
+  font-weight: 600;
+  justify-content: center;
+  gap: 16px;
+  transition: background 0.15s;
+}
+#run:hover {
+  background: #09564f;
+}
+.busy #run {
+  background: var(--ink);
+}
+.busy #run svg {
+  background: white;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+.busy #run path {
+  display: none;
+}
+progress {
+  position: absolute;
+  bottom: -4px;
+  left: 1.5%;
+  width: 97%;
+  height: 4px;
+  accent-color: var(--mint);
+}
+.below {
+  padding: 17px 5px 0;
+  gap: 16px;
+}
+#runtime {
+  flex-shrink: 0;
+}
+#predictions {
+  margin-top: 27px;
+}
+#choices {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 9px;
+  margin-top: 12px;
+}
+.choice {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 13px;
+  overflow: hidden;
+  font:
+    14px ui-monospace,
+    monospace;
+  background: #fff;
+}
+.choice span {
+  display: block;
+  overflow: hidden;
+  white-space: pre;
+  text-overflow: ellipsis;
+}
+.choice small {
+  display: block;
+  color: var(--muted);
+  margin-top: 6px;
+  margin-bottom: 3px;
+}
+.choice b {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: #65b7a5;
+}
+.chosen {
+  border-color: var(--mint);
+  background: #e1f3e9;
+}
+.facts {
+  margin: 42px 0;
+}
+.facts h2 {
+  font: normal clamp(25px, 3vw, 34px)/1.15 Georgia, serif;
+  letter-spacing: -.04em;
+}
+.facts p {
+  color: var(--muted);
+  font-size: 15px;
+  margin: 10px 0 24px;
+}
+.facts p:last-child {
+  margin: 24px 0 0;
+}
+.facts p strong, .weight-row:first-of-type {
+  color: var(--mint);
+}
+.weight-row {
+  display: grid;
+  grid-template-columns: 185px 1fr 135px;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0;
+  font-weight: 600;
+}
+.weight-row span {
+  display: block;
+}
+.track, .track div {
+  height: 14px;
+  border-radius: 4px;
+  background: #e1e9e2;
+}
+.track div {
+  background: currentColor;
+}
+.weight-row strong {
+  font: normal 26px/1.2 Georgia, serif;
+  text-align: right;
+  letter-spacing: -.035em;
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding: 20px 0 30px;
+  gap: 20px;
+}
+footer button {
+  flex-shrink: 0;
+}
+dialog {
+  max-width: min(580px, 92%);
+  max-height: 85vh;
+  border: none;
+  border-radius: 22px;
+  color: var(--ink);
+  padding: 32px;
+  line-height: 1.6;
+}
+dialog::backdrop {
+  background: #122e3699;
+}
+dialog form {
+  float: right;
+  font-size: 30px;
+  line-height: 1;
+}
+dialog h2 {
+  font:
+    normal 34px Georgia,
+    serif;
+}
+dialog p {
+  margin: 12px 0;
+  color: #3d5257;
+}
+dialog h3 {
+  margin: 20px 0 0;
+  font-size: 17px;
+}
+dialog a {
+  color: var(--mint);
+}
+pre {
+  white-space: pre-wrap;
+  font-size: 12px;
+}
+summary {
+  cursor: pointer;
+}
+@media (max-width: 830px) {
+  .wrap {
+    width: 92%;
+  }
+  .hero {
+    grid-template-columns: 55% 45%;
+    padding: 35px 0;
+  }
+  h1 {
+    font-size: 6vw;
+  }
+  .settings {
+    gap: 9px;
+  }
+  .paper {
+    padding: 20px;
+  }
+  .art {
+    margin-left: -10px;
+  }
+}
+@media (max-width: 680px) {
+  .wrap {
+    width: 90%;
+  }
+  .nav {
+    height: 62px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .brand svg {
+    width: 28px;
+  }
+  nav {
+    gap: 17px;
+    font-size: 13px;
+  }
+  nav svg {
+    display: none;
+  }
+  .hero {
+    display: block;
+    padding: 28px 0 18px;
+    position: relative;
+  }
+  .art {
+    width: 32%;
+    position: absolute;
+    right: -2%;
+    top: calc(47px - 5.5vw);
+  }
+  h1 {
+    font-size: 7.8vw;
+    margin: 16px 0;
+    line-height: 1.04;
+  }
+  .hero p {
+    font-size: 16px;
+  }
+  .eyebrow {
+    font-size: 10px;
+  }
+  .paper {
+    padding: 17px;
+    border-radius: 16px;
+  }
+  .bar {
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .examples {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .examples span {
+    display: none;
+  }
+  .examples button {
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+  .tools {
+    flex-direction: column;
+  }
+  .settings {
+    width: 100%;
+    font-size: 13px;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  input[type='range'] {
+    flex: 1;
+    min-width: 35px;
+    max-width: 105px;
+  }
+  select {
+    padding: 7px 4px;
+    margin: 0;
+    font-size: 13px;
+  }
+  #editor {
+    margin: 18px 0 10px;
+  }
+  #run {
+    width: 100%;
+    padding: 12px;
+  }
+  .below,
+  footer {
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 11px;
+  }
+  .facts {
+    margin: 32px 0;
+  }
+  .weight-row {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .weight-row strong {
+    font-size: 21px;
+  }
+  #choices {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .choice {
+    padding: 10px 7px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+#actions button {
+  padding: 5px 10px;
+}
+@media (max-width: 430px) {
+  #actions {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #actions button {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+}
+
+#completion {
+  min-height: 1.5em;
+}
+#predictions {
+  margin: 16px 0;
+}
+#predictions h2 {
+  font-size: 14px;
+}
+#predictions .bar span {
+  font-size: 11px;
+}
+@media (max-width: 680px) {
+  .choice {
+    padding: 7px 6px;
+  }
+  #predictions .bar {
+    gap: 6px;
+  }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="brand"><svg width="36" height="33" viewBox="0 0 36 33" aria-hidden="true"><path fill="#159f85" d="M1 1l17 8 17-8v6l-17 8L1 7z"/><path fill="#097567" d="M1 10l17 8 17-8v6l-17 8L1 16z"/><path fill="#154748" d="M1 19l17 8 17-8v6l-17 8L1 25z"/></svg>DAWG</div>
+  <nav><button id="about">How it works</button><a href="https://github.com/galatheus-labs/dawg" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.57.1.78-.25.78-.56v-2.17c-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.11-.74.41-1.25.74-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.3 3.16 1.18a11 11 0 0 1 5.75 0c2.19-1.48 3.15-1.18 3.15-1.18.63 1.59.24 2.76.12 3.05.73.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.35.78 1.06.78 2.14v3.18c0 .31.21.67.79.56A11.5 11.5 0 0 0 12 .7Z"/></svg>GitHub</a></nav>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <div class="intro"><div class="eyebrow"><span></span> Local language model</div>
+    <h1>What’s up, <em>DAWG?</em></h1>
+    <p>With just 67&nbsp;MB of weights, DAWG generates all 24 layers of a 355M-parameter transformer right in your browser. Start a sentence and see what DAWG predicts next.</p></div>
+    <div class="art" aria-hidden="true"><svg viewBox="0 0 504 330" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#bfcfc3"/></pattern>
+ <radialGradient id="fade"><stop offset=".5" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+ <mask id="edge"><rect width="504" height="330" fill="url(#fade)"/></mask>
+ <pattern id="grid" width="42" height="18" patternUnits="userSpaceOnUse"><path d="M0 0L42 18M0 18L42 0" stroke="#448c7e" stroke-width="1" opacity=".6"/></pattern>
+ <g id="board" stroke="#123f41" stroke-width="2.6" stroke-linejoin="round">
+   <path fill="#126760" d="M84 191v12l168 72 168-72v-12l-168 72z"/>
+   <path fill="#59c5ac" d="M252 263v12l168-72v-12z"/>
+   <path fill="#86ddc3" d="M84 191l168-72 168 72-168 72z"/>
+   <path d="M267 262l19-8m8-3 6-3m8-3 6-3" stroke="#e4fff0" stroke-width="3"/>
+   <path d="M101 204l16 7m5 2 6 3" stroke="#82dac3"/>
+ </g>
+ <g id="star"><path d="M-3-12h6v9h9v6H3v9h-6V3h-9v-6h9z"/><path d="M-6-6H6V6H-6z"/></g>
+ <g id="block" stroke="#164447" stroke-width="2.4" stroke-linejoin="round">
+   <path d="M0 0v18l21 9 21-9V0" fill="#279885"/><path d="M21 9v18l21-9V0" fill="#85d7ba"/>
+   <path fill="#d1f4de" d="M0 0l21-9 21 9-21 9z"/>
+ </g>
+</defs>
+<rect width="504" height="330" fill="url(#dots)" mask="url(#edge)"/>
+<circle cx="329" cy="105" r="75" fill="#ffe5aa"/>
+<path fill="none" stroke="#78a99a" stroke-width="1.6" stroke-dasharray="4 6" d="M42 182v48l67 29m287-133 51 22v51l-37 16M136 100l-62 27v36"/>
+<path fill="#dce9de" d="M67 238l184 82 188-82-188-79z"/>
+<use href="#board" y="39"/><use href="#board" y="26"/><use href="#board" y="13"/><use href="#board"/>
+<path fill="#b4eed3" d="M89 191l163-70 163 70-163 70z"/>
+<path fill="url(#grid)" d="M85 191l167-71 167 71-167 71z"/>
+<path fill="#338d79" opacity=".6" d="M151 189l36-15 88-4 83 32-70 31-76-7z"/>
+<g fill="#087567"><use href="#star" transform="translate(396 79) scale(.8)"/><use href="#star" transform="translate(97 64) scale(.65)"/></g>
+<g fill="#e99834"><use href="#star" x="135" y="120"/><use href="#star" transform="translate(451 228) scale(.64)"/><use href="#star" transform="translate(61 208) scale(.45)"/></g>
+<g id="cube"><use href="#block" x="44" y="144"/><use href="#block" x="410" y="132"/><use href="#block" transform="translate(363 267) scale(.74)"/></g>
+<g stroke="#17393b" stroke-width="5" stroke-linecap="square" stroke-linejoin="round">
+<!-- curled tail and hindquarters -->
+<path fill="#ed9044" d="M304 147h22v-12h11v-24h-12v-10h-13V90h25v6h12v12h9v35h-8v15h-13v10h-29z"/>
+<path fill="#ffefd0" stroke="none" d="M316 93h19v6h12v10h-10v-5h-11v-5h-10z"/>
+<path fill="#e58a43" d="M220 121h66v9h16v9h15v13h10v35h-9v10h-15v10h-81z"/>
+<path fill="#ffc069" stroke="none" d="M273 142h25v7h16v9h9v14h-13v-9h-23z"/>
+<path fill="#fff0d2" d="M205 131h55v21h23v35h-8v20h-61v-14h-11v-27h-7v-21h9z"/>
+<path fill="#ffb357" d="M277 170h20v9h7v18h-7v9h-26v-13h6"/>
+<path fill="#fff4dc" d="M269 196h29v13h-35v-8h6z"/>
+<path fill="#fff4dc" d="M211 181v12h-12v7h-6v10h34v-9h5v-16m15-2v16h-8v6h-3v10h33v-8h4v-23"/>
+<path fill="#147e71" d="M211 135l64-13v18l26 15-17 5 2 13-22-15-31 17-26-20z"/>
+<path fill="#42c1a0" d="M202 128v20l34 14 42-20 4-21z"/>
+<!-- ears -->
+<path fill="#ee9348" d="M165 87V44h-5V21h13v6h12v8h12v9h11v17m39-3V47h10V35h12v-9h12v-7h12v46h-5v27"/>
+<path stroke="none" fill="#9e512f" d="M172 41h9v9h9v14h-18zm110-2h-7v7h-9v17h16z"/>
+<!-- face -->
+<path fill="#ffb75b" d="M179 61h15V50h57v6h16v9h13v23h7v24h-7v13h-13v9h-19v7h-43v-6h-19v-7h-16v-11h-9v-28h6V72h12z"/>
+<path fill="#ef9244" stroke="none" d="M250 60h14v8h13v23h7v16h-16v-8h-9V74h-9zM170 76h9v22h-15v-6h6z"/>
+<path fill="#fff3d7" stroke="none" d="M213 53h13v20h6v17h8v12h26v9h11v11h-13v9h-19v7h-37v-6h-19v-7h-16v-11h-9v-10h25v-7h15V80h9z"/>
+<path fill="#17393b" stroke="none" d="M183 81h13v17h-13zm61 0h13v17h-13zm-36 20h23v8h-5v5h-13v-5h-5z"/>
+<path fill="white" stroke="none" d="M184 82h5v5h-5zm61 0h5v5h-5z"/>
+<path fill="#fa7f67" stroke-width="4" d="M212 120h20v15h-5v5h-10v-5h-5z"/>
+<path fill="none" stroke-width="4" d="M200 115v5h12l8-5 8 5h12v-5"/>
+<path stroke="none" fill="#f29267" d="M173 101h14v6h-14zm80 1h15v6h-15z"/>
+</g>
+<style>@media(prefers-reduced-motion:no-preference){#cube{animation:float 4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}}</style>
+</svg>
+</div>
+  </section>
+  <p class="demo-context">Set the temperature to zero to see the most likely next token. Choose <strong>Continue</strong> to take another step. This experimental model can repeat itself or invent facts.</p>
+  <section class="paper" aria-label="Text completion">
+    <div class="bar">
+      <label for="prompt">Your prompt</label>
+      <div class="examples"><span>Try</span><button data-prompt="A triangle has three">Geometry</button><button data-prompt="Dolphins are marine mammals that">Ocean life</button><button data-prompt="A computer is a machine that">Computers</button></div>
+    </div>
+    <div id="editor">
+      <textarea id="prompt" aria-label="Your prompt" rows="3" maxlength="1200" placeholder="Start a sentence…" spellcheck="false">A triangle has three</textarea>
+      <div id="completion" hidden><span id="start"></span><span id="generated"></span></div>
+    </div>
+  <section id="predictions" hidden><div class="bar"><h2>Last prediction</h2><span>Top 5 · Before sampling</span></div><div id="choices"></div></section>
+    <div id="actions" hidden><button id="edit">Edit prompt</button><button id="copy">Copy text</button><button id="more">Continue →</button></div>
+    <div class="tools">
+      <div class="settings"><label for="temp">Temperature <output for="temp" id="value">0.7</output></label>
+      <input id="temp" aria-label="Temperature" type="range" min="0" max="1.2" step="0.1" value="0.7">
+      <select id="limit" aria-label="Maximum new tokens"><option value="1">1 token</option><option value="16">16 tokens</option><option value="32">32 tokens</option><option value="64">64 tokens</option><option value="96">96 tokens</option></select></div>
+      <button id="run"><span>Generate</span><svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M2 10h15m-6-6 6 6-6 6"/></svg></button>
+    </div>
+    <progress id="progress" max="100" value="0" hidden></progress>
+  </section>
+  <div class="below"><span id="status" role="status">First run loads 67 MB from Hugging Face · Your text stays on this device</span><span id="runtime">WebGPU + WASM</span></div>
+  <section class="facts" aria-labelledby="comparison">
+    <h2 id="comparison">DAWG vs. dense GPT-2 Medium</h2>
+    <p>Both have 24 layers and a hidden width of 1,024. At FP16, the dense model requires <strong>10.59× as much weight storage</strong>.</p>
+    <div class="weight-row">
+      <div>DAWG<span>33.51M parameters</span></div>
+      <div class="track" aria-hidden="true"><div style="width:9.44537%"></div></div>
+      <strong>67.03 MB</strong>
+    </div>
+    <div class="weight-row">
+      <div>Dense GPT-2 Medium<span>354.82M parameters</span></div>
+      <div class="track" aria-hidden="true"><div></div></div>
+      <strong>709.65 MB</strong>
+    </div>
+    <p><strong>Full-precision inference (FP32).</strong> Your browser converts the stored FP16 weights to FP32 before running DAWG. The sizes above cover weights only.</p>
+    <p class="demo-context">Why 10.59× here and 10.29× in the tutorial? This demo uses a smaller model with four values per tile and 128 values per position. The main experiment used eight and 256, respectively.</p>
+  </section>
+  <footer><span>DAWG · Experimental base model · 409.6M training tokens</span><button id="credits">Model &amp; credits</button></footer>
+</main>
+<dialog id="details"><form method="dialog"><button aria-label="Close">×</button></form>
+  <h2>How DAWG works</h2>
+  <p>Instead of storing every layer independently, a small learned model generates the layer weights. Both learn together by predicting the next token.</p>
+  <h3>Four numbers at a time</h3>
+  <p>A shared decoder maps four learned values to a group of 64 weights. A small neural network updates those four values for the next layer. Each layer also has its own low-rank corrections.</p>
+  <h3>What fits in 67 MB?</h3>
+  <p>DAWG stores 33,514,352 parameters in FP16, including factorized token embeddings and generated positions. A dense model with the same GPT-2 Medium shape would store 354,823,168 parameters. Prediction quality and speed can differ.</p>
+  <p>The browser converts the weights to FP32 for computation. This preserves the rounding from FP16 storage. The weights, cached codes and other working data use several hundred MB of memory.</p>
+  <p>WebAssembly runs the transformer. WebGPU can score the vocabulary, and Klong samples from the top 40 tokens. Sampling avoids repeating three-token sequences. At zero temperature the model simply selects the most likely token. Choose 1 token and press Continue to step through predictions.</p>
+  <h3>Research preview</h3>
+  <p>This checkpoint trained on 409.6M tokens of FineWeb-Edu using GPT-2 tokenization. It completes text and may repeat itself or invent facts. The demo allows 256 tokens including your prompt.</p>
+  <p><a href="https://galatheus-labs.github.io/dawg/paper/tutorial.html" target="_blank" rel="noopener noreferrer">Read the tutorial ↗</a> &nbsp; <a href="https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu" target="_blank" rel="noopener noreferrer">Training data ↗</a></p>
+  <details><summary>Software credits</summary><pre>KlongPy · https://klongpy.org
+MIT License
+
+Copyright (c) 2022 Brian Guarraci
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+GPT-2 tokenizer · tiktoken
+MIT License
+
+Copyright (c) 2022 OpenAI, Shantanu Jain
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details>
+</dialog>
+
+<script>const $ = (id) => document.getElementById(id);
+const offline = !!$('embedded');
+const workerSource = "// This runtime runs entirely in a dedicated worker, including the Klong interpreter.\nconst N = 50257,\n  D = 512,\n  MAX = 256;\nfunction erf(x) {\n  const t = 1 / (1 + 0.3275911 * Math.abs(x));\n  const p =\n    ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t;\n  return (x < 0 ? -1 : 1) * (1 - p * Math.exp(-x * x));\n}\n\nasync function engine(wasm, packed, progress) {\n  const { instance } = await WebAssembly.instantiate(wasm, {\n    env: { erff: erf, expf: Math.exp, tanhf: Math.tanh },\n  });\n  const e = instance.exports;\n  if (packed.byteLength !== 33514352 * 2 || !e.init()) throw Error('Incompatible model layout.');\n  const table = new Float32Array(65536);\n  for (let i = 0; i < 65536; i++) {\n    const exp = (i >> 10) & 31,\n      frac = i & 1023;\n    table[i] =\n      (i >= 32768 ? -1 : 1) * (exp ? (1 + frac / 1024) * 2 ** (exp - 15) : frac * 2 ** -24);\n  }\n  const src = new Uint16Array(packed);\n  const dst = new Float32Array(e.memory.buffer, e.weights(), src.length);\n  for (let i = 0; i < src.length; i++) dst[i] = table[src[i]];\n  for (let i = 0; i < 24; i++) {\n    e.prepare(i);\n    progress(i + 1);\n  }\n  return e;\n}\n\n// GPT-2 byte-pair encoding. Map byte strings directly to their merge ranks.\nfunction tokenizer(base64) {\n  const pieces = base64.map((s) => atob(s));\n  const ranks = new Map(pieces.map((s, i) => [s, i]));\n  ranks.delete(pieces[N - 1]);\n  const utf8 = new TextEncoder();\n  const split = /'(?:[sdmt]|ll|ve|re)| ?\\p{L}+| ?\\p{N}+| ?[^\\s\\p{L}\\p{N}]+|\\s+(?!\\S)|\\s/gu;\n  function encode(text) {\n    const ids = [];\n    for (const [word] of text.matchAll(split)) {\n      const bytes = Array.from(utf8.encode(word), (b) => String.fromCharCode(b));\n      while (bytes.length > 1) {\n        let best = N,\n          at = -1;\n        for (let i = 0; i < bytes.length - 1; i++) {\n          const rank = ranks.get(bytes[i] + bytes[i + 1]);\n          if (rank < best) {\n            best = rank;\n            at = i;\n          }\n        }\n        if (at < 0) break;\n        bytes.splice(at, 2, bytes[at] + bytes[at + 1]);\n      }\n      for (const b of bytes) ids.push(ranks.get(b));\n    }\n    return ids;\n  }\n  function decode(ids, stream = false) {\n    const raw = ids.map((i) => pieces[i]).join('');\n    return new TextDecoder().decode(\n      Uint8Array.from(raw, (s) => s.charCodeAt(0)),\n      { stream },\n    );\n  }\n  return { encode, decode };\n}\n\nasync function sampler(wasm) {\n  const { instance } = await WebAssembly.instantiate(wasm, {\n    env: {\n      host_now_ms: () => Date.now(),\n      host_perf_us: () => performance.now() * 1000,\n    },\n  });\n  const k = instance.exports;\n  k.kg_init(0, 8 * 1024 * 1024);\n  function run(program) {\n    const bytes = new TextEncoder().encode(program),\n      ptr = k.kg_alloc(bytes.length);\n    new Uint8Array(k.memory.buffer, ptr, bytes.length).set(bytes);\n    const result = k.kg_eval(ptr, bytes.length);\n    k.kg_free(ptr, bytes.length);\n    const value = new TextDecoder().decode(\n      new Uint8Array(k.memory.buffer, k.kg_result_ptr(), k.kg_result_len()),\n    );\n    if (result) throw Error('Klong sampler failed: ' + value);\n    return value;\n  }\n  // Klong evaluates the softmax and samples its cumulative distribution.\n  // Only bounded numeric values enter this expression. Prompt text never does.\n  run(String.raw`pick::{p::2.718281828459045^(x%y);+/((+\\p)<z*+/p)}`);\n  return (scores, temp, draw = Math.random()) => {\n    if (temp === 0) return 0;\n    const scaled = scores.map((x) => (x - scores[0]).toFixed(7)).join(' ');\n    const pick = Number(\n      run('pick([' + scaled + '];' + temp.toFixed(3) + ';' + draw.toFixed(12) + ')'),\n    );\n    if (!Number.isInteger(pick) || pick < 0 || pick >= scores.length)\n      throw Error('Invalid sampled index');\n    return pick;\n  };\n}\n\nfunction bestTokens(logits, k = 40) {\n  const ids = [];\n  let floor = -Infinity;\n  for (let i = 0; i < logits.length; i++) {\n    if (!Number.isFinite(logits[i])) throw Error('Invalid prediction. Try restarting in CPU mode.');\n    if (logits[i] <= floor) continue;\n    let j = ids.length;\n    while (j > 0 && logits[ids[j - 1]] < logits[i]) j--;\n    ids.splice(j, 0, i);\n    if (ids.length >= k) {\n      ids.length = k;\n      floor = logits[ids[k - 1]];\n    }\n  }\n  let sum = 0;\n  for (const l of logits) sum += Math.exp(l - logits[ids[0]]);\n  return {\n    ids,\n    values: ids.map((i) => logits[i]),\n    probs: ids.slice(0, 5).map((i) => Math.exp(logits[i] - logits[ids[0]]) / sum),\n  };\n}\n\n// WebGPU computes the tied output projection, the largest individual matrix\n// multiply. Keep the table resident and transfer one 512-vector per token.\nasync function gpuHead(e) {\n  const adapter = await navigator.gpu?.requestAdapter();\n  if (!adapter) return null;\n  const device = await adapter.requestDevice();\n  const shader = device.createShaderModule({\n    code: `\n    @group(0) @binding(0) var<storage,read> codes:array<vec4<f32>>;\n    @group(0) @binding(1) var<storage,read> x:array<vec4<f32>>;\n    @group(0) @binding(2) var<storage,read_write> result:array<f32>;\n    var<workgroup> partial:array<f32,64>;\n    @compute @workgroup_size(64)\n    fn main(@builtin(workgroup_id) row:vec3<u32>, @builtin(local_invocation_index) i:u32) {\n      let k=row.x*128u+i;\n      partial[i]=dot(codes[k],x[i])+dot(codes[k+64u],x[i+64u]);\n      for(var stride=32u;stride>0u;stride=stride/2u) {\n        workgroupBarrier();\n        if(i<stride) { partial[i]+=partial[i+stride]; }\n      }\n      if(i==0u) { result[row.x]=partial[0]; }\n    }`,\n  });\n  const pipeline = await device.createComputePipelineAsync({\n    layout: 'auto',\n    compute: { module: shader, entryPoint: 'main' },\n  });\n  const usage = GPUBufferUsage;\n  const alloc = (size, flags) => device.createBuffer({ size, usage: flags });\n  device.pushErrorScope('out-of-memory');\n  const table = alloc(N * D * 4, usage.STORAGE | usage.COPY_DST);\n  const input = alloc(D * 4, usage.STORAGE | usage.COPY_DST);\n  const out = alloc(N * 4, usage.STORAGE | usage.COPY_SRC);\n  const readback = alloc(N * 4, usage.COPY_DST | usage.MAP_READ);\n  if (await device.popErrorScope()) {\n    device.destroy();\n    return null;\n  }\n  device.queue.writeBuffer(table, 0, new Float32Array(e.memory.buffer, e.weights(), N * D));\n  const group = device.createBindGroup({\n    layout: pipeline.getBindGroupLayout(0),\n    entries: [table, input, out].map((buffer, binding) => ({ binding, resource: { buffer } })),\n  });\n  let lost = false;\n  device.lost.then(() => {\n    lost = true;\n  });\n  return async function () {\n    if (lost) throw Error('Device lost');\n    device.queue.writeBuffer(input, 0, new Float32Array(e.memory.buffer, e.hidden(), D));\n    const cmd = device.createCommandEncoder(),\n      pass = cmd.beginComputePass();\n    pass.setPipeline(pipeline);\n    pass.setBindGroup(0, group);\n    pass.dispatchWorkgroups(N);\n    pass.end();\n    cmd.copyBufferToBuffer(out, 0, readback, 0, N * 4);\n    device.queue.submit([cmd.finish()]);\n    await readback.mapAsync(GPUMapMode.READ);\n    const scores = new Float32Array(readback.getMappedRange()).slice();\n    readback.unmap();\n    return scores;\n  };\n}\n\nlet e,\n  tok,\n  pick,\n  head,\n  aborted = false,\n  checked = false;\nconst send = (type, data = {}) => postMessage({ type, ...data });\nconst pause = () => new Promise((resolve) => setTimeout(resolve, 0));\nasync function initialize(assets, cpu) {\n  const { weights, info, vocab, wasm, klong } = assets;\n  const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', weights)), (v) =>\n    v.toString(16).padStart(2, '0'),\n  ).join('');\n  if (hash !== info.sha256) throw Error('The weights failed verification. Please reload the demo.');\n  tok = tokenizer(vocab);\n  pick = await sampler(klong);\n  e = await engine(wasm, weights, (layer) => send('layer', { layer }));\n  if (!cpu) {\n    try {\n      head = await gpuHead(e);\n    } catch {\n      head = null;\n    }\n  }\n  send('ready', { gpu: !!head });\n}\nasync function logits() {\n  const cpu = new Float32Array(e.memory.buffer, e.output(), N);\n  if (head) {\n    try {\n      const gpu = await head();\n      if (!checked) {\n        e.project();\n        let err = 0;\n        for (let j = 0; j < N; j++) err = Math.max(err, Math.abs(gpu[j] - cpu[j]));\n        if (!(err < 0.001)) throw Error('Projection check failed');\n        checked = true;\n      }\n      return gpu;\n    } catch {\n      head = null;\n      send('ready', { gpu: false });\n    }\n  }\n  e.project();\n  return cpu;\n}\n\nlet previous = [];\nasync function generate({ prompt, limit, temp, extend = false }) {\n  aborted = false;\n  const result = extend ? previous.slice() : [],\n    prior = result.length;\n  const ids = tok.encode(prompt).concat(result);\n  if (!ids.length || ids.length + limit > MAX) {\n    send('invalid', {\n      extend,\n      message:\n        'This prompt uses ' +\n        ids.length +\n        ' tokens. Leave room for ' +\n        limit +\n        ' more within the 256-token demo limit.',\n    });\n    return;\n  }\n  for (let i = 0; i < ids.length; i++) {\n    if (!e.step(ids[i], i)) throw Error('Invalid input token');\n    if (i % 4 === 0) {\n      send('prefill', { count: i + 1, total: ids.length });\n      await pause();\n      if (aborted) break;\n    }\n  }\n  let ended = false,\n    start = performance.now();\n  for (let pos = ids.length; !aborted && result.length - prior < limit; pos++) {\n    const { ids: top, values, probs } = bestTokens(await logits());\n    // Keep raw probabilities visible while discouraging short loops in sampled text.\n    const history = ids.concat(result.slice(prior));\n    const excluded = new Set();\n    if (temp > 0)\n      for (let j = 2; j < history.length; j++) {\n        if (history[j - 2] === history.at(-2) && history[j - 1] === history.at(-1))\n          excluded.add(history[j]);\n      }\n    const allowed = top.map((id, i) => i).filter((i) => !excluded.has(top[i]));\n    const pool = allowed.length ? allowed : [0];\n    const index = pick(\n      pool.map((i) => values[i]),\n      temp,\n    );\n    const next = top[pool[index]];\n    if (next === N - 1) {\n      ended = true;\n      break;\n    }\n    result.push(next);\n    send('token', {\n      text: tok.decode(result, true),\n      count: result.length,\n      candidates: probs.map((p, i) => ({\n        word: top[i] === N - 1 ? '[end]' : tok.decode([top[i]]),\n        p,\n        chosen: top[i] === next,\n      })),\n    });\n    await pause();\n    if (!aborted && result.length - prior < limit && !e.step(next, pos))\n      throw Error('Context full');\n  }\n  const elapsed = performance.now() - start;\n  previous = result;\n  const count = result.length - prior;\n  send('done', {\n    text: tok.decode(result, true),\n    count,\n    rate: (count * 1000) / elapsed,\n    room: MAX - ids.length - count,\n    aborted,\n    ended,\n  });\n}\n\nonmessage = async ({ data }) => {\n  try {\n    if (data.type === 'stop') aborted = true;\n    if (data.type === 'init') await initialize(data.assets, data.cpu);\n    if (data.type === 'generate') await generate(data);\n  } catch (error) {\n    send('error', { message: error.message });\n  }\n};\n";
+let worker = null,
+  busy = false,
+  ready = false,
+  cancel = null;
+const samples = [...document.querySelectorAll('[data-prompt]')];
+const cpu = new URLSearchParams(location.search).has('cpu');
+if (window.parent !== window && new URLSearchParams(location.search).has('embed')) {
+  document.body.classList.add('embedded-demo');
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !$('details').open) {
+      event.preventDefault();
+      window.parent.postMessage('dawg-close', '*');
+    }
+  });
+  window.parent.postMessage('dawg-ready', '*');
+}
+function statusText(text) {
+  $('status').textContent = text;
+}
+function progress(p, text) {
+  $('progress').hidden = false;
+  $('progress').value = p;
+  statusText(text);
+}
+function setBusy(flag) {
+  busy = flag;
+  document.body.classList.toggle('busy', flag);
+  $('run').querySelector('span').textContent = flag
+    ? 'Stop'
+    : $('completion').hidden
+      ? 'Generate'
+      : 'Try again';
+  for (const el of [$('prompt'), $('limit'), $('temp'), ...samples]) el.disabled = flag;
+  $('actions').hidden = flag || $('completion').hidden;
+  if (!flag) $('progress').hidden = true;
+}
+function edit() {
+  $('completion').hidden = $('actions').hidden = $('predictions').hidden = true;
+  $('prompt').hidden = false;
+  $('prompt').focus();
+  setBusy(false);
+  statusText(ready ? 'Ready · Your text stays on this device' : initialStatus);
+}
+const initialStatus = offline
+  ? 'Offline model included · Your text stays on this device'
+  : $('status').textContent;
+statusText(initialStatus);
+$('runtime').textContent = cpu || !navigator.gpu ? 'WASM · CPU' : 'WebGPU if available';
+$('edit').onclick = edit;
+$('more').onclick = () => {
+  if (!ready || busy) return;
+  setBusy(true);
+  worker.postMessage({
+    type: 'generate',
+    prompt: $('prompt').value,
+    extend: true,
+    limit: Number($('limit').value),
+    temp: Number($('temp').value),
+  });
+};
+for (const button of samples)
+  button.onclick = () => {
+    $('prompt').value = button.dataset.prompt;
+    edit();
+  };
+$('temp').oninput = () => {
+  $('value').value = Number($('temp').value).toFixed(1);
+};
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('completion').textContent);
+    $('copy').textContent = 'Copied';
+    setTimeout(() => ($('copy').textContent = 'Copy text'), 1300);
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents($('completion'));
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    statusText('Text selected · Use your device’s copy command.');
+  }
+};
+for (const id of ['about', 'credits'])
+  $(id).onclick = () => {
+    $('details').showModal();
+    $('details').scrollTop = 0;
+  };
+function decode64(s) {
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s).buffer;
+  const bytes = new Uint8Array((s.length / 4) * 3);
+  let n = 0;
+  for (let j = 0; j < s.length; j += 262144) {
+    const part = atob(s.slice(j, j + 262144));
+    for (let i = 0; i < part.length; i++) bytes[n++] = part.charCodeAt(i);
+  }
+  return bytes.buffer.slice(0, n);
+}
+async function assets(signal) {
+  if (offline) {
+    const blob = JSON.parse($('embedded').textContent);
+    return {
+      weights: decode64(blob.weights),
+      wasm: decode64(blob.wasm),
+      klong: decode64(blob.klong),
+      vocab: blob.vocab,
+      info: blob.info,
+    };
+  }
+  async function get(path) {
+    const r = await fetch(path, { signal });
+    if (!r.ok) throw Error('Could not load ' + path + '. Check your connection and retry.');
+    return r;
+  }
+  const [info, vocab, wasm, klong] = await Promise.all([
+    get('model.json').then((r) => r.json()),
+    get('vocab.json').then((r) => r.json()),
+    get('engine.wasm').then((r) => r.arrayBuffer()),
+    get('klong.wasm').then((r) => r.arrayBuffer()),
+  ]);
+  // The public site pins a Hub revision. Self-contained hosting uses a sibling file.
+  const weightsURL = info.url || 'model.f16';
+  const response = await fetch(weightsURL, {
+    signal,
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+  });
+  if (!response.ok) throw Error('Could not download the weights. Please retry.');
+  const reader = response.body.getReader();
+  const bytes = new Uint8Array(67028704);
+  let at = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (at + value.length > bytes.length) {
+      await reader.cancel();
+      throw Error('Unexpected model size. Please reload the demo.');
+    }
+    bytes.set(value, at);
+    at += value.length;
+    progress((55 * at) / bytes.length, 'Loading model · ' + (at / 1e6).toFixed(1) + ' of 67 MB');
+  }
+  if (at !== bytes.length) throw Error('Incomplete model download. Please retry.');
+  return { weights: bytes.buffer, info, vocab, wasm, klong };
+}
+function displayTokens(list) {
+  $('predictions').hidden = false;
+  $('choices').replaceChildren(
+    ...list.map(({ word, p, chosen }) => {
+      const item = document.createElement('div');
+      item.className = 'choice' + (chosen ? ' chosen' : '');
+      const name = document.createElement('span');
+      name.textContent = word.replaceAll('\n', '↵').replace(/^ /, '␣');
+      const pct = document.createElement('small');
+      pct.textContent = (100 * p).toFixed(1) + '%';
+      const bar = document.createElement('b');
+      bar.style.width = p * 100 + '%';
+      item.append(name, pct, bar);
+      return item;
+    }),
+  );
+}
+function reset(message) {
+  cancel?.abort();
+  worker?.terminate();
+  $('more').hidden = true;
+  worker = null;
+  ready = false;
+  setBusy(false);
+  statusText(message);
+}
+function runPrompt() {
+  $('start').textContent = $('prompt').value;
+  $('generated').textContent = '';
+  $('prompt').hidden = true;
+  $('completion').hidden = false;
+  worker.postMessage({
+    type: 'generate',
+    prompt: $('prompt').value,
+    limit: Number($('limit').value),
+    temp: Number($('temp').value),
+  });
+}
+function receive({ data: m }) {
+  if (m.type === 'layer')
+    progress(55 + (m.layer * 45) / 24, 'Generating layer ' + m.layer + ' of 24');
+  if (m.type === 'ready') {
+    $('runtime').textContent = m.gpu ? 'WASM + WebGPU · FP32' : 'WASM · CPU · FP32';
+    if (!ready) {
+      ready = true;
+      runPrompt();
+    }
+  }
+  if (m.type === 'prefill') {
+    $('progress').hidden = true;
+    statusText('Reading prompt · ' + m.count + ' of ' + m.total + ' tokens');
+  }
+  if (m.type === 'token') {
+    $('generated').textContent = m.text;
+    displayTokens(m.candidates);
+    statusText('Generating · ' + m.count + ' tokens');
+  }
+  if (m.type === 'done') {
+    $('more').hidden = m.ended || !m.room;
+    $('generated').textContent = m.text;
+    setBusy(false);
+    const end = m.aborted ? 'Stopped' : m.ended ? 'End of text' : 'Complete';
+    statusText(
+      end +
+        ' · ' +
+        m.count +
+        (m.count === 1 ? ' token' : ' tokens') +
+        (m.count === 1
+          ? ' · Continue to step forward'
+          : m.count
+            ? ' · ' + m.rate.toFixed(1) + ' tokens/s'
+            : ' · Try another prompt'),
+    );
+  }
+  if (m.type === 'invalid') {
+    setBusy(false);
+    if (!m.extend) edit();
+    statusText(m.message);
+  }
+  if (m.type === 'error') reset(m.message);
+}
+async function run() {
+  if (busy) {
+    if (!ready) reset('Loading cancelled. Select Generate to restart.');
+    else worker.postMessage({ type: 'stop' });
+    return;
+  }
+  if (!$('prompt').value.trim()) {
+    statusText('Write a prompt or choose an example.');
+    $('prompt').focus();
+    return;
+  }
+  $('predictions').hidden = true;
+  setBusy(true);
+  if (ready) {
+    runPrompt();
+    return;
+  }
+  const current = (cancel = new AbortController());
+  try {
+    progress(1, offline ? 'Opening local model…' : 'Loading model…');
+    await new Promise((resolve) => setTimeout(resolve, 35));
+    if (current.signal.aborted) return;
+    const files = await assets(current.signal);
+    if (current.signal.aborted) return;
+    progress(55, 'Verifying weights…');
+    const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
+    worker = new Worker(url);
+    URL.revokeObjectURL(url);
+    worker.onmessage = receive;
+    worker.onerror = () => reset('Could not start the worker. Try a current desktop browser.');
+    worker.postMessage({ type: 'init', assets: files, cpu }, [
+      files.weights,
+      files.wasm,
+      files.klong,
+    ]);
+  } catch (err) {
+    if (!current.signal.aborted) reset(err.message);
+  }
+}
+$('run').onclick = run;
+$('prompt').onkeydown = (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+    event.preventDefault();
+    run();
+  }
+};
+</script>
+</body></html>
