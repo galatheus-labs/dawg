@@ -1,4 +1,5 @@
 \documentclass[11pt,letterpaper]{article}
+\ifx\XeTeXversion\undefined\pdfoutput=1\fi
 \usepackage[margin=23mm,top=24mm,bottom=24mm,headheight=14pt]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
@@ -47,7 +48,7 @@
    Instead of Storing Them?\par}
   \vspace{9pt}
   {\large Brian Guarraci}\\[3pt]
-  Galatheus\quad$\cdot$\quad December 2026
+  Galatheus\quad$\cdot$\quad December 2026\quad$\cdot$\quad\href{https://galatheus-labs.github.io/dawg/paper/tutorial.html}{Tutorial \& live demo}\quad$\cdot$\quad\href{https://github.com/galatheus-labs/dawg}{Code}
 \end{center}
 \begin{abstract}
 Can a small model generate transformer layers instead of storing them independently? Adjacent attention output matrices in our 24-layer, width-1024 dense baseline have mean cosine similarity 0.0010, yet all blocks read and write one residual stream. The Depth-Autoregressive Weight-Generating Transformer (DAWG) trains initial vectors for 64-weight tiles, a shared depth transition and shared decoders from scratch on FineWeb-Edu so layers evolve in common coordinates. Independent blocks store 302.31M parameters and plain tying stores 12.60M; pure generators (3.29M at width 16; 13.16M at width 64) leave adjacent matrices above 0.998 cosine. Pairing 16-value evolving codes with rank-16 corrections stores 9.59M block parameters and beats tying across three seeds, whereas fixed codes with the same corrections fall behind tying; a tuned 15.78M hybrid trails dense by 0.098 nats and beats tuned rank-16 tied + LoRA by 0.078 nats. Four values per tile cap attention output rank at 528 of 1024. Doubling decoder banks or code width restores full rank in all 72 measured matrices, yet more banks worsen loss on every seed while eight-value codes lower it by 0.0666 nats (7.94M block parameters, $38.06\times$ reduction). Decoder rankings reverse between 10M and 100M targets. With blocks at 7.94M, embeddings and final normalization use 52.51M; 512-value token factorization and 256-value generated positions cut total storage $10.29\times$ to 34.47M parameters, within 0.0024 nats of full tables.
