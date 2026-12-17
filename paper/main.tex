@@ -8,7 +8,7 @@
 \pgfplotsset{compat=1.18}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{caption,fancyhdr}
-\usepackage{hyperref}
+\usepackage[hyperfootnotes=false]{hyperref}
 \definecolor{ink}{HTML}{18355C}
 \definecolor{ocean}{HTML}{006D70}
 \definecolor{rust}{HTML}{A64619}
@@ -42,14 +42,17 @@
 \begin{document}
 \thispagestyle{plain}
 \begin{center}
+  \vspace{-6pt}
   {\LARGE\bfseries DAWG\par}
-  \vspace{4pt}
-  {\Large\bfseries Can We Generate Transformer Layers\\[3pt]
+  \vspace{3pt}
+  {\Large\bfseries Can We Generate Transformer Layers\\[2pt]
    Instead of Storing Them?\par}
-  \vspace{9pt}
-  {\large Brian Guarraci}\\[3pt]
-  Galatheus\quad$\cdot$\quad December 2026\quad$\cdot$\quad\href{https://galatheus-labs.github.io/dawg/paper/tutorial.html}{Tutorial \& live demo}\quad$\cdot$\quad\href{https://github.com/galatheus-labs/dawg}{Code}
+  \vspace{5pt}
+  {\large Brian Guarraci}\\[2pt]
+  Galatheus\quad$\cdot$\quad December 2026
+  \vspace{-4pt}
 \end{center}
+\begingroup\renewcommand\thefootnote{}\footnotetext{Interactive tutorial \& browser demo: \href{https://galatheus-labs.github.io/dawg/paper/tutorial.html}{\texttt{galatheus-labs.github.io/dawg}} \,$\cdot$\, Code: \href{https://github.com/galatheus-labs/dawg}{\texttt{github.com/galatheus-labs/dawg}}.}\endgroup
 \begin{abstract}
 Can a small model generate transformer layers instead of storing them independently? Adjacent attention output matrices in our 24-layer, width-1024 dense baseline have mean cosine similarity 0.0010, yet all blocks read and write one residual stream. The Depth-Autoregressive Weight-Generating Transformer (DAWG) trains initial vectors for 64-weight tiles, a shared depth transition and shared decoders from scratch on FineWeb-Edu so layers evolve in common coordinates. Independent blocks store 302.31M parameters and plain tying stores 12.60M; pure generators (3.29M at width 16; 13.16M at width 64) leave adjacent matrices above 0.998 cosine. Pairing 16-value evolving codes with rank-16 corrections stores 9.59M block parameters and beats tying across three seeds, whereas fixed codes with the same corrections fall behind tying; a tuned 15.78M hybrid trails dense by 0.098 nats and beats tuned rank-16 tied + LoRA by 0.078 nats. Four values per tile cap attention output rank at 528 of 1024. Doubling decoder banks or code width restores full rank in all 72 measured matrices, yet more banks worsen loss on every seed while eight-value codes lower it by 0.0666 nats (7.94M block parameters, $38.06\times$ reduction). Decoder rankings reverse between 10M and 100M targets. With blocks at 7.94M, embeddings and final normalization use 52.51M; 512-value token factorization and 256-value generated positions cut total storage $10.29\times$ to 34.47M parameters, within 0.0024 nats of full tables.
 \end{abstract}
@@ -59,8 +62,9 @@ Can a small model generate transformer layers instead of storing them independen
 At width 1,024, one block has 12.60M parameters and 24 blocks take 302.31M. All blocks share one 1,024-feature residual stream, yet adjacent $W_{\mathrm O}$ matrices in our dense model have mean cosine 0.0010. Plain \emph{weight tying} reuses one block 24 times and reaches 4.3054 NLL (vs.\ 4.0049 dense), showing shared coordinates exist. DAWG trains a smaller \emph{generator} from scratch so layers evolve in shared coordinates without a teacher (Figure~\ref{fig:storage}).
 
 \begin{figure}[!ht]
+\vspace{-4pt}
 \centering
-\begin{tikzpicture}[x=.020cm,y=.38cm,font=\footnotesize\sffamily]
+\begin{tikzpicture}[x=.020cm,y=.31cm,font=\footnotesize\sffamily]
 \node[anchor=west,text=slate] at (0,5) {\textcolor{ocean}{\rule{8pt}{6pt} Blocks}\qquad\textcolor{slate}{\rule{8pt}{6pt} Other parameters}};
 \foreach \x/\lab in {440/Block M,516/Total M,591/Loss}{
   \node[anchor=east,text=ink,font=\footnotesize\sffamily\bfseries] at (\x,5) {\lab};
@@ -77,6 +81,7 @@ At width 1,024, one block has 12.60M parameters and 24 blocks take 302.31M. All 
 \end{tikzpicture}
 \caption{Five 24-layer, width-1,024 designs at 100M targets. Bars count stored parameters in millions; loss is three-seed mean validation NLL in nats per token (tuned rates for main DAWG, BF16 with compressed tables for combined DAWG, default FP16 otherwise; Sections~\ref{sec:main} and~\ref{sec:embeddings}).}
 \label{fig:storage}
+\vspace{-8pt}
 \end{figure}
 
 At one-block code capacity ($d=64$), a pure generator matches tying (4.2998 vs.\ 4.3096; cosine 0.9993), making generation plausible while showing why shared tile updates alone stall near tying. Shrinking codes ($d=16$, 3.29M) and adding thin per-layer subspaces beats tying below one block's budget (Sections~\ref{sec:main}--\ref{sec:mechanism}), letting DAWG probe weight structure: full rank without tile capacity fails, local MLPs overtake tile attention at 100M (Section~\ref{sec:confirmation}), and generated blocks and positions with factorized tokens cut storage $10.29\times$ to 34.47M (Section~\ref{sec:embeddings}).
