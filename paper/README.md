@@ -2,7 +2,7 @@
 
 Open the [interactive tutorial](tutorial.html) in a browser. The diagrams and calculations work offline. Keep the [paper](main.pdf) alongside it for links to the experiments.
 
-[Try DAWG in your browser](https://galatheus-labs.github.io/dawg/paper/demo/) or select **Try it!** at the top of the [online tutorial](https://galatheus-labs.github.io/dawg/paper/tutorial.html). The first generation downloads 67 MB of [weights from Hugging Face](https://huggingface.co/galatheuslabs/dawg-33m). Prompts and inference stay on your device. To run the demo from this checkout, serve the repository over localhost with `python3 -m http.server 8000 --bind 127.0.0.1` and open [the tutorial](http://127.0.0.1:8000/paper/tutorial.html).
+[Try DAWG in your browser](https://galatheus-labs.github.io/dawg/paper/demo/) or select **Try it!** at the top of the [online tutorial](https://galatheus-labs.github.io/dawg/paper/tutorial.html). The first generation downloads 67 MB of [weights from Hugging Face](https://huggingface.co/galatheuslabs/dawg-355m-d4). Prompts and inference stay on your device. To run the demo from this checkout, serve the repository over localhost with `python3 -m http.server 8000 --bind 127.0.0.1` and open [the tutorial](http://127.0.0.1:8000/paper/tutorial.html).
 
 ## Follow one code through the model
 
