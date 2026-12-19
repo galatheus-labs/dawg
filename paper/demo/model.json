@@ -1,5 +1,32 @@
 {
-  "targets": 1000013824,
-  "sha256": "534fe9b5668dacf7adc9542df4a2cc6d55931405426170ab9010ccdab29247d6",
-  "url": "https://huggingface.co/galatheuslabs/dawg-355m-d4/resolve/c0726562ea69f7b481d60495633905c9d32225c6/model.f16"
+  "targets": 1884160000,
+  "sha256": "352aa60c83f9c8d753d106e1f2c1f88d1be6034e261a451c84a185bb97c11ea9",
+  "bytes": 146107072,
+  "config": {
+    "arch": "gpt2",
+    "vocab": 50257,
+    "context": 1024,
+    "max_seq": 256,
+    "layers": 24,
+    "width": 2048,
+    "heads": 16,
+    "kv_heads": 16,
+    "head_dim": 128,
+    "ffn": 8192,
+    "tile": 64,
+    "latent": 8,
+    "banks": 8,
+    "rank": 16,
+    "qkv_rank": 16,
+    "attn_rank": 16,
+    "mlp_rank": 16,
+    "lora_alpha": 0,
+    "predictor_hidden": 256,
+    "local_mlp_hidden": 32,
+    "token_values": 1024,
+    "position_values": 512,
+    "norm_eps": 1e-05,
+    "cache_dtype": "auto"
+  },
+  "url": "https://huggingface.co/galatheuslabs/dawg-1.3b-d8/resolve/72faf228165ab74e6419f61d1a92e4794e327b30/model.f16"
 }
