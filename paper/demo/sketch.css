@@ -557,3 +557,44 @@ footer span {
     order: 7;
   }
 }
+
+.prompt-bar,
+.method {
+  display: flex;
+  align-items: center;
+}
+.prompt-bar {
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.method {
+  background: #e7f0eb;
+  border-radius: 10px;
+  padding: 3px;
+}
+.method button {
+  padding: 7px 12px;
+  min-height: 34px;
+  font-size: 14px;
+  border-radius: 8px;
+  color: var(--green);
+}
+.method button[aria-pressed='true'] {
+  background: var(--ink);
+  color: white;
+}
+#transfer:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  justify-content: space-between;
+}
+@media (max-width: 420px) {
+  .method button {
+    padding: 8px 10px;
+  }
+  .prompt-bar .mono {
+    letter-spacing: 0.04em;
+  }
+}

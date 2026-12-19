@@ -1,8 +1,9 @@
 'use strict';
 const el = (id) => document.getElementById(id);
-const worker = new Worker(
-  'logo-worker.js' + (new URLSearchParams(location.search).has('cpu') ? '?cpu' : ''),
-);
+const cpu = new URLSearchParams(location.search).has('cpu');
+const intro = el('note').textContent.trim();
+let worker,
+  direct = false;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let sequence = 0,
   animation = 0,
@@ -14,7 +15,8 @@ let sequence = 0,
   library,
   omit,
   alphabetical,
-  inks;
+  inks,
+  numbers;
 function replay(animate = true) {
   cancelAnimationFrame(animation);
   if (!current) return;
@@ -46,10 +48,11 @@ function gallery() {
     grid.append(
       button(n, () => {
         el('browse').open = false;
-        run('Draw ' + n);
+        run('Draw ' + n, n);
       }),
     );
-  if (!results.length) grid.textContent = 'No matching name. Try a related word, or let DAWG make a guess.';
+  if (!results.length)
+    grid.textContent = 'No matching name. Try a related word, or choose DAWG to make a guess.';
   el('more').hidden = results.length <= max;
 }
 el('find').oninput = () => {
@@ -77,7 +80,7 @@ function show(predictions, layout, example = false) {
   el('who').textContent = 'Logo program · ' + picture.strokes.length + ' pen strokes';
   el('caption').textContent = example
     ? 'Example · horse'
-    : 'DAWG · ' +
+    : (direct ? 'Library · ' : 'DAWG · ') +
       items.reduce((n, o) => n + o.count, 0) +
       ' ' +
       (items.length === 1 && items[0].count === 1 ? 'figure' : 'figures');
@@ -87,9 +90,11 @@ function show(predictions, layout, example = false) {
   const list = el('picks');
   list.replaceChildren();
   if (!example) {
-    const uncertain = predictions.some(
-      (p, i) => p.score < 0.55 || !layout.subjects[i].name || names[p.shape] !== layout.subjects[i].name,
-    );
+    const uncertain =
+      !direct &&
+      predictions.some(
+        (p, i) => p.score < 0.55 || !layout.subjects[i].name || names[p.shape] !== layout.subjects[i].name,
+      );
     list.textContent = (uncertain ? 'DAWG’s guess · ' : 'Drawn · ') + labels.join(' + ');
     if (uncertain) {
       const alternatives = document.createElement('div');
@@ -117,29 +122,42 @@ function busy(value) {
   el('compose').setAttribute('aria-busy', String(value));
   el('prompt').readOnly = value;
   el('run').lastChild.textContent = value ? 'Drawing…' : 'Draw';
-  for (const b of document.querySelectorAll('form button,.suggestions button')) b.disabled = value;
+  for (const b of document.querySelectorAll('form .actions button,.suggestions button')) b.disabled = value;
 }
 function fail(text) {
   busy(false);
-  el('status').textContent = backend || 'Try again';
+  el('status').textContent = direct ? 'Library' : backend || 'Try again';
   el('transfer').hidden = true;
   el('note').textContent = text;
 }
-worker.onmessage = ({ data }) => {
+function progress(phase, detail, value) {
+  el('transfer').hidden = false;
+  el('phase').textContent = phase;
+  el('progress').value = value;
+  el('amount').textContent = detail;
+}
+function receive({ data }) {
   if (data.download !== undefined) {
-    el('transfer').hidden = false;
-    el('progress').value = data.download;
-    el('amount').textContent =
-      (data.loaded / 1e6).toFixed(1) + ' / ' + (data.total / 1e6).toFixed(1) + ' MB';
+    progress(
+      'Downloading model',
+      (data.loaded / 1e6).toFixed(1) + ' / ' + (data.total / 1e6).toFixed(1) + ' MB',
+      data.download,
+    );
     el('status').textContent = data.download === 100 ? 'Preparing…' : data.download + '%';
   } else if (data.backend) {
     backend = data.backend + ' · Local';
     el('status').textContent = backend;
     el('transfer').hidden = true;
+  } else if (data.layer !== undefined) {
+    if (!data.layer)
+      el('note').textContent =
+        'Keep this page open while DAWG draws. Switch to Library for an instant drawing without AI.';
+    progress('DAWG on CPU', 'Layer ' + data.layer + ' of ' + data.layers, (100 * data.layer) / data.layers);
   } else if (data.drawing) {
     el('note').textContent = 'Choosing a procedure · ' + data.drawing + ' of ' + data.total;
   } else if (data.id === sequence) {
-    if (data.error) return fail(data.error);
+    el('transfer').hidden = true;
+    if (data.error) return fail(data.error + ' You can also draw from the Library.');
     try {
       show(data.response, pending);
       el('note').textContent = 'Drawn on this device. Open the Logo program to see the turtle commands.';
@@ -148,17 +166,84 @@ worker.onmessage = ({ data }) => {
       fail(e.message);
     }
   }
-};
-worker.onerror = () => fail('The model could not start. Reload the page to try again.');
-async function run(text) {
+}
+function releaseWorker() {
+  if (worker) {
+    worker.onmessage = worker.onerror = null;
+    worker.terminate();
+    worker = null;
+  }
+  backend = null;
+}
+function startWorker() {
+  if (worker) return;
+  worker = new Worker('logo-worker.js?prompt1' + (cpu ? '&cpu' : ''));
+  worker.onmessage = receive;
+  worker.onerror = () => {
+    releaseWorker();
+    fail('DAWG could not start. Choose Library to draw without the model.');
+  };
+}
+// Library mode is an explicit user choice. It never produces model scores.
+function selectProcedure({ text, name }) {
+  if (!name)
+    throw Error('Search the drawing procedures for a name, or choose DAWG to interpret your description.');
+  const words = text.split(' ');
+  const count = words.find((w) => /^[1-8]$/.test(w) || numbers.includes(w));
+  const ink = words.find((w) => inks.includes(w));
+  return {
+    shape: names.indexOf(name),
+    ink: ink ? inks.indexOf(ink) : 0,
+    count: count ? Number(count) || numbers.indexOf(count) + 1 : 1,
+    size: words.includes('small') ? 1 : words.includes('large') ? 2 : 0,
+  };
+}
+function changeMethod(libraryOnly) {
+  if (direct === libraryOnly) return;
+  const drawing = el('run').disabled;
+  direct = libraryOnly;
+  sequence++;
+  releaseWorker();
+  busy(false);
+  el('transfer').hidden = true;
+  el('ai').setAttribute('aria-pressed', String(!direct));
+  el('direct').setAttribute('aria-pressed', String(direct));
+  el('status').textContent = direct ? 'Library' : 'Local model';
+  el('picks').replaceChildren();
+  el('note').textContent = direct
+    ? 'Draw instantly without AI. Try “three blue cats” or browse the library below.'
+    : intro;
+  if (direct && drawing) run(el('prompt').value);
+}
+el('ai').onclick = () => changeMethod(false);
+el('direct').onclick = () => changeMethod(true);
+async function run(text, pickedName) {
   if (el('run').disabled) return;
   el('prompt').value = text;
+  el('prompt').blur();
+  const id = ++sequence;
   busy(true);
   el('note').textContent = 'Preparing the turtle…';
   try {
     await initialized;
-    pending = describe(text, new Set(alphabetical));
-    worker.postMessage({ id: ++sequence, subjects: pending.subjects, omit });
+    if (id !== sequence) return;
+    // A gallery name such as “three stacked books” is one literal procedure.
+    pending =
+      direct && pickedName
+        ? { subjects: [{ text: '', name: pickedName }], relations: [] }
+        : describe(text, new Set(alphabetical));
+    if (direct) {
+      show(pending.subjects.map(selectProcedure), pending);
+      el('note').textContent = 'Drawn from the Logo library without AI.';
+      busy(false);
+      return;
+    }
+    try {
+      startWorker();
+    } catch {
+      throw Error('This browser cannot start DAWG. Choose Library to draw without the model.');
+    }
+    worker.postMessage({ id, subjects: pending.subjects, omit });
   } catch (e) {
     fail(e.message);
   }
@@ -234,14 +319,14 @@ async function init() {
       return response.json();
     }),
   );
-  [names, inks] = files[0].values;
+  [names, inks, numbers] = files[0].values;
   library = files[1];
   if (library.length !== names.length) throw Error('The drawing library changed. Reload the page.');
   omit = names.map((n, i) => (library[i] ? null : i)).filter((i) => i !== null);
   alphabetical = names.filter((n, i) => library[i]);
   el('count').textContent = alphabetical.length.toLocaleString('en-US');
   gallery();
-  if (!sequence)
+  if (!current && !el('run').disabled)
     show(
       [{ shape: names.indexOf('horse'), ink: inks.indexOf('teal'), count: 1, size: 0 }],
       { relations: [] },
@@ -250,3 +335,10 @@ async function init() {
 }
 const initialized = init();
 initialized.catch((e) => fail(e.message));
+
+// The example and procedure library also work on browsers without workers.
+try {
+  startWorker();
+} catch {
+  changeMethod(true);
+}

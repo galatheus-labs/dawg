@@ -1,6 +1,6 @@
 'use strict';
 // A prompt is data. Tool arguments can only be selected from these fixed classes.
-importScripts('core.js', 'gpu.js');
+importScripts('core.js?prompt1', 'gpu.js');
 let assets, model, mode;
 const hex = async (data) =>
   Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', data)), (x) =>
@@ -28,13 +28,13 @@ async function weights(url, size, progress) {
   if (offset !== size) throw Error('Incomplete download. Please try again.');
   return output.buffer;
 }
-async function load(folder = '') {
+async function load(folder = '', promptOnly = false) {
   const [meta, patch, fields, vocab, wasm] = await Promise.all([
     fetchFile('model.json'),
     fetchFile(folder + 'patch.json'),
     fetchFile(folder + 'fields.json'),
     fetchFile('vocab.json'),
-    fetchFile('engine.wasm', true),
+    fetchFile(promptOnly ? folder + 'prompt.wasm' : 'engine.wasm', true),
   ]);
   if (patch.parent !== meta.sha256) throw Error('Incompatible model. Please reload.');
   const patchSize = patch.offsets.reduce((n, [, size]) => n + size, 0);
@@ -58,14 +58,15 @@ async function load(folder = '') {
   });
   if (patch.parent !== meta.sha256 || (await hex(buf)) !== meta.sha256 || (await hex(bytes)) !== patch.sha256)
     throw Error('The local files failed verification.');
-  const tuned = buf.slice(0);
+  // The Logo classifier never switches back to the unpatched language model.
+  const tuned = promptOnly ? buf : buf.slice(0);
   let src = 0;
   for (const [off, n] of patch.offsets) {
     new Uint8Array(tuned, off, n).set(new Uint8Array(bytes, src, n));
     src += n;
   }
   if (src !== bytes.byteLength || (await hex(tuned)) !== patch.fused) throw Error('Invalid drawing weights.');
-  return { meta, buf, tuned, fields, wasm, tok: tokenizer(vocab) };
+  return { meta, buf: promptOnly ? null : buf, tuned, fields, wasm, tok: tokenizer(vocab) };
 }
 async function setup(type, folder) {
   if (!assets) assets = await load(folder);

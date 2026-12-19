@@ -12,9 +12,9 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2309766a' d='M2 2l14 7L30 2v7l-14 7L2 9zm0 10 14 7 14-7v7l-14 7L2 19z'/%3E%3C/svg%3E"
     />
     <title>DAWG Sketchbook · Draw with Logo</title>
-    <link rel="stylesheet" href="sketch.css" />
+    <link rel="stylesheet" href="sketch.css?prompt1" />
     <script defer src="logo/studio.js"></script>
-    <script defer src="logo/app.js"></script>
+    <script defer src="logo/app.js?prompt1"></script>
   </head>
   <body>
     <header>
@@ -37,7 +37,13 @@
           the color, size and number of each subject. Watch a virtual pen called the turtle draw the result.
         </p>
         <form id="compose">
-          <label for="prompt" class="mono">Your drawing</label>
+          <div class="prompt-bar">
+            <label for="prompt" class="mono">Your drawing</label>
+            <div class="method" role="group" aria-label="Drawing method">
+              <button type="button" id="ai" aria-pressed="true">DAWG</button>
+              <button type="button" id="direct" aria-pressed="false">Library</button>
+            </div>
+          </div>
           <textarea id="prompt" rows="2" maxlength="180" spellcheck="false" required>Draw a horse</textarea>
           <div class="actions">
             <button id="run" type="submit">
@@ -46,11 +52,11 @@
             <button type="button" id="random">Surprise me</button>
           </div>
           <div id="transfer" hidden>
-            <label for="progress">Downloading model</label> <span id="amount"></span
+            <label id="phase" for="progress">Downloading model</label> <span id="amount"></span
             ><progress id="progress" max="100" value="0"></progress>
           </div>
           <div role="status" id="note">
-            First use loads 154.50 MB of weights. Your prompt stays on this device.
+            DAWG runs on this device and downloads 154.50 MB on first use. Choose Library to draw instantly without AI.
           </div>
         </form>
 
@@ -110,7 +116,7 @@
         needs more memory. Speed and prediction quality can differ between the two architectures.
       </p>
       <p>
-        <strong>Sketchbook downloads 154.50 MB of weights.</strong> The first model request loads the 146.11
+        <strong>DAWG mode downloads 154.50 MB of weights.</strong> The first model request loads the 146.11
         MB base plus an 8.39 MB drawing patch. The patch replaces selected weights in the last eight layers.
         Text completion uses the original weights.
       </p>
@@ -154,9 +160,14 @@
           1,313,626,112 parameters.
         </p>
         <p>
-          WebGPU caches generated matrix codes in FP16 and computes in FP32. Browsers without WebGPU use
-          WebAssembly. The CPU engine alone needs about 978 MiB of working memory, plus space for the
-          weights and browser. We recommend a desktop browser.
+          WebGPU caches generated matrix codes in FP16 and computes in FP32. Without WebGPU,
+          Logo runs the same model on the CPU using WebAssembly. It generates one layer at a time
+          and reuses that memory for the next layer. The CPU engine allocates about 113 MiB, plus
+          space for the weights and browser. Each drawing can take longer on a phone.
+        </p>
+        <p>
+          Library mode skips the model download. It matches named subjects, colors, sizes and counts
+          directly to Logo procedures. Use DAWG when you want the model to interpret a description.
         </p>
         <h3>DAWG-1.3B-d8 · 1.88B training targets</h3>
         <p>

@@ -65,8 +65,7 @@ function wasmImports() {
   };
 }
 
-async function engine(wasm, packed, info = null) {
-  const cfg = resolveModelConfig(info, packed.byteLength);
+async function configureWasm(wasm, cfg) {
   N = cfg.vocab;
   D = cfg.token_values;
   MAX = cfg.max_seq;
@@ -99,9 +98,11 @@ async function engine(wasm, packed, info = null) {
   cf[1] = cfg.rope_base;
   cf[2] = cfg.norm_eps;
 
-  if (!e.init() || packed.byteLength !== e.weight_count() * 2) {
-    throw Error('Incompatible model layout.');
-  }
+  if (!e.init()) throw Error('Could not allocate memory for the local model.');
+  return { e, module };
+}
+
+function halfTable() {
   const table = new Float32Array(65536);
   for (let i = 0; i < 65536; i++) {
     const exp = (i >> 10) & 31,
@@ -109,6 +110,14 @@ async function engine(wasm, packed, info = null) {
     table[i] =
       (i >= 32768 ? -1 : 1) * (exp ? (1 + frac / 1024) * 2 ** (exp - 15) : frac * 2 ** -24);
   }
+  return table;
+}
+
+async function engine(wasm, packed, info = null) {
+  const cfg = resolveModelConfig(info, packed.byteLength);
+  const { e, module } = await configureWasm(wasm, cfg);
+  if (packed.byteLength !== e.weight_count() * 2) throw Error('Incompatible model layout.');
+  const table = halfTable();
   const src = new Uint16Array(packed);
   const dst = new Float32Array(e.memory.buffer, e.weights(), src.length);
   for (let i = 0; i < src.length; i++) dst[i] = table[src[i]];
