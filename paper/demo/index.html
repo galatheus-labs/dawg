@@ -6,9 +6,9 @@
     <title>DAWG Sketchbook · Draw with a language model in your browser</title>
     <meta name="description" content="Give DAWG a drawing instruction or a clue. A 1.3B-shape language model runs locally in your browser and draws on a canvas.">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2309766a' d='M2 2l14 7L30 2v7l-14 7L2 9zm0 10 14 7 14-7v7l-14 7L2 19z'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="style.css?weights" />
+    <link rel="stylesheet" href="style.css?download" />
     <script defer src="draw.js"></script>
-    <script defer src="app.js"></script>
+    <script defer src="app.js?download"></script>
   </head>
   <body data-hosted>
     <header>
@@ -65,6 +65,11 @@
               </svg>
             </button>
           </form>
+          <div id="download" hidden>
+            <label for="downloadBar">Downloading model</label>
+            <span id="downloadAmount"></span>
+            <progress id="downloadBar" value="0" max="100"></progress>
+          </div>
           <div class="help">
             <button id="guide">What can I ask?</button><span id="hint" role="status">Enter to send</span>
           </div>

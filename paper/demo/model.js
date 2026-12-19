@@ -38,19 +38,24 @@ async function load() {
   ]);
   if (patch.parent !== meta.sha256) throw Error('Incompatible model. Please reload.');
   const patchSize = patch.offsets.reduce((n, [, size]) => n + size, 0);
-  let loaded = 0,
+  const total = meta.bytes + patchSize;
+  let downloading = true,
+    loaded = 0,
     last = -1;
   const progress = (chunk) => {
+    if (!downloading) return;
     loaded += chunk;
-    const percent = Math.floor((100 * loaded) / (meta.bytes + patchSize));
-    if (percent !== last) postMessage({ download: percent });
+    const percent = Math.floor((100 * loaded) / total);
+    if (percent !== last) postMessage({ download: percent, loaded, total });
     last = percent;
   };
   progress(0);
   const [buf, bytes] = await Promise.all([
     weights(meta.url || 'model.f16', meta.bytes, progress),
     weights(patch.url || 'canvas.f16', patchSize, progress),
-  ]);
+  ]).finally(() => {
+    downloading = false;
+  });
   if (patch.parent !== meta.sha256 || (await hex(buf)) !== meta.sha256 || (await hex(bytes)) !== patch.sha256)
     throw Error('The local files failed verification.');
   const tuned = buf.slice(0);

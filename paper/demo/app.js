@@ -1,15 +1,19 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
-const worker = new Worker('model.js' + (location.search.includes('cpu') ? '?cpu' : ''));
+const worker = new Worker('model.js?download' + (location.search.includes('cpu') ? '&cpu' : ''));
 const pending = new Map();
 let sequence = 0,
   busy = false;
 worker.onmessage = ({ data }) => {
   if (data.download !== undefined) {
+    $('download').hidden = false;
+    $('downloadBar').value = data.download;
+    $('downloadAmount').textContent = (data.loaded / 1e6).toFixed(1) + ' / ' + (data.total / 1e6).toFixed(1) + ' MB';
     $('state').textContent = data.download === 100 ? 'Preparing model…' : 'Loading · ' + data.download + '%';
     return;
   }
   if (data.backend) {
+    $('download').hidden = true;
     $('state').textContent = data.backend + ' · Local';
     $('runtime').textContent = (data.backend === 'WASM' ? 'WebAssembly · CPU' : 'WebGPU') + ' · FP32 math';
     return;
@@ -22,12 +26,14 @@ worker.onmessage = ({ data }) => {
   }
   pending.delete(data.id);
   if (data.error) {
+    $('download').hidden = true;
     if ($('state').textContent.includes('Loading') || $('state').textContent.includes('Preparing'))
       $('state').textContent = 'Load failed';
     job.reject(Error(data.error));
   } else job.resolve(data.response);
 };
 worker.onerror = () => {
+  $('download').hidden = true;
   $('state').textContent = 'Model unavailable';
   pending.forEach((job) => job.reject(Error('The local model could not start. Please reload.')));
   pending.clear();
