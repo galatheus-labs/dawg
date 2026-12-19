@@ -121,7 +121,13 @@ const DAWGWeights = (() => {
           function progress(n) {
             loaded += n;
             const download = Math.floor((100 * loaded) / total);
-            if (last !== download) notify({ download, loaded, total, patchOnly: missing[0].slot !== 'base' });
+            if (last !== download)
+              notify({
+                download,
+                loaded,
+                total,
+                patchOnly: missing[0].slot !== 'base' && missing[0].slot !== 'tiny',
+              });
             last = download;
           }
           progress(0);

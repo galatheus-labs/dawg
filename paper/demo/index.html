@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Give DAWG a drawing prompt and watch a Logo turtle trace your scene. The language model runs locally in your browser."
+      content="Give DAWG a drawing prompt and watch a Logo turtle trace your scene. The model runs locally in your browser."
     />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2309766a' d='M2 2l14 7L30 2v7l-14 7L2 9zm0 10 14 7 14-7v7l-14 7L2 19z'/%3E%3C/svg%3E"
     />
     <title>DAWG Sketchbook · Draw with Logo</title>
-    <link rel="stylesheet" href="sketch.css?prompt1" />
+    <link rel="stylesheet" href="sketch.css?tiny1" />
     <script defer src="logo/studio.js"></script>
-    <script defer src="logo/app.js?dog1"></script>
+    <script defer src="logo/app.js?tiny1"></script>
   </head>
   <body>
     <header>
@@ -30,17 +30,18 @@
     </header>
     <main>
       <section class="controls">
-        <div class="mono intro">Turtle graphics &nbsp; / &nbsp; DAWG 1.3B</div>
+        <div class="mono intro">Turtle graphics &nbsp; / &nbsp; <span id="modelName">DAWG</span></div>
         <h1>Draw with <em>Logo.</em></h1>
         <p>
-          Describe a scene. We instruction-tuned DAWG to choose from 1,136 Logo drawing procedures and set
-          the color, size and number of each subject. Watch a virtual pen called the turtle draw the result.
+          Describe a scene. DAWG picks from 1,136 Logo drawings and chooses the color, size and number of
+          each subject. A virtual pen called the turtle draws the result.
         </p>
         <form id="compose">
           <div class="prompt-bar">
             <label for="prompt" class="mono">Your drawing</label>
             <div class="method" role="group" aria-label="Drawing method">
-              <button type="button" id="ai" aria-pressed="true">DAWG</button>
+              <button type="button" id="tiny" aria-pressed="false">Tiny DAWG</button>
+              <button type="button" id="ai" aria-label="DAWG 1.3B" aria-pressed="true">1.3B</button>
               <button type="button" id="direct" aria-pressed="false">Library</button>
             </div>
           </div>
@@ -56,7 +57,7 @@
             ><progress id="progress" max="100" value="0"></progress>
           </div>
           <div role="status" id="note">
-            First use downloads 154.50 MB. DAWG reuses saved weights on this device. Choose Library to draw instantly without AI.
+            Choose a model or draw from the library. Your prompt stays on this device.
           </div>
         </form>
 
@@ -96,7 +97,13 @@
       </section>
     </main>
     <section class="facts" aria-labelledby="comparison">
-      <h2 id="comparison">Weight storage at the same transformer dimensions</h2>
+      <h2 id="comparison">Two ways to draw with DAWG</h2>
+      <p>
+        <strong>Tiny DAWG</strong> starts with 488 KB of weights. This two-layer model runs on the CPU,
+        even on phones without WebGPU. Try a short request like “three orange rockets.”
+        <strong>DAWG 1.3B</strong> handles more conversational requests. Both use the same drawing library.
+      </p>
+      <h3>DAWG 1.3B and a dense transformer of the same shape</h3>
       <p>
         DAWG-1.3B-d8 stores 73.05 million parameters. A dense transformer with the same 24 layers and hidden
         width of 2,048 would need <strong>17.98× as much weight storage</strong> at the same precision.
@@ -116,8 +123,8 @@
         needs more memory. Speed and prediction quality can differ between the two architectures.
       </p>
       <p>
-        <strong>The first download is 154.50 MB.</strong> The demos share a 146.11 MB base model.
-        Each drawing mode uses its own 8.39 MB adapter for the last eight layers.
+        <strong>DAWG 1.3B downloads 154.50 MB on first use.</strong> Its 146.11 MB base is shared with
+        the other demos. Each drawing mode adds an 8.39 MB adapter for the last eight layers.
         Your browser saves verified weights when space allows. Later visits download only missing or
         updated files. Clearing site data removes the saved weights.
       </p>
@@ -148,13 +155,21 @@
           or play a guessing game.
         </p>
         <p><a href="logo/credits.json" target="_blank" rel="noopener">Drawing credits and sources ↗</a></p>
+        <h3>How does Tiny DAWG work?</h3>
+        <p>
+          We trained <a href="https://huggingface.co/galatheuslabs/dawg-logo-244k" target="_blank"
+          rel="noopener">Tiny DAWG</a> from scratch on 19,383 drawing requests. Its 243,852 parameters
+          include a generator for two 64-wide transformer layers. It reads up to 15 familiar words per
+          subject and skips unknown words. Name the object directly for best results. The model
+          download excludes the vocabulary, drawing library and browser code.
+        </p>
         <h3>Eight values generate 64 weights</h3>
         <p>
           Each group of 64 weights starts with eight learned values. DAWG updates those values from one
           layer to the next, decodes them with a shared matrix and adds a low-rank correction specific to
           that layer.
         </p>
-        <h3>What fits in 146 MB?</h3>
+        <h3>How does DAWG 1.3B fit in 146 MB?</h3>
         <p>
           The 73,053,536 stored parameters include the generator, layer-specific corrections, factorized
           token embeddings and generated positions. A dense transformer of the same shape stores
@@ -186,12 +201,12 @@
           including the prompt.
         </p>
         <p>
-          <a href="?cpu" target="_blank" rel="noopener">CPU version ↗</a> ·
+          <a href="?cpu" target="_blank" rel="noopener">1.3B on CPU ↗</a> ·
           <a
             href="https://huggingface.co/galatheuslabs/dawg-1.3b-d8"
             target="_blank"
             rel="noopener noreferrer"
-            >Model card ↗</a
+            >1.3B model card ↗</a
           >
           ·
           <a
@@ -255,7 +270,7 @@ SOFTWARE.
       </details>
     </section>
     <footer>
-      <span>DAWG-1.3B-d8 · 1.88B training targets</span>
+      <span>Tiny DAWG · DAWG 1.3B</span>
 
       <a href="freehand.html">Point by point</a>
       <a href="chat.html">Canvas chat</a>

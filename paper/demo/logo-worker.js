@@ -1,10 +1,11 @@
 'use strict';
-importScripts('model.js?weights1', 'logo/cpu.js?prompt1');
+const tiny = new URLSearchParams(location.search).has('tiny');
+importScripts('model.js?tiny1', tiny ? 'logo/tiny.js?v=1' : 'logo/cpu.js?prompt1');
 
 function decode(logits, omit) {
   return assets.fields.ids.map((ids, field) => {
     const order = ids
-      .map((token, i) => ({ i, v: logits[token] }))
+      .map((token, i) => ({ i, v: tiny ? logits[field][i] : logits[token] }))
       .filter((o) => field !== 0 || !omit.includes(o.i));
     if (
       !order.length ||
@@ -26,8 +27,22 @@ async function cpu() {
 }
 
 async function setupLogo() {
-  if (!assets) assets = await load('logo/', true);
   if (model) return;
+  if (tiny) {
+    const [info, fields] = await Promise.all([
+      fetchFile('logo/tiny.json?v=1'),
+      fetchFile('logo/fields.json'),
+    ]);
+    const [buffer] = await DAWGWeights.load(
+      [{ slot: 'tiny', url: info.url, bytes: info.bytes, sha256: info.sha256 }],
+      (event) => postMessage(event),
+    );
+    model = tinyLogo(info, buffer);
+    assets = { fields, tok: model };
+    postMessage({ backend: 'Tiny · CPU' });
+    return;
+  }
+  if (!assets) assets = await load('logo/', true);
   if (navigator.gpu && !new URLSearchParams(location.search).has('cpu')) {
     try {
       model = await createWebGPUEngine(assets.tuned, assets.meta);
@@ -44,7 +59,7 @@ async function draw(subjects, omit) {
   const prompts = new Map();
   function add(text) {
     if (!prompts.has(text)) {
-      const ids = tok.encode(fields.prefix + text + fields.suffix);
+      const ids = tok.encode(tiny ? text : fields.prefix + text + fields.suffix);
       if (ids.length > 75) throw Error('Try a shorter description for each part of the drawing.');
       prompts.set(text, ids);
     }

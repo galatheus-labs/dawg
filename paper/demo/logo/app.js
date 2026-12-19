@@ -1,9 +1,14 @@
 'use strict';
 const el = (id) => document.getElementById(id);
-const cpu = new URLSearchParams(location.search).has('cpu');
-const intro = el('note').textContent.trim();
-let worker,
-  direct = false;
+const query = new URLSearchParams(location.search);
+const cpu = query.has('cpu');
+const mobile = navigator.userAgentData?.mobile || matchMedia('(pointer: coarse) and (hover: none)').matches;
+const intro = {
+  tiny: '488 KB of weights · Runs on your CPU. Try a short description with a name and color.',
+  ai: '154.50 MB of weights on first use. Try a conversational request. Your prompt stays on this device.',
+  direct: 'Draw instantly without AI. Try “three blue cats” or browse the library below.',
+};
+let worker, method, direct;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let sequence = 0,
   animation = 0,
@@ -81,7 +86,7 @@ function show(predictions, layout, example = false) {
   el('who').textContent = 'Logo program · ' + picture.strokes.length + ' pen strokes';
   el('caption').textContent = example
     ? 'Example · ' + items.map((o) => o.name).join(', ')
-    : (direct ? 'Library · ' : 'DAWG · ') +
+    : (direct ? 'Library · ' : method === 'tiny' ? 'Tiny DAWG · ' : 'DAWG 1.3B · ') +
       items.reduce((n, o) => n + o.count, 0) +
       ' ' +
       (items.length === 1 && items[0].count === 1 ? 'figure' : 'figures');
@@ -156,7 +161,9 @@ function receive({ data }) {
           : 'Your prompt stays on this device.';
     progress(
       data.patchOnly ? 'Downloading adapter' : 'Downloading model',
-      (data.loaded / 1e6).toFixed(1) + ' / ' + (data.total / 1e6).toFixed(1) + ' MB',
+      method === 'tiny'
+        ? Math.round(data.loaded / 1000) + ' / ' + Math.round(data.total / 1000) + ' KB'
+        : (data.loaded / 1e6).toFixed(1) + ' / ' + (data.total / 1e6).toFixed(1) + ' MB',
       data.download,
     );
     el('status').textContent = data.download === 100 ? 'Preparing…' : data.download + '%';
@@ -199,7 +206,7 @@ function releaseWorker() {
 }
 function startWorker() {
   if (worker) return;
-  worker = new Worker('logo-worker.js?weights1' + (cpu ? '&cpu' : ''));
+  worker = new Worker('logo-worker.js?tiny1' + (method === 'tiny' ? '&tiny' : cpu ? '&cpu' : ''));
   worker.onmessage = receive;
   worker.onerror = () => {
     releaseWorker();
@@ -220,25 +227,23 @@ function selectProcedure({ text, name }) {
     size: words.includes('small') ? 1 : words.includes('large') ? 2 : 0,
   };
 }
-function changeMethod(libraryOnly) {
-  if (direct === libraryOnly) return;
+function changeMethod(next) {
+  if (method === next) return;
   const drawing = el('run').disabled;
-  direct = libraryOnly;
+  method = next;
+  direct = method === 'direct';
   sequence++;
   releaseWorker();
   busy(false);
   el('transfer').hidden = true;
-  el('ai').setAttribute('aria-pressed', String(!direct));
-  el('direct').setAttribute('aria-pressed', String(direct));
+  for (const key of Object.keys(intro)) el(key).setAttribute('aria-pressed', String(method === key));
+  el('modelName').textContent = direct ? 'Library' : method === 'tiny' ? 'Tiny DAWG' : 'DAWG 1.3B';
   el('status').textContent = direct ? 'Library' : 'Local model';
   el('picks').replaceChildren();
-  el('note').textContent = direct
-    ? 'Draw instantly without AI. Try “three blue cats” or browse the library below.'
-    : intro;
+  el('note').textContent = intro[method];
   if (direct && drawing) run(el('prompt').value);
 }
-el('ai').onclick = () => changeMethod(false);
-el('direct').onclick = () => changeMethod(true);
+for (const key of Object.keys(intro)) el(key).onclick = () => changeMethod(key);
 async function run(text, pickedName) {
   if (el('run').disabled) return;
   el('prompt').value = text;
@@ -356,9 +361,7 @@ async function init() {
 const initialized = init();
 initialized.catch((e) => fail(e.message));
 
-// The example and procedure library also work on browsers without workers.
-try {
-  startWorker();
-} catch {
-  changeMethod(true);
-}
+// An explicit CPU link is the full model's WASM test path. Never escalate a
+// failed small download to the 154 MB model without a user selection.
+const initial = query.get('model') || (mobile ? 'tiny' : 'full');
+changeMethod(typeof Worker === 'undefined' ? 'direct' : !cpu && initial === 'tiny' ? 'tiny' : 'ai');

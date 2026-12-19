@@ -1,6 +1,6 @@
 'use strict';
 // A prompt is data. Tool arguments can only be selected from these fixed classes.
-importScripts('core.js?prompt1', 'gpu.js', 'weight-cache.js?v=1');
+importScripts('core.js?prompt1', 'gpu.js', 'weight-cache.js?v=2');
 let assets, model, mode;
 const fetchFile = async (name, binary = false) => {
   const r = await fetch(name);
