@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25264682.svg)](https://doi.org/10.5281/zenodo.25264682)
 
-**[Interactive Tutorial](https://galatheus-labs.github.io/dawg/paper/tutorial.html)** · **[Paper (PDF)](https://galatheus-labs.github.io/dawg/paper/main.pdf)** · **[LaTeX Source (`main.tex`)](paper/main.tex)** · **[Zenodo Record](https://doi.org/10.5281/zenodo.25264682)** · **[Agent & Porting Guide (`AGENTS.md`)](AGENTS.md)**
+**[Try Sketchbook](https://galatheus-labs.github.io/dawg/paper/demo/)** · **[Interactive Tutorial](https://galatheus-labs.github.io/dawg/paper/tutorial.html)** · **[Paper (PDF)](https://galatheus-labs.github.io/dawg/paper/main.pdf)** · **[LaTeX Source (`main.tex`)](paper/main.tex)** · **[Zenodo Record](https://doi.org/10.5281/zenodo.25264682)** · **[Agent & Porting Guide (`AGENTS.md`)](AGENTS.md)**
 
 Every block in a standard transformer reads and writes the same residual stream, yet adjacent attention output matrices in our 24-layer, width-1,024 dense baseline have mean cosine similarity `0.0010`. The **Depth-Autoregressive Weight-Generating Transformer (DAWG)** trains initial vectors for 64-weight tiles, a shared depth transition, and shared decoder banks from scratch through next-token prediction on FineWeb-Edu—so layers evolve in common coordinates without a pretrained teacher.
 

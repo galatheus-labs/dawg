@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What’s up, DAWG? · A transformer in your browser</title>
+<meta name="description" content="Explore DAWG-1.3B-d8. A 146 MB download generates 24 transformer layers in your browser. Start a sentence and see which token comes next.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2309766a' d='M2 2l14 7L30 2v7l-14 7L2 9zm0 10 14 7 14-7v7l-14 7-14-7z'/%3E%3C/svg%3E">
+<style>* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  --ink: #142e34;
+  --mint: #087465;
+  --muted: #536a6c;
+  --line: #d5dcd4;
+  --paper: #faf9f3;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    16px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+.wrap {
+  max-width: 1060px;
+  width: 89%;
+  margin: auto;
+}
+button,
+a,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button {
+  background: none;
+  padding: 0;
+  border: 0;
+}
+a {
+  text-underline-offset: 4px;
+}
+button:hover,
+a:hover {
+  color: var(--mint);
+}
+:focus-visible {
+  outline: 3px solid #cc742d;
+  outline-offset: 4px;
+}
+button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.nav,
+.brand,
+nav,
+nav a,
+.bar,
+.examples,
+.tools,
+.settings,
+.below,
+footer,
+.generation-actions,
+.generation-actions button,
+#actions {
+  display: flex;
+  align-items: center;
+}
+.nav,
+.bar,
+.tools,
+.below,
+footer {
+  justify-content: space-between;
+}
+.nav {
+  height: 78px;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-size: 25px;
+  letter-spacing: -1px;
+  font-weight: 850;
+  gap: 9px;
+}
+nav {
+  gap: 30px;
+  font-size: 14px;
+  font-weight: 550;
+}
+nav a {
+  gap: 7px;
+  text-decoration: none;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  align-items: center;
+  padding: clamp(26px, 4vw, 58px) 0 38px;
+}
+.eyebrow,
+.below,
+#predictions .bar span,
+footer,
+.facts span {
+  font:
+    12px/1.5 ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    monospace;
+  color: var(--muted);
+}
+.eyebrow {
+  color: var(--mint);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #15a384;
+  box-shadow: 0 0 0 4px #e0f1e8;
+  margin-left: 4px;
+}
+h1 {
+  font:
+    normal min(5.7vw, 68px) / 0.99 Georgia,
+    'Times New Roman',
+    serif;
+  letter-spacing: -0.062em;
+  white-space: nowrap;
+  margin: 17px 0 19px;
+}
+h1 em {
+  font-weight: 400;
+  color: var(--mint);
+}
+.hero p {
+  max-width: 460px;
+  color: #41585c;
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+}
+.art svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.demo-context, .embedded-demo header, .embedded-demo .eyebrow {
+  display: none;
+}
+.embedded-demo .demo-context {
+  display: block;
+  color: var(--muted);
+  margin: 0 0 18px;
+  font-size: 14px;
+}
+.embedded-demo .hero {
+  padding-block: 18px;
+}
+.embedded-demo h1 {
+  margin: 0 0 10px;
+}
+@media(min-width:681px) {
+  .embedded-demo .hero {grid-template-columns: 70% 30%}
+  .embedded-demo .art {max-width: 220px; justify-self: center}
+  .embedded-demo .hero p {max-width: 56ch; font-size: 16px}
+}
+@media(max-width:680px) {
+  .embedded-demo .hero .art {top: 10px; width: 24%}
+  .embedded-demo .hero h1 {margin: 0 0 12px}
+  .embedded-demo .hero p {max-width: 72%}
+}
+.paper {
+  border-radius: 21px;
+  border: 1px solid #c8d4cc;
+  background: #fff;
+  padding: 23px 28px;
+  box-shadow:
+    0 6px 0 #e7ebe3,
+    0 15px 35px #14373507;
+  position: relative;
+}
+.bar label,
+h2 {
+  font-weight: 650;
+  font-size: 17px;
+  letter-spacing: -0.025em;
+}
+.examples {
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.examples span {
+  margin-right: 4px;
+}
+.examples button,
+#actions button {
+  padding: 5px 12px;
+  border: 1px solid #dae2db;
+  border-radius: 20px;
+  background: #fafbf8;
+  color: #345454;
+  font-size: 13px;
+}
+.examples button:hover,
+#actions button:hover {
+  background: #def5ec;
+  border-color: #b3dacc;
+}
+#editor {
+  margin: 21px 0 12px;
+}
+textarea,
+#completion {
+  font:
+    normal clamp(21px, 2vw, 26px) / 1.5 Georgia,
+    serif;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  min-height: 4.5em;
+  width: 100%;
+  background: none;
+  border: 0;
+  display: block;
+  resize: vertical;
+  padding: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+textarea {
+  caret-color: var(--mint);
+  cursor: text;
+}
+textarea:focus {
+  outline: none;
+}
+.paper:focus-within {
+  border-color: #79a799;
+}
+#generated {
+  color: var(--mint);
+}
+.busy #generated:after {
+  content: '';
+  display: inline-block;
+  background: #138871;
+  width: 3px;
+  height: 0.9em;
+  animation: pulse 0.9s infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.18;
+  }
+}
+#actions {
+  gap: 8px;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+.tools {
+  border-top: 1px solid #e1e6e1;
+  padding-top: 18px;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.settings {
+  font-size: 14px;
+  gap: 14px;
+  color: var(--muted);
+}
+output {
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  margin-left: 3px;
+}
+input[type='range'] {
+  width: 102px;
+  accent-color: var(--mint);
+  margin: 0;
+}
+select {
+  margin-left: 5px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+  padding: 7px 9px;
+  color: var(--ink);
+}
+.generation-actions {
+  gap: 10px;
+  margin-left: auto;
+}
+.generation-actions button {
+  padding: 13px 23px;
+  min-width: 155px;
+  background: var(--mint);
+  border-radius: 12px;
+  color: white;
+  font-weight: 600;
+  justify-content: center;
+  gap: 16px;
+  transition: background 0.15s;
+}
+.generation-actions button:hover {
+  background: #09564f;
+}
+#run.secondary {
+  color: var(--mint);
+  background: #edf7f3;
+  box-shadow: inset 0 0 0 1px #b3dacc;
+}
+#run.secondary:hover {
+  background: #def5ec;
+}
+#run.secondary svg,
+.busy #more {
+  display: none;
+}
+.busy #run {
+  background: var(--ink);
+}
+.busy #run svg {
+  background: white;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+.busy #run path {
+  display: none;
+}
+progress {
+  position: absolute;
+  bottom: -4px;
+  left: 1.5%;
+  width: 97%;
+  height: 4px;
+  accent-color: var(--mint);
+}
+.below {
+  padding: 17px 5px 0;
+  gap: 16px;
+}
+#runtime {
+  flex-shrink: 0;
+}
+#predictions {
+  margin-top: 27px;
+}
+#choices {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 9px;
+  margin-top: 12px;
+}
+.choice {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 13px;
+  overflow: hidden;
+  font:
+    14px ui-monospace,
+    monospace;
+  background: #fff;
+}
+.choice span {
+  display: block;
+  overflow: hidden;
+  white-space: pre;
+  text-overflow: ellipsis;
+}
+.choice small {
+  display: block;
+  color: var(--muted);
+  margin-top: 6px;
+  margin-bottom: 3px;
+}
+.choice b {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: #65b7a5;
+}
+.chosen {
+  border-color: var(--mint);
+  background: #e1f3e9;
+}
+.facts {
+  margin: 42px 0;
+}
+.facts h2 {
+  font: normal clamp(25px, 3vw, 34px)/1.15 Georgia, serif;
+  letter-spacing: -.04em;
+}
+.facts p {
+  color: var(--muted);
+  font-size: 15px;
+  margin: 10px 0 24px;
+}
+.facts p:last-child {
+  margin: 24px 0 0;
+}
+.facts p strong, .weight-row:first-of-type {
+  color: var(--mint);
+}
+.weight-row {
+  display: grid;
+  grid-template-columns: 185px 1fr 135px;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0;
+  font-weight: 600;
+}
+.weight-row span {
+  display: block;
+}
+.track, .track div {
+  height: 14px;
+  border-radius: 4px;
+  background: #e1e9e2;
+}
+.track div {
+  background: currentColor;
+}
+.weight-row strong {
+  font: normal 26px/1.2 Georgia, serif;
+  text-align: right;
+  letter-spacing: -.035em;
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding: 20px 0 30px;
+  gap: 20px;
+}
+footer button {
+  flex-shrink: 0;
+}
+dialog {
+  max-width: min(580px, 92%);
+  max-height: 85vh;
+  border: none;
+  border-radius: 22px;
+  color: var(--ink);
+  padding: 32px;
+  line-height: 1.6;
+}
+dialog::backdrop {
+  background: #122e3699;
+}
+dialog form {
+  float: right;
+  font-size: 30px;
+  line-height: 1;
+}
+dialog h2 {
+  font:
+    normal 34px Georgia,
+    serif;
+}
+dialog p {
+  margin: 12px 0;
+  color: #3d5257;
+}
+dialog h3 {
+  margin: 20px 0 0;
+  font-size: 17px;
+}
+dialog a {
+  color: var(--mint);
+}
+pre {
+  white-space: pre-wrap;
+  font-size: 12px;
+}
+summary {
+  cursor: pointer;
+}
+@media (min-width: 681px) and (max-width: 900px) {
+  .generation-actions button {
+    min-width: 120px;
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  input[type='range'] {
+    width: 72px;
+  }
+}
+@media (max-width: 830px) {
+  .wrap {
+    width: 92%;
+  }
+  .hero {
+    grid-template-columns: 55% 45%;
+    padding: 35px 0;
+  }
+  h1 {
+    font-size: 6vw;
+  }
+  .settings {
+    gap: 9px;
+  }
+  .paper {
+    padding: 20px;
+  }
+  .art {
+    margin-left: -10px;
+  }
+}
+@media (max-width: 680px) {
+  .wrap {
+    width: 90%;
+  }
+  .nav {
+    height: 62px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .brand svg {
+    width: 28px;
+  }
+  nav {
+    gap: 17px;
+    font-size: 13px;
+  }
+  nav svg {
+    display: none;
+  }
+  .hero {
+    display: block;
+    padding: 28px 0 18px;
+    position: relative;
+  }
+  .art {
+    width: 32%;
+    position: absolute;
+    right: -2%;
+    top: calc(47px - 5.5vw);
+  }
+  h1 {
+    font-size: 7.8vw;
+    margin: 16px 0;
+    line-height: 1.04;
+  }
+  .hero p {
+    font-size: 16px;
+  }
+  .eyebrow {
+    font-size: 10px;
+  }
+  .paper {
+    padding: 17px;
+    border-radius: 16px;
+  }
+  .bar {
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .examples {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .examples span {
+    display: none;
+  }
+  .examples button {
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+  .tools {
+    flex-direction: column;
+  }
+  .settings {
+    width: 100%;
+    font-size: 13px;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  input[type='range'] {
+    flex: 1;
+    min-width: 35px;
+    max-width: 105px;
+  }
+  select {
+    padding: 7px 4px;
+    margin: 0;
+    font-size: 13px;
+  }
+  #editor {
+    margin: 18px 0 10px;
+  }
+  .generation-actions {
+    width: 100%;
+  }
+  .generation-actions button {
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+    padding: 12px 6px;
+  }
+  .below,
+  footer {
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 11px;
+  }
+  .facts {
+    margin: 32px 0;
+  }
+  .weight-row {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .weight-row strong {
+    font-size: 21px;
+  }
+  #choices {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .choice {
+    padding: 10px 7px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+#actions button {
+  padding: 5px 10px;
+}
+@media (max-width: 430px) {
+  #actions {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #actions button {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+}
+
+#completion {
+  min-height: 1.5em;
+}
+#predictions {
+  margin: 16px 0;
+}
+#predictions h2 {
+  font-size: 14px;
+}
+#predictions .bar span {
+  font-size: 11px;
+}
+@media (max-width: 680px) {
+  .choice {
+    padding: 7px 6px;
+  }
+  #predictions .bar {
+    gap: 6px;
+  }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="brand"><svg width="36" height="33" viewBox="0 0 36 33" aria-hidden="true"><path fill="#159f85" d="M1 1l17 8 17-8v6l-17 8L1 7z"/><path fill="#097567" d="M1 10l17 8 17-8v6l-17 8L1 16z"/><path fill="#154748" d="M1 19l17 8 17-8v6l-17 8L1 25z"/></svg>DAWG</div>
+  <nav><button id="about">How it works</button><a href="https://github.com/galatheus-labs/dawg" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.57.1.78-.25.78-.56v-2.17c-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.11-.74.41-1.25.74-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.3 3.16 1.18a11 11 0 0 1 5.75 0c2.19-1.48 3.15-1.18 3.15-1.18.63 1.59.24 2.76.12 3.05.73.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.35.78 1.06.78 2.14v3.18c0 .31.21.67.79.56A11.5 11.5 0 0 0 12 .7Z"/></svg>GitHub</a></nav>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <div class="intro"><div class="eyebrow"><span></span> Local language model</div>
+    <h1>What’s up, <em>DAWG?</em></h1>
+    <p>A 146&nbsp;MB download gives you 24 transformer layers in your browser. A dense model of the same shape would store 1.31&nbsp;billion parameters. Start a sentence and see what DAWG predicts next.</p>
+    <div class="art" aria-hidden="true"><svg viewBox="0 0 504 330" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#bfcfc3"/></pattern>
+ <radialGradient id="fade"><stop offset=".5" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+ <mask id="edge"><rect width="504" height="330" fill="url(#fade)"/></mask>
+ <pattern id="grid" width="42" height="18" patternUnits="userSpaceOnUse"><path d="M0 0L42 18M0 18L42 0" stroke="#448c7e" stroke-width="1" opacity=".6"/></pattern>
+ <g id="board" stroke="#123f41" stroke-width="2.6" stroke-linejoin="round">
+   <path fill="#126760" d="M84 191v12l168 72 168-72v-12l-168 72z"/>
+   <path fill="#59c5ac" d="M252 263v12l168-72v-12z"/>
+   <path fill="#86ddc3" d="M84 191l168-72 168 72-168 72z"/>
+   <path d="M267 262l19-8m8-3 6-3m8-3 6-3" stroke="#e4fff0" stroke-width="3"/>
+   <path d="M101 204l16 7m5 2 6 3" stroke="#82dac3"/>
+ </g>
+ <g id="star"><path d="M-3-12h6v9h9v6H3v9h-6V3h-9v-6h9z"/><path d="M-6-6H6V6H-6z"/></g>
+ <g id="block" stroke="#164447" stroke-width="2.4" stroke-linejoin="round">
+   <path d="M0 0v18l21 9 21-9V0" fill="#279885"/><path d="M21 9v18l21-9V0" fill="#85d7ba"/>
+   <path fill="#d1f4de" d="M0 0l21-9 21 9-21 9z"/>
+ </g>
+</defs>
+<rect width="504" height="330" fill="url(#dots)" mask="url(#edge)"/>
+<circle cx="329" cy="105" r="75" fill="#ffe5aa"/>
+<path fill="none" stroke="#78a99a" stroke-width="1.6" stroke-dasharray="4 6" d="M42 182v48l67 29m287-133 51 22v51l-37 16M136 100l-62 27v36"/>
+<path fill="#dce9de" d="M67 238l184 82 188-82-188-79z"/>
+<use href="#board" y="39"/><use href="#board" y="26"/><use href="#board" y="13"/><use href="#board"/>
+<path fill="#b4eed3" d="M89 191l163-70 163 70-163 70z"/>
+<path fill="url(#grid)" d="M85 191l167-71 167 71-167 71z"/>
+<path fill="#338d79" opacity=".6" d="M151 189l36-15 88-4 83 32-70 31-76-7z"/>
+<g fill="#087567"><use href="#star" transform="translate(396 79) scale(.8)"/><use href="#star" transform="translate(97 64) scale(.65)"/></g>
+<g fill="#e99834"><use href="#star" x="135" y="120"/><use href="#star" transform="translate(451 228) scale(.64)"/><use href="#star" transform="translate(61 208) scale(.45)"/></g>
+<g id="cube"><use href="#block" x="44" y="144"/><use href="#block" x="410" y="132"/><use href="#block" transform="translate(363 267) scale(.74)"/></g>
+<g stroke="#17393b" stroke-width="5" stroke-linecap="square" stroke-linejoin="round">
+<!-- curled tail and hindquarters -->
+<path fill="#ed9044" d="M304 147h22v-12h11v-24h-12v-10h-13V90h25v6h12v12h9v35h-8v15h-13v10h-29z"/>
+<path fill="#ffefd0" stroke="none" d="M316 93h19v6h12v10h-10v-5h-11v-5h-10z"/>
+<path fill="#e58a43" d="M220 121h66v9h16v9h15v13h10v35h-9v10h-15v10h-81z"/>
+<path fill="#ffc069" stroke="none" d="M273 142h25v7h16v9h9v14h-13v-9h-23z"/>
+<path fill="#fff0d2" d="M205 131h55v21h23v35h-8v20h-61v-14h-11v-27h-7v-21h9z"/>
+<path fill="#ffb357" d="M277 170h20v9h7v18h-7v9h-26v-13h6"/>
+<path fill="#fff4dc" d="M269 196h29v13h-35v-8h6z"/>
+<path fill="#fff4dc" d="M211 181v12h-12v7h-6v10h34v-9h5v-16m15-2v16h-8v6h-3v10h33v-8h4v-23"/>
+<path fill="#147e71" d="M211 135l64-13v18l26 15-17 5 2 13-22-15-31 17-26-20z"/>
+<path fill="#42c1a0" d="M202 128v20l34 14 42-20 4-21z"/>
+<!-- ears -->
+<path fill="#ee9348" d="M165 87V44h-5V21h13v6h12v8h12v9h11v17m39-3V47h10V35h12v-9h12v-7h12v46h-5v27"/>
+<path stroke="none" fill="#9e512f" d="M172 41h9v9h9v14h-18zm110-2h-7v7h-9v17h16z"/>
+<!-- face -->
+<path fill="#ffb75b" d="M179 61h15V50h57v6h16v9h13v23h7v24h-7v13h-13v9h-19v7h-43v-6h-19v-7h-16v-11h-9v-28h6V72h12z"/>
+<path fill="#ef9244" stroke="none" d="M250 60h14v8h13v23h7v16h-16v-8h-9V74h-9zM170 76h9v22h-15v-6h6z"/>
+<path fill="#fff3d7" stroke="none" d="M213 53h13v20h6v17h8v12h26v9h11v11h-13v9h-19v7h-37v-6h-19v-7h-16v-11h-9v-10h25v-7h15V80h9z"/>
+<path fill="#17393b" stroke="none" d="M183 81h13v17h-13zm61 0h13v17h-13zm-36 20h23v8h-5v5h-13v-5h-5z"/>
+<path fill="white" stroke="none" d="M184 82h5v5h-5zm61 0h5v5h-5z"/>
+<path fill="#fa7f67" stroke-width="4" d="M212 120h20v15h-5v5h-10v-5h-5z"/>
+<path fill="none" stroke-width="4" d="M200 115v5h12l8-5 8 5h12v-5"/>
+<path stroke="none" fill="#f29267" d="M173 101h14v6h-14zm80 1h15v6h-15z"/>
+</g>
+<style>@media(prefers-reduced-motion:no-preference){#cube{animation:float 4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}}</style>
+</svg>
+</div>
+  </section>
+  <p class="demo-context">Set the temperature to zero to see the most likely next token. Choose <strong>Continue</strong> to take another step. This experimental model can repeat itself or invent facts.</p>
+  <section class="paper" aria-label="Text completion">
+    <div class="bar">
+      <label for="prompt">Your prompt</label>
+      <div class="examples"><span>Try</span><button data-prompt="A triangle has three">Geometry</button><button data-prompt="Dolphins are marine mammals that">Ocean life</button><button data-prompt="A computer is a machine that">Computers</button></div>
+    </div>
+    <div id="editor">
+      <textarea id="prompt" aria-label="Your prompt" rows="3" maxlength="1200" placeholder="Start a sentence…" spellcheck="false">A triangle has three</textarea>
+      <div id="completion" hidden><span id="start"></span><span id="generated"></span></div>
+    </div>
+  <section id="predictions" hidden><div class="bar"><h2>Last prediction</h2><span>Top 5 · Before sampling</span></div><div id="choices"></div></section>
+    <div id="actions" hidden><button id="edit">Edit prompt</button><button id="copy">Copy text</button></div>
+    <div class="tools">
+      <div class="settings"><label for="temp">Temperature <output for="temp" id="value">0.7</output></label>
+      <input id="temp" aria-label="Temperature" type="range" min="0" max="1.2" step="0.1" value="0.7">
+      <select id="limit" aria-label="Maximum new tokens"><option value="1">1 token</option><option value="16">16 tokens</option><option value="32">32 tokens</option><option value="64">64 tokens</option><option value="96">96 tokens</option></select></div>
+      <div class="generation-actions">
+        <button id="run"><span>Generate</span><svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M2 10h15m-6-6 6 6-6 6"/></svg></button>
+        <button id="more" hidden>Continue <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M2 10h15m-6-6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <progress id="progress" max="100" value="0" hidden></progress>
+  </section>
+  <div class="below"><span id="status" role="status">First run loads 146 MB from Hugging Face · Your text stays on this device</span><span id="runtime">WebGPU + WASM</span></div>
+  <section class="facts" aria-labelledby="comparison">
+    <h2 id="comparison">Weight storage at the same transformer dimensions</h2>
+    <p>DAWG-1.3B-d8 stores 73.05 million parameters. A dense transformer with the same 24 layers and hidden width of 2,048 would need <strong>17.98× as much weight storage</strong> at the same precision.</p>
+    <div class="weight-row">
+      <div>DAWG<span>73.05M parameters</span></div>
+      <div class="track" aria-hidden="true"><div style="width:5.56121%"></div></div>
+      <strong>146.11 MB</strong>
+    </div>
+    <div class="weight-row">
+      <div>Dense<span>1.31B parameters</span></div>
+      <div class="track" aria-hidden="true"><div></div></div>
+      <strong>2.63 GB</strong>
+    </div>
+    <p><strong>FP16 weights, FP32 arithmetic.</strong> The bars compare weight files. Running the model needs more memory. Speed and prediction quality can differ between the two architectures.</p>
+    <p class="demo-context">The tutorial’s 10.29× result uses a transformer half as wide. Both models start with eight learned values per tile. This one also doubles the size of the token and position representations.</p>
+  </section>
+  <footer><span>DAWG-1.3B-d8 · 1.88B training targets</span><button id="credits">Model &amp; credits</button></footer>
+</main>
+<dialog id="details"><form method="dialog"><button aria-label="Close">×</button></form>
+  <h2>How DAWG works</h2>
+  <p>Instead of storing every layer independently, a small learned model generates the layer weights. Both learn together by predicting the next token.</p>
+  <h3>Eight values generate 64 weights</h3>
+  <p>Each group of 64 weights starts with eight learned values. DAWG updates those values from one layer to the next, decodes them with a shared matrix and adds a low-rank correction specific to that layer.</p>
+  <h3>What fits in 146 MB?</h3>
+  <p>DAWG stores 73,053,536 parameters in FP16. This includes the layer generator, layer-specific corrections, factorized token embeddings and generated positions. A dense model of the same shape would store 1,313,626,112 parameters.</p>
+  <p>The browser uses FP32 arithmetic on values rounded to FP16. WebGPU also caches generated matrix codes in FP16. The CPU engine alone needs about 978 MiB of working memory. We recommend a desktop browser.</p>
+  <p>WebGPU runs the model when available. The <a href="?cpu" target="_blank" rel="noopener noreferrer">CPU version</a> uses WebAssembly. At zero temperature the demo picks the most likely token. At higher temperatures Klong samples from the top 40 candidates and avoids repeated three-token sequences.</p>
+  <h3>DAWG-1.3B-d8 · 73.05M stored parameters</h3>
+  <p>This checkpoint comes from step 28,750, after 1,884,160,000 next-token predictions on FineWeb-Edu using GPT-2 tokenization. Before the browser conversion, it scored 3.5578 nats per token (perplexity 35.08) on 999,424 held-out targets with BF16 autocast.</p>
+  <p>This text completion model can repeat itself or invent facts. You can use up to 256 tokens, including your prompt.</p>
+  <p><a href="./">DAWG Sketchbook</a> &nbsp; <a href="https://galatheus-labs.github.io/dawg/paper/tutorial.html" target="_blank" rel="noopener noreferrer">Read the tutorial ↗</a> &nbsp; <a href="https://huggingface.co/galatheuslabs/dawg-1.3b-d8" target="_blank" rel="noopener noreferrer">Model card ↗</a> &nbsp; <a href="https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu" target="_blank" rel="noopener noreferrer">Training data ↗</a></p>
+  <details><summary>Software credits</summary><pre>KlongPy · https://klongpy.org
+MIT License
+
+Copyright (c) 2022 Brian Guarraci
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+GPT-2 tokenizer · tiktoken
+MIT License
+
+Copyright (c) 2022 OpenAI, Shantanu Jain
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details>
+</dialog>
+
+<script>const $ = (id) => document.getElementById(id);
+const offline = !!$('embedded');
+const workerSource = "// Shared DAWG worker core: dynamic model config resolution, parameterized WASM SIMD\n// engine loader, multi-worker tile pipeline, BPE tokenizer, and KlongPy sampler.\nlet N = 50257,\n  D = 512,\n  MAX = 256;\n\nfunction resolveModelConfig(info, byteLength) {\n  const c = info?.config || {};\n  const arch = c.arch || 'gpt2';\n  const layers = c.layers ?? 24;\n  const width = c.width ?? 1024;\n  const heads = c.heads ?? 16;\n  const kv_heads = c.kv_heads ?? heads;\n  const head_dim = c.head_dim ?? width / heads;\n  const ffn = c.ffn ?? (arch === 'llama' ? Math.ceil((8 * width) / 3 / 64) * 64 : 4 * width);\n  const rank = c.rank ?? 16;\n  return {\n    arch,\n    vocab: c.vocab ?? 50257,\n    context: c.context ?? (arch === 'llama' ? 2048 : 1024),\n    max_seq: c.max_seq ?? 256,\n    layers,\n    width,\n    heads,\n    kv_heads,\n    head_dim,\n    ffn,\n    tile: c.tile ?? 64,\n    latent: c.latent ?? 4,\n    banks: c.banks ?? 8,\n    rank,\n    qkv_rank: c.qkv_rank ?? rank,\n    attn_rank: c.attn_rank ?? rank,\n    mlp_rank: c.mlp_rank ?? rank,\n    lora_alpha: c.lora_alpha ?? 0,\n    predictor_hidden: c.predictor_hidden ?? 256,\n    local_mlp_hidden: c.local_mlp_hidden ?? 32,\n    token_values: c.token_values ?? 512,\n    position_values: c.position_values ?? (arch === 'gpt2' ? 128 : 0),\n    tie_embeddings: c.tie_embeddings ?? true,\n    rope_base: c.rope_base ?? 10000.0,\n    norm_eps: c.norm_eps ?? (arch === 'llama' ? 1e-6 : 1e-5),\n    cache_dtype: c.cache_dtype ?? 'auto',\n    expected_bytes: info?.bytes ?? byteLength,\n  };\n}\n\nfunction erf(x) {\n  const t = 1 / (1 + 0.3275911 * Math.abs(x));\n  const p =\n    ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t;\n  return (x < 0 ? -1 : 1) * (1 - p * Math.exp(-x * x));\n}\n\nfunction wasmImports() {\n  return {\n    env: {\n      erff: erf,\n      expf: Math.exp,\n      tanhf: Math.tanh,\n      cosf: Math.cos,\n      sinf: Math.sin,\n      powf: Math.pow,\n    },\n  };\n}\n\nasync function engine(wasm, packed, info = null) {\n  const cfg = resolveModelConfig(info, packed.byteLength);\n  N = cfg.vocab;\n  D = cfg.token_values;\n  MAX = cfg.max_seq;\n  const { instance, module } = await WebAssembly.instantiate(wasm, wasmImports());\n  const e = instance.exports;\n  const ci = new Int32Array(e.memory.buffer, e.config_ints(), 21);\n  ci[0] = cfg.arch === 'llama' ? 1 : 0;\n  ci[1] = cfg.vocab;\n  ci[2] = cfg.context;\n  ci[3] = cfg.max_seq;\n  ci[4] = cfg.layers;\n  ci[5] = cfg.width;\n  ci[6] = cfg.heads;\n  ci[7] = cfg.kv_heads;\n  ci[8] = cfg.head_dim;\n  ci[9] = cfg.ffn;\n  ci[10] = cfg.tile;\n  ci[11] = cfg.latent;\n  ci[12] = cfg.banks;\n  ci[13] = cfg.qkv_rank;\n  ci[14] = cfg.attn_rank;\n  ci[15] = cfg.mlp_rank;\n  ci[16] = cfg.predictor_hidden;\n  ci[17] = cfg.local_mlp_hidden;\n  ci[18] = cfg.token_values;\n  ci[19] = cfg.position_values;\n  ci[20] = cfg.tie_embeddings ? 1 : 0;\n  const cf = new Float32Array(e.memory.buffer, e.config_floats(), 3);\n  cf[0] = cfg.lora_alpha;\n  cf[1] = cfg.rope_base;\n  cf[2] = cfg.norm_eps;\n\n  if (!e.init() || packed.byteLength !== e.weight_count() * 2) {\n    throw Error('Incompatible model layout.');\n  }\n  const table = new Float32Array(65536);\n  for (let i = 0; i < 65536; i++) {\n    const exp = (i >> 10) & 31,\n      frac = i & 1023;\n    table[i] =\n      (i >= 32768 ? -1 : 1) * (exp ? (1 + frac / 1024) * 2 ** (exp - 15) : frac * 2 ** -24);\n  }\n  const src = new Uint16Array(packed);\n  const dst = new Float32Array(e.memory.buffer, e.weights(), src.length);\n  for (let i = 0; i < src.length; i++) dst[i] = table[src[i]];\n  return { e, module, cfg };\n}\n\n// Each producer owns an independent stripe of tile codes and advances it in\n// depth order. Transfer outputs to the inference worker without shared memory.\nfunction produce({ data: { module, packet, count } }) {\n  const w = new WebAssembly.Instance(module, {\n    env: {\n      erff: erf,\n      expf: Math.exp,\n      tanhf: Math.tanh,\n      cosf: Math.cos,\n      sinf: Math.sin,\n      powf: Math.pow,\n    },\n  }).exports;\n  const mbox = w.alloc_mailbox(packet.length);\n  if (!mbox) throw Error('Out of WASM memory in tile worker');\n  new Float32Array(w.memory.buffer, mbox, packet.length).set(packet);\n  const outLen = w.init_lane(count);\n  const totalLayers = w.num_layers();\n  for (let layer = 0; layer < totalLayers; layer++) {\n    w.prepare(layer, count);\n    const values = new Float32Array(w.memory.buffer, w.lane_output(), outLen).slice();\n    postMessage({ layer, values }, [values.buffer]);\n  }\n  close();\n}\n\nasync function parallelLayers(e, module, count, consume) {\n  const totalLayers = e.num_layers();\n  const source = erf.toString() + '\\nonmessage = ' + produce.toString();\n  const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));\n  const pool = [];\n  const received = new Uint8Array(totalLayers);\n  let timeout;\n  try {\n    await new Promise((resolve, reject) => {\n      // Some browsers silently cap nested workers. Fall back if a lane stalls.\n      const watch = () => {\n        clearTimeout(timeout);\n        timeout = setTimeout(() => reject(Error('Tile worker stalled')), 15000);\n      };\n      watch();\n      for (let lane = 0; lane < count; lane++) {\n        const worker = new Worker(url);\n        pool.push(worker);\n        worker.onerror = (event) => {\n          event.preventDefault();\n          reject(Error(event.message || 'Tile worker failed'));\n        };\n        worker.onmessageerror = () => reject(Error('Tile transfer failed'));\n        worker.onmessage = ({ data: { layer, values } }) => {\n          try {\n            new Float32Array(e.memory.buffer, e.mailbox(), values.length).set(values);\n            e.accept_lane(layer, lane, count);\n            // Messages from each lane are FIFO, so layers complete in order.\n            if (++received[layer] === count) {\n              watch();\n              consume(layer);\n              if (layer === totalLayers - 1) resolve();\n            }\n          } catch (err) {\n            reject(err);\n          }\n        };\n        const packet = new Float32Array(\n          e.memory.buffer,\n          e.mailbox(),\n          e.pack_lane(lane, count),\n        ).slice();\n        worker.postMessage({ module, packet, count }, [packet.buffer]);\n      }\n    });\n  } finally {\n    clearTimeout(timeout);\n    pool.forEach((worker) => worker.terminate());\n    URL.revokeObjectURL(url);\n  }\n}\n\n// GPT-2 / byte-level BPE encoding. Map byte strings directly to their merge ranks.\nfunction tokenizer(base64) {\n  const pieces = base64.map((s) => atob(s));\n  const V = pieces.length;\n  const ranks = new Map(pieces.map((s, i) => [s, i]));\n  ranks.delete(pieces[V - 1]);\n  const utf8 = new TextEncoder();\n  const split = /'(?:[sdmt]|ll|ve|re)| ?\\p{L}+| ?\\p{N}+| ?[^\\s\\p{L}\\p{N}]+|\\s+(?!\\S)|\\s/gu;\n  function encode(text) {\n    const ids = [];\n    for (const [word] of text.matchAll(split)) {\n      const bytes = Array.from(utf8.encode(word), (b) => String.fromCharCode(b));\n      while (bytes.length > 1) {\n        let best = V,\n          at = -1;\n        for (let i = 0; i < bytes.length - 1; i++) {\n          const rank = ranks.get(bytes[i] + bytes[i + 1]);\n          if (rank < best) {\n            best = rank;\n            at = i;\n          }\n        }\n        if (at < 0) break;\n        bytes.splice(at, 2, bytes[at] + bytes[at + 1]);\n      }\n      for (const b of bytes) ids.push(ranks.get(b));\n    }\n    return ids;\n  }\n  function decode(ids, stream = false) {\n    const raw = ids.map((i) => pieces[i]).join('');\n    return new TextDecoder().decode(\n      Uint8Array.from(raw, (s) => s.charCodeAt(0)),\n      { stream },\n    );\n  }\n  return { encode, decode };\n}\n\nasync function sampler(wasm) {\n  const { instance } = await WebAssembly.instantiate(wasm, {\n    env: {\n      host_now_ms: () => Date.now(),\n      host_perf_us: () => performance.now() * 1000,\n    },\n  });\n  const k = instance.exports;\n  k.kg_init(0, 8 * 1024 * 1024);\n  function run(program) {\n    const bytes = new TextEncoder().encode(program),\n      ptr = k.kg_alloc(bytes.length);\n    new Uint8Array(k.memory.buffer, ptr, bytes.length).set(bytes);\n    const result = k.kg_eval(ptr, bytes.length);\n    k.kg_free(ptr, bytes.length);\n    const value = new TextDecoder().decode(\n      new Uint8Array(k.memory.buffer, k.kg_result_ptr(), k.kg_result_len()),\n    );\n    if (result) throw Error('Klong sampler failed: ' + value);\n    return value;\n  }\n  // Klong evaluates the softmax and samples its cumulative distribution.\n  // Only bounded numeric values enter this expression. Prompt text never does.\n  run(String.raw`pick::{p::2.718281828459045^(x%y);+/((+\\p)<z*+/p)}`);\n  return (scores, temp, draw = Math.random()) => {\n    if (temp === 0) return 0;\n    const scaled = scores.map((x) => (x - scores[0]).toFixed(7)).join(' ');\n    const pick = Number(\n      run('pick([' + scaled + '];' + temp.toFixed(3) + ';' + draw.toFixed(12) + ')'),\n    );\n    if (!Number.isInteger(pick) || pick < 0 || pick >= scores.length)\n      throw Error('Invalid sampled index');\n    return pick;\n  };\n}\n\nfunction bestTokens(logits, k = 40) {\n  const ids = [];\n  let floor = -Infinity;\n  for (let i = 0; i < logits.length; i++) {\n    if (!Number.isFinite(logits[i])) throw Error('Invalid prediction. Try restarting in CPU mode.');\n    if (logits[i] <= floor) continue;\n    let j = ids.length;\n    while (j > 0 && logits[ids[j - 1]] < logits[i]) j--;\n    ids.splice(j, 0, i);\n    if (ids.length >= k) {\n      ids.length = k;\n      floor = logits[ids[k - 1]];\n    }\n  }\n  let sum = 0;\n  for (const l of logits) sum += Math.exp(l - logits[ids[0]]);\n  return {\n    ids,\n    values: ids.map((i) => logits[i]),\n    probs: ids.slice(0, 5).map((i) => Math.exp(logits[i] - logits[ids[0]]) / sum),\n  };\n}\n\n// Full WebGPU WGSL runtime for DAWG: GPU tile transitions + bank-projected latent\n// GEMV/GEMM + factored LoRA + two-stage embeddings. Completely shape-parameterized from\n// `model.json` (no hardcoded model dimensions, latent caps, head_dim caps, or max_seq caps).\n\nconst resolveConfigGPU =\n  typeof resolveModelConfig === 'function'\n    ? resolveModelConfig\n    : function (info, byteLength) {\n        const c = info?.config || {};\n        const arch = c.arch || 'gpt2';\n        const layers = c.layers ?? 24;\n        const width = c.width ?? 1024;\n        const heads = c.heads ?? 16;\n        const kv_heads = c.kv_heads ?? heads;\n        const head_dim = c.head_dim ?? width / heads;\n        const ffn = c.ffn ?? (arch === 'llama' ? Math.ceil((8 * width) / 3 / 64) * 64 : 4 * width);\n        const rank = c.rank ?? 16;\n        return {\n          arch,\n          vocab: c.vocab ?? 50257,\n          context: c.context ?? (arch === 'llama' ? 2048 : 1024),\n          max_seq: c.max_seq ?? 256,\n          layers,\n          width,\n          heads,\n          kv_heads,\n          head_dim,\n          ffn,\n          tile: c.tile ?? 64,\n          latent: c.latent ?? 4,\n          banks: c.banks ?? 8,\n          rank,\n          qkv_rank: c.qkv_rank ?? rank,\n          attn_rank: c.attn_rank ?? rank,\n          mlp_rank: c.mlp_rank ?? rank,\n          lora_alpha: c.lora_alpha ?? 0,\n          predictor_hidden: c.predictor_hidden ?? 256,\n          local_mlp_hidden: c.local_mlp_hidden ?? 32,\n          token_values: c.token_values ?? 512,\n          position_values: c.position_values ?? (arch === 'gpt2' ? 128 : 0),\n          tie_embeddings: c.tie_embeddings ?? true,\n          rope_base: c.rope_base ?? 10000.0,\n          norm_eps: c.norm_eps ?? (arch === 'llama' ? 1e-6 : 1e-5),\n          cache_dtype: c.cache_dtype ?? 'auto',\n          expected_bytes: info?.bytes ?? byteLength,\n        };\n      };\n\nfunction buildFamilySpecs(cfg) {\n  const W = cfg.width,\n    L = cfg.layers,\n    resScale = 0.02 / Math.sqrt(2 * L);\n  if (cfg.arch === 'llama') {\n    const qW = cfg.heads * cfg.head_dim;\n    const kvW = cfg.kv_heads * cfg.head_dim;\n    return [\n      { name: 'attn_norm', rows: W, cols: 1, scale: 0.02, offset: 1.0, rank: 0 },\n      { name: 'q_proj', rows: qW, cols: W, scale: 0.02, offset: 0.0, rank: cfg.attn_rank },\n      { name: 'k_proj', rows: kvW, cols: W, scale: 0.02, offset: 0.0, rank: cfg.attn_rank },\n      { name: 'v_proj', rows: kvW, cols: W, scale: 0.02, offset: 0.0, rank: cfg.attn_rank },\n      { name: 'o_proj', rows: W, cols: qW, scale: resScale, offset: 0.0, rank: cfg.attn_rank },\n      { name: 'ffn_norm', rows: W, cols: 1, scale: 0.02, offset: 1.0, rank: 0 },\n      { name: 'gate_proj', rows: cfg.ffn, cols: W, scale: 0.02, offset: 0.0, rank: cfg.mlp_rank },\n      { name: 'up_proj', rows: cfg.ffn, cols: W, scale: 0.02, offset: 0.0, rank: cfg.mlp_rank },\n      { name: 'down_proj', rows: W, cols: cfg.ffn, scale: resScale, offset: 0.0, rank: cfg.mlp_rank },\n    ];\n  }\n  return [\n    { name: 'ln1_w', rows: W, cols: 1, scale: 0.02, offset: 1.0, rank: 0 },\n    { name: 'ln1_b', rows: W, cols: 1, scale: 0.02, offset: 0.0, rank: 0 },\n    { name: 'qkv_w', rows: 3 * W, cols: W, scale: 0.02, offset: 0.0, rank: cfg.qkv_rank },\n    { name: 'qkv_b', rows: 3 * W, cols: 1, scale: 0.02, offset: 0.0, rank: 0 },\n    { name: 'attn_w', rows: W, cols: W, scale: resScale, offset: 0.0, rank: cfg.attn_rank },\n    { name: 'attn_b', rows: W, cols: 1, scale: 0.02, offset: 0.0, rank: 0 },\n    { name: 'ln2_w', rows: W, cols: 1, scale: 0.02, offset: 1.0, rank: 0 },\n    { name: 'ln2_b', rows: W, cols: 1, scale: 0.02, offset: 0.0, rank: 0 },\n    { name: 'up_w', rows: cfg.ffn, cols: W, scale: 0.02, offset: 0.0, rank: cfg.mlp_rank },\n    { name: 'up_b', rows: cfg.ffn, cols: 1, scale: 0.02, offset: 0.0, rank: 0 },\n    { name: 'down_w', rows: W, cols: cfg.ffn, scale: resScale, offset: 0.0, rank: cfg.mlp_rank },\n    { name: 'down_b', rows: W, cols: 1, scale: 0.02, offset: 0.0, rank: 0 },\n  ];\n}\n\nconst DAWG_WGSL_COMMON = `\nfn f16_get(word: u32, lane: u32) -> f32 {\n  return unpack2x16float(word)[lane];\n}\nfn fast_erf(x: f32) -> f32 {\n  let ax = abs(x);\n  let t = 1.0 / (1.0 + 0.3275911 * ax);\n  let p = ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t;\n  let y = 1.0 - p * exp(-min(ax * ax, 80.0));\n  return select(-y, y, x >= 0.0);\n}\nfn gelu_exact(v: f32) -> f32 {\n  return v * 0.5 * (1.0 + fast_erf(v * 0.70710678118));\n}\nfn gelu_tanh(z: f32) -> f32 {\n  let y = clamp(0.7978845608 * z * (1.0 + 0.044715 * z * z), -5.0, 5.0);\n  let t = y * y;\n  let a = y * (135135.0 + t * (17325.0 + t * (378.0 + t)));\n  let b = 135135.0 + t * (62370.0 + t * (3150.0 + t * 28.0));\n  return 0.5 * z * (1.0 + a / b);\n}\n`;\n\nfunction makePrepareShader(cacheF16, latentDim) {\n  const zCap = Math.max(1, latentDim);\n  const outType = cacheF16 ? 'u32' : 'f32';\n  const write2D = cacheF16\n    ? `\n    let out_base = (params.local_layer * params.blocks + tile_id) * (d >> 1u);\n    for (var k = 0u; k < d; k += 2u) {\n      out_buf[out_base + (k >> 1u)] = pack2x16float(vec2<f32>(zt[k], zt[k + 1u]));\n    }`\n    : `\n    let out_base = (params.local_layer * params.blocks + tile_id) * d;\n    for (var k = 0u; k < d; k++) {\n      out_buf[out_base + k] = zt[k];\n    }`;\n  return (\n    DAWG_WGSL_COMMON +\n    `\nstruct PrepParams {\n  blocks: u32,\n  d: u32,\n  H: u32,\n  mlp_h: u32,\n  layer: u32,\n  local_layer: u32,\n  is_matrix: u32,\n  rows: u32,\n  grid_x: u32,\n  seed_off: u32,\n  bank_off: u32,\n  mi_off: u32,\n  mo_off: u32,\n  a_off: u32,\n  b_off: u32,\n  c_off: u32,\n  d_off: u32,\n  depth_key: f32,\n  scale: f32,\n  offset: f32,\n  sh_base_u32: u32,\n  sh_words: u32,\n}\n@group(0) @binding(0) var<uniform> params: PrepParams;\n@group(0) @binding(1) var<storage, read> w_f16: array<u32>;\n@group(0) @binding(2) var<storage, read_write> state_z: array<f32>;\n@group(0) @binding(3) var<storage, read_write> out_buf: array<${outType}>;\n\nvar<workgroup> sh_w: array<u32, 3072>;\n\nfn w16_global(idx: u32) -> f32 {\n  return unpack2x16float(w_f16[idx >> 1u])[idx & 1u];\n}\n\nfn w16_param(idx: u32) -> f32 {\n  if (params.sh_words > 0u) {\n    let w_idx = (idx >> 1u) - params.sh_base_u32;\n    return unpack2x16float(sh_w[w_idx])[idx & 1u];\n  }\n  return unpack2x16float(w_f16[idx >> 1u])[idx & 1u];\n}\n\n@compute @workgroup_size(64)\nfn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n  for (var w = lid; w < params.sh_words; w += 64u) {\n    sh_w[w] = w_f16[params.sh_base_u32 + w];\n  }\n  if (params.sh_words > 0u) {\n    workgroupBarrier();\n  }\n  let tile_id = (wg.y * params.grid_x + wg.x) * 64u + lid;\n  if (tile_id >= params.blocks) { return; }\n  let d = params.d;\n  let H = params.H;\n  var z: array<f32, ${zCap}>;\n  if (params.layer == 0u) {\n    let sb = params.seed_off + tile_id * d;\n    for (var k = 0u; k < d; k++) { z[k] = w16_global(sb + k); }\n  } else {\n    let sb = tile_id * d;\n    for (var k = 0u; k < d; k++) { z[k] = state_z[sb + k]; }\n    var dz: array<f32, ${zCap}>;\n    for (var k = 0u; k < d; k++) { dz[k] = 0.0; }\n    let key_off = params.a_off + d * H;\n    for (var i = 0u; i < H; i++) {\n      var acc = w16_param(params.b_off + i) + w16_param(key_off + i) * params.depth_key;\n      for (var k = 0u; k < d; k++) {\n        acc += w16_param(params.a_off + k * H + i) * z[k];\n      }\n      let h = gelu_tanh(acc);\n      for (var k = 0u; k < d; k++) {\n        dz[k] += w16_param(params.c_off + k * H + i) * h;\n      }\n    }\n    for (var k = 0u; k < d; k++) {\n      z[k] += w16_param(params.d_off + k) + dz[k];\n    }\n  }\n  let sb = tile_id * d;\n  for (var k = 0u; k < d; k++) { state_z[sb + k] = z[k]; }\n\n  if (params.is_matrix == 1u) {\n    var zt: array<f32, ${zCap}>;\n    for (var k = 0u; k < d; k++) { zt[k] = z[k]; }\n    if (params.mlp_h > 0u) {\n      for (var i = 0u; i < params.mlp_h; i++) {\n        var v = 0.0;\n        let mi_row = params.mi_off + i * d;\n        for (var k = 0u; k < d; k++) { v += z[k] * w16_param(mi_row + k); }\n        let s = gelu_exact(v);\n        for (var k = 0u; k < d; k++) {\n          zt[k] += s * w16_param(params.mo_off + k * params.mlp_h + i);\n        }\n      }\n    }\n    ${write2D}\n  }\n}\n`\n  );\n}\n\nconst PREPARE_1D_DECODE_WGSL = `\nstruct Vec1DParams {\n  rows: u32,\n  d: u32,\n  layer: u32,\n  bank_off: u32,\n  vec1d_off: u32,\n  pad0: u32,\n  scale: f32,\n  offset: f32,\n}\n@group(0) @binding(0) var<uniform> params: Vec1DParams;\n@group(0) @binding(1) var<storage, read> w_f16: array<u32>;\n@group(0) @binding(2) var<storage, read> state_z: array<f32>;\n@group(0) @binding(3) var<storage, read_write> vec1d: array<f32>;\n\nfn w16(idx: u32) -> f32 {\n  return unpack2x16float(w_f16[idx >> 1u])[idx & 1u];\n}\n\n@compute @workgroup_size(64)\nfn main(@builtin(global_invocation_id) gid: vec3<u32>) {\n  let j = gid.x;\n  if (j >= params.rows) { return; }\n  let tile_id = j >> 6u;\n  let elem = j & 63u;\n  var acc = 0.0;\n  let b_row = params.bank_off + elem * params.d;\n  let z_row = tile_id * params.d;\n  for (var k = 0u; k < params.d; k++) {\n    acc += w16(b_row + k) * state_z[z_row + k];\n  }\n  vec1d[params.vec1d_off + params.layer * params.rows + j] = params.offset + params.scale * acc;\n}\n`;\n\nfunction makeEmbedShader(posCapDim) {\n  const pCap = Math.max(1, posCapDim);\n  return (\n    DAWG_WGSL_COMMON +\n    `\nstruct EmbedParams {\n  T: u32,\n  W: u32,\n  D_tok: u32,\n  pos_offset: u32,\n  pos_values: u32,\n  pos_banks: u32,\n  pos_mlp_h: u32,\n  grid_x: u32,\n  pos_bank_off: u32,\n  pos_mi_off: u32,\n  pos_mo_off: u32,\n  tile_len: u32,\n}\n@group(0) @binding(0) var<uniform> params: EmbedParams;\n@group(0) @binding(1) var<storage, read> ids: array<u32>;\n@group(0) @binding(2) var<storage, read> tok_codes: array<u32>;\n@group(0) @binding(3) var<storage, read> tok_proj: array<u32>;\n@group(0) @binding(4) var<storage, read> pos_f16: array<u32>;\n@group(0) @binding(5) var<storage, read_write> x_out: array<f32>;\n\nvar<workgroup> part: array<f32, 64>;\nvar<workgroup> pos_m: array<f32, ${pCap}>;\n\nfn p16(idx: u32) -> f32 {\n  return unpack2x16float(pos_f16[idx >> 1u])[idx & 1u];\n}\n\n@compute @workgroup_size(64)\nfn embed_tok(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n  let job = wg.y * params.grid_x + wg.x;\n  let total = params.T * params.W;\n  if (job >= total) { return; }\n  let t = job / params.W;\n  let i = job - t * params.W;\n  let tok_id = ids[t];\n  if (params.D_tok == 0u) {\n    if (lid == 0u) {\n      let idx = tok_id * params.W + i;\n      x_out[job] = unpack2x16float(tok_codes[idx >> 1u])[idx & 1u];\n    }\n    return;\n  }\n  let half_d = params.D_tok >> 1u;\n  let c_base = tok_id * half_d;\n  let p_base = i * half_d;\n  var acc = 0.0;\n  for (var k = lid; k < half_d; k += 64u) {\n    acc += dot(unpack2x16float(tok_codes[c_base + k]), unpack2x16float(tok_proj[p_base + k]));\n  }\n  part[lid] = acc;\n  for (var s = 32u; s > 0u; s >>= 1u) {\n    workgroupBarrier();\n    if (lid < s) { part[lid] += part[lid + s]; }\n  }\n  if (lid == 0u) { x_out[job] = part[0]; }\n}\n\n@compute @workgroup_size(64)\nfn embed_pos(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n  let tiles_per_row = params.W / params.tile_len;\n  let job = wg.y * params.grid_x + wg.x;\n  if (job >= params.T * tiles_per_row) { return; }\n  let t = job / tiles_per_row;\n  let tile_t = job - t * tiles_per_row;\n  let pos = params.pos_offset + t;\n  let d_pos = params.pos_values / tiles_per_row;\n  if (lid == 0u) {\n    var z: array<f32, ${pCap}>;\n    var m: array<f32, ${pCap}>;\n    let c_off = pos * params.pos_values + tile_t * d_pos;\n    for (var k = 0u; k < d_pos; k++) {\n      z[k] = p16(c_off + k) / 0.02;\n      m[k] = z[k];\n    }\n    for (var i = 0u; i < params.pos_mlp_h; i++) {\n      var v = 0.0;\n      for (var k = 0u; k < d_pos; k++) { v += z[k] * p16(params.pos_mi_off + i * d_pos + k); }\n      let s = gelu_exact(v);\n      for (var k = 0u; k < d_pos; k++) {\n        m[k] += s * p16(params.pos_mo_off + k * params.pos_mlp_h + i);\n      }\n    }\n    for (var k = 0u; k < d_pos; k++) { pos_m[k] = m[k]; }\n  }\n  workgroupBarrier();\n  let bank_id = (pos + tile_t) % params.pos_banks;\n  for (var elem = lid; elem < params.tile_len; elem += 64u) {\n    let b_off = params.pos_bank_off + (bank_id * params.tile_len + elem) * d_pos;\n    var acc = 0.0;\n    for (var k = 0u; k < d_pos; k++) { acc += p16(b_off + k) * pos_m[k]; }\n    x_out[t * params.W + tile_t * params.tile_len + elem] += 0.02 * acc;\n  }\n}\n`\n  );\n}\n\nconst NORM_WGSL = `\nstruct NormParams {\n  T: u32,\n  W: u32,\n  w_off: u32,\n  b_off: u32,\n  is_rms: u32,\n  has_bias: u32,\n  eps: f32,\n  pad0: u32,\n}\n@group(0) @binding(0) var<uniform> params: NormParams;\n@group(0) @binding(1) var<storage, read> x_in: array<f32>;\n@group(0) @binding(2) var<storage, read> wb: array<f32>;\n@group(0) @binding(3) var<storage, read_write> n_out: array<f32>;\n\nvar<workgroup> sh: array<f32, 256>;\n\n@compute @workgroup_size(256)\nfn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n  let t = wg.x;\n  if (t >= params.T) { return; }\n  let W = params.W;\n  let base = t * W;\n  var mean = 0.0;\n  if (params.is_rms == 0u) {\n    var s = 0.0;\n    for (var j = lid; j < W; j += 256u) { s += x_in[base + j]; }\n    sh[lid] = s;\n    for (var st = 128u; st > 0u; st >>= 1u) {\n      workgroupBarrier();\n      if (lid < st) { sh[lid] += sh[lid + st]; }\n    }\n    workgroupBarrier();\n    mean = sh[0] / f32(W);\n  }\n  var sq = 0.0;\n  for (var j = lid; j < W; j += 256u) {\n    let d = x_in[base + j] - mean;\n    sq += d * d;\n  }\n  sh[lid] = sq;\n  for (var st = 128u; st > 0u; st >>= 1u) {\n    workgroupBarrier();\n    if (lid < st) { sh[lid] += sh[lid + st]; }\n  }\n  workgroupBarrier();\n  let inv = inverseSqrt(sh[0] / f32(W) + params.eps);\n  for (var j = lid; j < W; j += 256u) {\n    let w = wb[params.w_off + j];\n    let b = select(0.0, wb[params.b_off + j], params.has_bias == 1u);\n    n_out[base + j] = (x_in[base + j] - mean) * inv * w + b;\n  }\n}\n`;\n\nconst LINEAR_PREP_WGSL = `\nstruct BankProjParams {\n  T: u32,\n  cols: u32,\n  strips: u32,\n  d: u32,\n  banks: u32,\n  bank_off: u32,\n  grid_x: u32,\n  pad0: u32,\n}\n@group(0) @binding(0) var<uniform> params: BankProjParams;\n@group(0) @binding(1) var<storage, read> src: array<f32>;\n@group(0) @binding(2) var<storage, read> w_f16: array<u32>;\n@group(0) @binding(3) var<storage, read_write> tmp_banks: array<f32>;\n\nvar<workgroup> x_tile: array<f32, 64>;\n\nfn w16(idx: u32) -> f32 {\n  return unpack2x16float(w_f16[idx >> 1u])[idx & 1u];\n}\n\n@compute @workgroup_size(64)\nfn bank_proj(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n  let job = wg.y * params.grid_x + wg.x;\n  if (job >= params.T * params.strips) { return; }\n  let t = job / params.strips;\n  let strip = job - t * params.strips;\n  x_tile[lid] = src[t * params.cols + strip * 64u + lid];\n  workgroupBarrier();\n\n  let K = params.strips * params.d;\n  let bd = params.banks * params.d;\n  for (var idx = lid; idx < bd; idx += 64u) {\n    let b = idx / params.d;\n    let k = idx - b * params.d;\n    let eff_b = (b + strip) % params.banks;\n    let b_base = params.bank_off + eff_b * 64u * params.d + k;\n    var acc = 0.0;\n    for (var j = 0u; j < 64u; j++) {\n      acc += x_tile[j] * w16(b_base + j * params.d);\n    }\n    tmp_banks[(t * params.banks + b) * K + strip * params.d + k] = acc;\n  }\n}\n`;\n\nconst LORA_V_WGSL = `\nstruct LoraVParams {\n  T: u32,\n  cols: u32,\n  rank: u32,\n  local_layer: u32,\n  grid_x: u32,\n  pad0: u32,\n  pad1: u32,\n  pad2: u32,\n}\n@group(0) @binding(0) var<uniform> params: LoraVParams;\n@group(0) @binding(1) var<storage, read> src: array<f32>;\n@group(0) @binding(2) var<storage, read> v_f16: array<u32>;\n@group(0) @binding(3) var<storage, read_write> low_out: array<f32>;\n\nvar<workgroup> part: array<f32, 256>;\n\nfn v16(idx: u32) -> f32 {\n  return unpack2x16float(v_f16[idx >> 1u])[idx & 1u];\n}\n\n@compute @workgroup_size(256)\nfn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n  let job = wg.y * params.grid_x + wg.x;\n  if (job >= params.T * params.rank) { return; }\n  let t = job / params.rank;\n  let p = job - t * params.rank;\n  let v_layer = params.local_layer * params.cols * params.rank + p;\n  let x_base = t * params.cols;\n  var acc = 0.0;\n  for (var j = lid; j < params.cols; j += 256u) {\n    acc += src[x_base + j] * v16(v_layer + j * params.rank);\n  }\n  part[lid] = acc;\n  for (var s = 128u; s > 0u; s >>= 1u) {\n    workgroupBarrier();\n    if (lid < s) { part[lid] += part[lid + s]; }\n  }\n  if (lid == 0u) { low_out[job] = part[0]; }\n}\n`;\n\nfunction makeLinearRowsShader(cacheF16) {\n  const zType = cacheF16 ? 'u32' : 'vec4<f32>';\n  const readZVec4 = cacheF16\n    ? `\n      let zi = (z_row_k4 + k4) << 1u;\n      let zv = vec4<f32>(unpack2x16float(z_tilde[zi]), unpack2x16float(z_tilde[zi + 1u]));`\n    : `\n      let zv = z_tilde[z_row_k4 + k4];`;\n  return `\nstruct RowsParams {\n  T: u32,\n  rows: u32,\n  K4: u32,\n  banks: u32,\n  rank: u32,\n  z_local_layer: u32,\n  u_local_layer: u32,\n  bias_off: u32,\n  has_bias: u32,\n  residual: u32,\n  grid_x: u32,\n  scale: f32,\n  lora_scale: f32,\n  pad0: u32,\n  pad1: u32,\n  pad2: u32,\n}\n@group(0) @binding(0) var<uniform> params: RowsParams;\n@group(0) @binding(1) var<storage, read> z_tilde: array<${zType}>;\n@group(0) @binding(2) var<storage, read> tmp_banks: array<vec4<f32>>;\n@group(0) @binding(3) var<storage, read> u_f16: array<u32>;\n@group(0) @binding(4) var<storage, read> low_in: array<f32>;\n@group(0) @binding(5) var<storage, read> bias_1d: array<f32>;\n@group(0) @binding(6) var<storage, read_write> dst: array<f32>;\n\nvar<workgroup> row_acc: array<f32, 128>;\n\nfn u16(idx: u32) -> f32 {\n  return unpack2x16float(u_f16[idx >> 1u])[idx & 1u];\n}\n\n@compute @workgroup_size(32, 4)\nfn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_id) lid: vec3<u32>) {\n  let wg_id = wg.y * params.grid_x + wg.x;\n  let row_groups = (params.rows + 3u) >> 2u;\n  if (wg_id >= params.T * row_groups) { return; }\n  let t = wg_id / row_groups;\n  let r = (wg_id - t * row_groups) * 4u + lid.y;\n  let lane = lid.x;\n  let sh_base = lid.y * 32u;\n\n  var acc = 0.0;\n  if (r < params.rows) {\n    let b = r % params.banks;\n    let tmp_base = (t * params.banks + b) * params.K4;\n    let z_row_k4 = (params.z_local_layer * params.rows + r) * params.K4;\n    for (var k4 = lane; k4 < params.K4; k4 += 32u) {\n      ${readZVec4}\n      acc += dot(zv, tmp_banks[tmp_base + k4]);\n    }\n    if (params.rank > 0u) {\n      let u_base = (params.u_local_layer * params.rows + r) * params.rank;\n      let low_base = t * params.rank;\n      var l_acc = 0.0;\n      for (var p = lane; p < params.rank; p += 32u) {\n        l_acc += u16(u_base + p) * low_in[low_base + p];\n      }\n      acc += params.lora_scale * l_acc;\n    }\n  }\n  row_acc[sh_base + lane] = acc;\n  for (var s = 16u; s > 0u; s >>= 1u) {\n    workgroupBarrier();\n    if (lane < s) { row_acc[sh_base + lane] += row_acc[sh_base + lane + s]; }\n  }\n  if (lane == 0u && r < params.rows) {\n    var y = row_acc[sh_base] * params.scale;\n    if (params.has_bias == 1u) { y += bias_1d[params.bias_off + r]; }\n    let out_idx = t * params.rows + r;\n    if (params.residual == 1u) {\n      dst[out_idx] += y;\n    } else {\n      dst[out_idx] = y;\n    }\n  }\n}\n`;\n}\n\nconst ATTN_WGSL = `\nstruct AttnParams {\n  T: u32,\n  heads: u32,\n  kv_heads: u32,\n  head_dim: u32,\n  max_seq: u32,\n  pos_offset: u32,\n  layer: u32,\n  is_fused_qkv: u32,\n  use_rope: u32,\n  rope_base: f32,\n  inv_sqrt_hd: f32,\n  grid_x: u32,\n}\n@group(0) @binding(0) var<uniform> params: AttnParams;\n@group(0) @binding(1) var<storage, read> q_or_qkv: array<f32>;\n@group(0) @binding(2) var<storage, read> k_in: array<f32>;\n@group(0) @binding(3) var<storage, read> v_in: array<f32>;\n@group(0) @binding(4) var<storage, read_write> q_rot: array<f32>;\n@group(0) @binding(5) var<storage, read_write> kv_cache: array<f32>;\n\n@compute @workgroup_size(64)\nfn prep_qkv(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n  let qW = params.heads * params.head_dim;\n  let kvW = params.kv_heads * params.head_dim;\n  let half = params.head_dim >> 1u;\n  let total_q_pairs = params.T * params.heads * half;\n  let idx = (wg.y * params.grid_x + wg.x) * 64u + lid;\n  if (idx < total_q_pairs) {\n    let t = idx / (params.heads * half);\n    let rem = idx - t * (params.heads * half);\n    let h = rem / half;\n    let pair = rem - h * half;\n    let stride = select(qW, 3u * qW, params.is_fused_qkv == 1u);\n    let q0_i = t * stride + h * params.head_dim + pair;\n    var q0 = q_or_qkv[q0_i];\n    var q1 = q_or_qkv[q0_i + half];\n    if (params.use_rope == 1u) {\n      let pos = f32(params.pos_offset + t);\n      let freq = pos / pow(params.rope_base, f32(pair * 2u) / f32(params.head_dim));\n      let c = cos(freq);\n      let s = sin(freq);\n      let nq0 = q0 * c - q1 * s;\n      let nq1 = q1 * c + q0 * s;\n      q0 = nq0;\n      q1 = nq1;\n    }\n    let dst_i = t * qW + h * params.head_dim + pair;\n    q_rot[dst_i] = q0;\n    q_rot[dst_i + half] = q1;\n  }\n\n  let total_kv_pairs = params.T * params.kv_heads * half;\n  if (idx < total_kv_pairs) {\n    let t = idx / (params.kv_heads * half);\n    let rem = idx - t * (params.kv_heads * half);\n    let kh = rem / half;\n    let pair = rem - kh * half;\n    var k0: f32;\n    var k1: f32;\n    var v0: f32;\n    var v1: f32;\n    if (params.is_fused_qkv == 1u) {\n      let base = t * 3u * qW;\n      let ko = base + qW + kh * params.head_dim + pair;\n      let vo = base + 2u * qW + kh * params.head_dim + pair;\n      k0 = q_or_qkv[ko];\n      k1 = q_or_qkv[ko + half];\n      v0 = q_or_qkv[vo];\n      v1 = q_or_qkv[vo + half];\n    } else {\n      let ko = t * kvW + kh * params.head_dim + pair;\n      k0 = k_in[ko];\n      k1 = k_in[ko + half];\n      v0 = v_in[ko];\n      v1 = v_in[ko + half];\n    }\n    if (params.use_rope == 1u) {\n      let pos = f32(params.pos_offset + t);\n      let freq = pos / pow(params.rope_base, f32(pair * 2u) / f32(params.head_dim));\n      let c = cos(freq);\n      let s = sin(freq);\n      let nk0 = k0 * c - k1 * s;\n      let nk1 = k1 * c + k0 * s;\n      k0 = nk0;\n      k1 = nk1;\n    }\n    let pos_idx = params.pos_offset + t;\n    let cache_base = (params.layer * params.max_seq + pos_idx) * (2u * kvW);\n    let co = cache_base + kh * params.head_dim + pair;\n    kv_cache[co] = k0;\n    kv_cache[co + half] = k1;\n    kv_cache[co + kvW] = v0;\n    kv_cache[co + kvW + half] = v1;\n  }\n}\n`;\n\nfunction makeAttnMixShader(headDim) {\n  const hdCap = Math.max(2, headDim);\n  const dPerThread = Math.max(1, Math.ceil(hdCap / 64));\n  return `\nstruct AttnMixParams {\n  T: u32,\n  heads: u32,\n  kv_heads: u32,\n  head_dim: u32,\n  max_seq: u32,\n  pos_offset: u32,\n  local_layer: u32,\n  inv_sqrt_hd: f32,\n  grid_x: u32,\n  pad0: u32,\n  pad1: u32,\n  pad2: u32,\n}\n@group(0) @binding(0) var<uniform> params: AttnMixParams;\n@group(0) @binding(1) var<storage, read> q_rot: array<f32>;\n@group(0) @binding(2) var<storage, read> kv_cache: array<f32>;\n@group(0) @binding(3) var<storage, read_write> att_out: array<f32>;\n\nvar<workgroup> q_sh: array<f32, ${hdCap}>;\nvar<workgroup> tile_s: array<f32, 64>;\nvar<workgroup> red: array<f32, 64>;\nvar<workgroup> ctrl: array<f32, 3>;\n\n@compute @workgroup_size(64)\nfn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n  let job = wg.y * params.grid_x + wg.x;\n  if (job >= params.T * params.heads) { return; }\n  let t = job / params.heads;\n  let h = job - t * params.heads;\n  let hd = params.head_dim;\n  let qW = params.heads * hd;\n  let kvW = params.kv_heads * hd;\n  let kv_h = h / (params.heads / params.kv_heads);\n  let pos = params.pos_offset + t;\n\n  for (var d = lid; d < hd; d += 64u) {\n    q_sh[d] = q_rot[t * qW + h * hd + d];\n  }\n  if (lid == 0u) {\n    ctrl[1] = -1e30;\n    ctrl[2] = 0.0;\n  }\n  workgroupBarrier();\n\n  let layer_base = params.local_layer * params.max_seq * (2u * kvW);\n  var acc_v: array<f32, ${dPerThread}>;\n  for (var c = 0u; c < ${dPerThread}u; c++) { acc_v[c] = 0.0; }\n\n  for (var j0 = 0u; j0 <= pos; j0 += 64u) {\n    let j = j0 + lid;\n    var s = -1e30;\n    if (j <= pos) {\n      let k_off = layer_base + j * (2u * kvW) + kv_h * hd;\n      var dot_qk = 0.0;\n      for (var d = 0u; d < hd; d++) {\n        dot_qk += q_sh[d] * kv_cache[k_off + d];\n      }\n      s = dot_qk * params.inv_sqrt_hd;\n    }\n    red[lid] = s;\n    for (var st = 32u; st > 0u; st >>= 1u) {\n      workgroupBarrier();\n      if (lid < st) { red[lid] = max(red[lid], red[lid + st]); }\n    }\n    workgroupBarrier();\n    let tile_max = red[0];\n    let old_max = ctrl[1];\n    let new_max = max(old_max, tile_max);\n    let w = select(0.0, exp(s - new_max), j <= pos);\n    tile_s[lid] = w;\n    red[lid] = w;\n    for (var st = 32u; st > 0u; st >>= 1u) {\n      workgroupBarrier();\n      if (lid < st) { red[lid] += red[lid + st]; }\n    }\n    workgroupBarrier();\n    let alpha = select(0.0, exp(old_max - new_max), old_max > -1e29);\n    if (lid == 0u) {\n      ctrl[0] = alpha;\n      ctrl[1] = new_max;\n      ctrl[2] = ctrl[2] * alpha + red[0];\n    }\n    workgroupBarrier();\n    let a_scale = ctrl[0];\n    let tk_end = min(64u, pos - j0 + 1u);\n    for (var c = 0u; c < ${dPerThread}u; c++) {\n      let d = c * 64u + lid;\n      if (d < hd) {\n        var v_sum = acc_v[c] * a_scale;\n        for (var tk = 0u; tk < tk_end; tk++) {\n          let v_off = layer_base + (j0 + tk) * (2u * kvW) + kvW + kv_h * hd + d;\n          v_sum += tile_s[tk] * kv_cache[v_off];\n        }\n        acc_v[c] = v_sum;\n      }\n    }\n    workgroupBarrier();\n  }\n\n  let inv_sum = 1.0 / ctrl[2];\n  for (var c = 0u; c < ${dPerThread}u; c++) {\n    let d = c * 64u + lid;\n    if (d < hd) {\n      att_out[t * qW + h * hd + d] = acc_v[c] * inv_sum;\n    }\n  }\n}\n`;\n}\n\nconst FFN_ACT_WGSL =\n  DAWG_WGSL_COMMON +\n  `\nstruct ActParams {\n  count: u32,\n  mode: u32,\n  grid_x: u32,\n  pad0: u32,\n}\n@group(0) @binding(0) var<uniform> params: ActParams;\n@group(0) @binding(1) var<storage, read> up_in: array<f32>;\n@group(0) @binding(2) var<storage, read_write> h_io: array<f32>;\n\n@compute @workgroup_size(256)\nfn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n  let idx = (wg.y * params.grid_x + wg.x) * 256u + lid;\n  if (idx >= params.count) { return; }\n  let v = h_io[idx];\n  if (params.mode == 0u) {\n    h_io[idx] = gelu_tanh(v);\n  } else {\n    let sig = 1.0 / (1.0 + exp(-clamp(v, -80.0, 80.0)));\n    h_io[idx] = (v * sig) * up_in[idx];\n  }\n}\n`;\n\nconst HEAD_WGSL = `\nstruct HeadParams {\n  W: u32,\n  D_tok: u32,\n  vocab: u32,\n  last_tok_off: u32,\n  grid_x: u32,\n  pad0: u32,\n  pad1: u32,\n  pad2: u32,\n}\n@group(0) @binding(0) var<uniform> params: HeadParams;\n@group(0) @binding(1) var<storage, read> vec_in: array<f32>;\n@group(0) @binding(2) var<storage, read> mat_f16: array<u32>;\n@group(0) @binding(3) var<storage, read_write> vec_out: array<f32>;\n\nvar<workgroup> part: array<f32, 64>;\n\nfn m16(idx: u32) -> f32 {\n  return unpack2x16float(mat_f16[idx >> 1u])[idx & 1u];\n}\n\n@compute @workgroup_size(64)\nfn stage1_proj(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n  let d = wg.x;\n  if (d >= params.D_tok) { return; }\n  var acc = 0.0;\n  for (var i = lid; i < params.W; i += 64u) {\n    acc += vec_in[params.last_tok_off + i] * m16(i * params.D_tok + d);\n  }\n  part[lid] = acc;\n  for (var s = 32u; s > 0u; s >>= 1u) {\n    workgroupBarrier();\n    if (lid < s) { part[lid] += part[lid + s]; }\n  }\n  if (lid == 0u) { vec_out[d] = part[0]; }\n}\n\n@compute @workgroup_size(64)\nfn stage2_vocab(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n  let row = wg.y * params.grid_x + wg.x;\n  if (row >= params.vocab) { return; }\n  let inner = select(params.D_tok, params.W, params.D_tok == 0u);\n  let in_off = select(0u, params.last_tok_off, params.D_tok == 0u);\n  let half_in = inner >> 1u;\n  let w_base = row * half_in;\n  var acc = 0.0;\n  for (var k = lid; k < half_in; k += 64u) {\n    let pair = unpack2x16float(mat_f16[w_base + k]);\n    let x0 = vec_in[in_off + (k << 1u)];\n    let x1 = vec_in[in_off + (k << 1u) + 1u];\n    acc += pair.x * x0 + pair.y * x1;\n  }\n  part[lid] = acc;\n  for (var s = 32u; s > 0u; s >>= 1u) {\n    workgroupBarrier();\n    if (lid < s) { part[lid] += part[lid + s]; }\n  }\n  if (lid == 0u) { vec_out[row] = part[0]; }\n}\n`;\n\nasync function createWebGPUEngine(packedWeights, info) {\n  if (!navigator.gpu) return null;\n  const cfg = resolveConfigGPU(info, packedWeights.byteLength);\n  if (\n    cfg.latent < 1 ||\n    (cfg.head_dim & 1) !== 0 ||\n    cfg.width % cfg.tile !== 0 ||\n    cfg.ffn % cfg.tile !== 0\n  ) {\n    return null;\n  }\n  const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });\n  if (!adapter) return null;\n\n  const lim = adapter.limits;\n  const device = await adapter.requestDevice({\n    requiredLimits: {\n      maxBufferSize: lim.maxBufferSize,\n      maxStorageBufferBindingSize: lim.maxStorageBufferBindingSize,\n      maxComputeWorkgroupStorageSize: lim.maxComputeWorkgroupStorageSize,\n    },\n  });\n\n  let lost = false;\n  device.lost.then(() => {\n    lost = true;\n  });\n\n  const families = buildFamilySpecs(cfg);\n  const srcU16 = new Uint16Array(packedWeights);\n  let cursor = 0;\n  const takeRange = (elems) => {\n    const start = cursor;\n    cursor += elems;\n    if (cursor > srcU16.length) {\n      device.destroy();\n      throw Error('Incompatible model layout.');\n    }\n    return { start, elems };\n  };\n\n  // Parse header slices (in uint16 elements) matching export.py byte-for-byte.\n  const tokCodesSlice = takeRange(\n    cfg.token_values > 0 ? cfg.vocab * cfg.token_values : cfg.vocab * cfg.width,\n  );\n  const tokProjSlice = cfg.token_values > 0 ? takeRange(cfg.width * cfg.token_values) : null;\n  let lmHeadSlice = null;\n  if (cfg.arch === 'llama' && !cfg.tie_embeddings) {\n    lmHeadSlice = takeRange(cfg.vocab * cfg.width);\n  }\n  let posSlices = null;\n  if (cfg.position_values > 0) {\n    const dPos = cfg.position_values / (cfg.width / cfg.tile);\n    const pCodes = takeRange(cfg.context * cfg.position_values);\n    const pBanks = takeRange(cfg.banks * cfg.tile * dPos);\n    const pMi = takeRange(cfg.local_mlp_hidden * dPos);\n    const pMo = takeRange(dPos * cfg.local_mlp_hidden);\n    posSlices = {\n      start: pCodes.start,\n      elems: pCodes.elems + pBanks.elems + pMi.elems + pMo.elems,\n      bankOff: pBanks.start - pCodes.start,\n      miOff: pMi.start - pCodes.start,\n      moOff: pMo.start - pCodes.start,\n    };\n  }\n  const finalNormWSlice = takeRange(cfg.width);\n  const finalNormBSlice = cfg.arch === 'gpt2' ? takeRange(cfg.width) : null;\n\n  let total2DCodes = 0;\n  let vec1dTotalFloats = cfg.width * (cfg.arch === 'gpt2' ? 2 : 1); // reserve slot 0 for final_norm\n  const famMeta = [];\n  for (const spec of families) {\n    const isMatrix = spec.cols > 1;\n    if (isMatrix && (spec.cols % cfg.tile !== 0 || (spec.cols / cfg.tile) * cfg.latent < 4)) {\n      device.destroy();\n      return null;\n    }\n    const count = spec.rows * spec.cols;\n    const blocks = Math.ceil(count / cfg.tile);\n    const seed = takeRange(blocks * cfg.latent);\n    const effBanks = isMatrix ? Math.min(cfg.banks, blocks) : 1;\n    const bank = takeRange(effBanks * cfg.tile * cfg.latent);\n    const u = isMatrix && spec.rank > 0 ? takeRange(cfg.layers * spec.rows * spec.rank) : null;\n    const v = isMatrix && spec.rank > 0 ? takeRange(cfg.layers * spec.cols * spec.rank) : null;\n    const mi =\n      isMatrix && cfg.local_mlp_hidden > 0 ? takeRange(cfg.local_mlp_hidden * cfg.latent) : null;\n    const mo =\n      isMatrix && cfg.local_mlp_hidden > 0 ? takeRange(cfg.latent * cfg.local_mlp_hidden) : null;\n    const a = takeRange(cfg.predictor_hidden * (cfg.latent + 1));\n    const b = takeRange(cfg.predictor_hidden);\n    const c = takeRange(cfg.latent * cfg.predictor_hidden);\n    const d = takeRange(cfg.latent);\n    if (isMatrix) total2DCodes += cfg.layers * blocks * cfg.latent;\n    const vec1dOff = isMatrix ? 0 : vec1dTotalFloats;\n    if (!isMatrix) vec1dTotalFloats += cfg.layers * spec.rows;\n    famMeta.push({\n      spec,\n      isMatrix,\n      blocks,\n      effBanks,\n      seed,\n      bank,\n      u,\n      v,\n      mi,\n      mo,\n      a,\n      b,\n      c,\n      d,\n      vec1dOff,\n    });\n  }\n  if (cursor !== srcU16.length) {\n    device.destroy();\n    throw Error('Incompatible model layout.');\n  }\n\n  const cacheF16 =\n    (cfg.latent & 1) === 0 &&\n    (cfg.cache_dtype === 'f16' ||\n      (cfg.cache_dtype === 'auto' && total2DCodes * 4 > 256 * 1024 * 1024));\n  const maxBind = Math.floor(\n    Math.min(device.limits.maxStorageBufferBindingSize, device.limits.maxBufferSize) / 16,\n  ) * 16;\n\n  const usage = GPUBufferUsage;\n  device.pushErrorScope('out-of-memory');\n  device.pushErrorScope('validation');\n\n  const alloc = (bytes, flags) =>\n    device.createBuffer({ size: Math.max(16, Math.ceil(bytes / 4) * 4), usage: flags });\n\n  const uploadF16Range = (start, elems) => {\n    const byteLen = Math.ceil((elems * 2) / 4) * 4;\n    const buf = device.createBuffer({\n      size: Math.max(16, byteLen),\n      usage: usage.STORAGE,\n      mappedAtCreation: true,\n    });\n    new Uint16Array(buf.getMappedRange()).set(srcU16.subarray(start, start + elems));\n    buf.unmap();\n    return buf;\n  };\n\n  const uploadF16Segments = (segments) => {\n    const totalElems = segments.reduce((acc, s) => acc + (s ? s.elems : 0), 0);\n    const byteLen = Math.ceil((totalElems * 2) / 4) * 4;\n    const buf = device.createBuffer({\n      size: Math.max(16, byteLen),\n      usage: usage.STORAGE,\n      mappedAtCreation: true,\n    });\n    const dst = new Uint16Array(buf.getMappedRange());\n    let off = 0;\n    const offs = [];\n    for (const seg of segments) {\n      offs.push(off);\n      if (seg) {\n        dst.set(srcU16.subarray(seg.start, seg.start + seg.elems), off);\n        off += seg.elems;\n      }\n    }\n    buf.unmap();\n    return { buf, offs };\n  };\n\n  if (tokCodesSlice.elems * 2 > maxBind) {\n    await device.popErrorScope();\n    await device.popErrorScope();\n    device.destroy();\n    return null;\n  }\n\n  const dummyBuf = alloc(16, usage.STORAGE);\n  const tokCodesBuf = uploadF16Range(tokCodesSlice.start, tokCodesSlice.elems);\n  const tokProjBuf = tokProjSlice\n    ? uploadF16Range(tokProjSlice.start, tokProjSlice.elems)\n    : dummyBuf;\n  const lmHeadBuf = lmHeadSlice ? uploadF16Range(lmHeadSlice.start, lmHeadSlice.elems) : tokCodesBuf;\n  const posBuf = posSlices ? uploadF16Range(posSlices.start, posSlices.elems) : dummyBuf;\n\n  // Decode final_norm weights (and GPT-2 bias) to FP32 at offset 0 of vec1dBuf.\n  const vec1dBuf = alloc(vec1dTotalFloats * 4, usage.STORAGE | usage.COPY_DST);\n  const decodeF16ToF32 = (slice) => {\n    const out = new Float32Array(slice.elems);\n    for (let i = 0; i < slice.elems; i++) {\n      const h = srcU16[slice.start + i];\n      const exp = (h >> 10) & 31,\n        frac = h & 1023;\n      out[i] = (h >= 32768 ? -1 : 1) * (exp ? (1 + frac / 1024) * 2 ** (exp - 15) : frac * 2 ** -24);\n    }\n    return out;\n  };\n  device.queue.writeBuffer(vec1dBuf, 0, decodeF16ToF32(finalNormWSlice));\n  if (finalNormBSlice) {\n    device.queue.writeBuffer(vec1dBuf, cfg.width * 4, decodeF16ToF32(finalNormBSlice));\n  }\n\n  // Allocate per-family static weights, layer-chunked z_tilde caches, and layer-chunked U/V adapters.\n  let maxBlocksD = 0;\n  let maxCols = cfg.width;\n  let maxRows = cfg.width;\n  let maxRank = 0;\n  const famGPU = [];\n  for (const fm of famMeta) {\n    const { buf: staticBuf, offs } = uploadF16Segments([\n      fm.seed,\n      fm.bank,\n      fm.mi,\n      fm.mo,\n      fm.a,\n      fm.b,\n      fm.c,\n      fm.d,\n    ]);\n    maxBlocksD = Math.max(maxBlocksD, fm.blocks * cfg.latent);\n    if (!fm.isMatrix) {\n      famGPU.push({ ...fm, staticBuf, offs });\n      continue;\n    }\n    maxCols = Math.max(maxCols, fm.spec.cols);\n    maxRows = Math.max(maxRows, fm.spec.rows);\n    maxRank = Math.max(maxRank, fm.spec.rank);\n\n    const bytesPerLayerZ = fm.blocks * cfg.latent * (cacheF16 ? 2 : 4);\n    if (bytesPerLayerZ > maxBind) {\n      await device.popErrorScope();\n      await device.popErrorScope();\n      device.destroy();\n      return null;\n    }\n    const zLayersPerChunk = Math.max(1, Math.min(cfg.layers, Math.floor(maxBind / bytesPerLayerZ)));\n    const zChunks = [];\n    for (let l0 = 0; l0 < cfg.layers; l0 += zLayersPerChunk) {\n      const cnt = Math.min(zLayersPerChunk, cfg.layers - l0);\n      zChunks.push(alloc(cnt * bytesPerLayerZ, usage.STORAGE));\n    }\n\n    const chunkedUpload = (slice, elemsPerLayer) => {\n      if (!slice) return { layersPerChunk: cfg.layers, chunks: [dummyBuf] };\n      const bpl = elemsPerLayer * 2;\n      const lpc = Math.max(1, Math.min(cfg.layers, Math.floor(maxBind / bpl)));\n      const chunks = [];\n      for (let l0 = 0; l0 < cfg.layers; l0 += lpc) {\n        const cnt = Math.min(lpc, cfg.layers - l0);\n        chunks.push(uploadF16Range(slice.start + l0 * elemsPerLayer, cnt * elemsPerLayer));\n      }\n      return { layersPerChunk: lpc, chunks };\n    };\n    const uPack = chunkedUpload(fm.u, fm.spec.rows * fm.spec.rank);\n    const vPack = chunkedUpload(fm.v, fm.spec.cols * fm.spec.rank);\n\n    famGPU.push({\n      ...fm,\n      staticBuf,\n      offs,\n      zLayersPerChunk,\n      zChunks,\n      uLayersPerChunk: uPack.layersPerChunk,\n      uChunks: uPack.chunks,\n      vLayersPerChunk: vPack.layersPerChunk,\n      vChunks: vPack.chunks,\n    });\n  }\n\n  // Runtime activation, state, and layer-chunked KV-cache buffers.\n  const maxBatch = cfg.max_seq;\n  const qW = cfg.heads * cfg.head_dim;\n  const kvW = cfg.kv_heads * cfg.head_dim;\n  const kvBytesPerLayer = cfg.max_seq * 2 * kvW * 4;\n  if (kvBytesPerLayer > maxBind) {\n    await device.popErrorScope();\n    await device.popErrorScope();\n    device.destroy();\n    return null;\n  }\n  const kvLayersPerChunk = Math.max(1, Math.min(cfg.layers, Math.floor(maxBind / kvBytesPerLayer)));\n  const kvChunks = [];\n  for (let l0 = 0; l0 < cfg.layers; l0 += kvLayersPerChunk) {\n    const cnt = Math.min(kvLayersPerChunk, cfg.layers - l0);\n    kvChunks.push(alloc(cnt * kvBytesPerLayer, usage.STORAGE));\n  }\n\n  const stateZBuf = alloc(maxBlocksD * 4, usage.STORAGE);\n  const idsBuf = alloc(maxBatch * 4, usage.STORAGE | usage.COPY_DST);\n  const xBuf = alloc(maxBatch * cfg.width * 4, usage.STORAGE);\n  const nBuf = alloc(maxBatch * cfg.width * 4, usage.STORAGE);\n  const qkvOrQBuf = alloc(maxBatch * (cfg.arch === 'gpt2' ? 3 * cfg.width : qW) * 4, usage.STORAGE);\n  const kBuf = cfg.arch === 'llama' ? alloc(maxBatch * kvW * 4, usage.STORAGE) : dummyBuf;\n  const vBuf = cfg.arch === 'llama' ? alloc(maxBatch * kvW * 4, usage.STORAGE) : dummyBuf;\n  const qRotBuf = alloc(maxBatch * qW * 4, usage.STORAGE);\n  const attBuf = alloc(maxBatch * qW * 4, usage.STORAGE);\n  const hBuf = alloc(maxBatch * cfg.ffn * 4, usage.STORAGE);\n  const upBuf = cfg.arch === 'llama' ? alloc(maxBatch * cfg.ffn * 4, usage.STORAGE) : dummyBuf;\n  const maxStripsD = (maxCols / cfg.tile) * cfg.latent;\n  const tmpBanksBuf = alloc(maxBatch * cfg.banks * maxStripsD * 4, usage.STORAGE);\n  const lowBuf = alloc(maxBatch * Math.max(1, maxRank) * 4, usage.STORAGE);\n  const featBuf = alloc(Math.max(16, cfg.token_values * 4), usage.STORAGE);\n  const scoresBuf = alloc(cfg.vocab * 4, usage.STORAGE | usage.COPY_SRC);\n  const readbackBuf = alloc(cfg.vocab * 4, usage.COPY_DST | usage.MAP_READ);\n\n  // Dynamic-offset uniform slab (sized dynamically for deep 32L-128L stacks).\n  const UNI_STRIDE = 256;\n  const MAX_OPS = Math.max(1024, cfg.layers * 36 + 64);\n  const uniSlab = new ArrayBuffer(MAX_OPS * UNI_STRIDE);\n  const uniU32 = new Uint32Array(uniSlab);\n  const uniF32 = new Float32Array(uniSlab);\n  const uniBuf = alloc(MAX_OPS * UNI_STRIDE, usage.UNIFORM | usage.COPY_DST);\n\n  // Compile compute pipelines with explicit dynamic-uniform layout on binding 0.\n  async function makePipe(code, entryPoint, numStorageRead, numStorageRW) {\n    const entries = [\n      {\n        binding: 0,\n        visibility: GPUShaderStage.COMPUTE,\n        buffer: { type: 'uniform', hasDynamicOffset: true },\n      },\n    ];\n    for (let i = 0; i < numStorageRead; i++) {\n      entries.push({\n        binding: 1 + i,\n        visibility: GPUShaderStage.COMPUTE,\n        buffer: { type: 'read-only-storage' },\n      });\n    }\n    for (let i = 0; i < numStorageRW; i++) {\n      entries.push({\n        binding: 1 + numStorageRead + i,\n        visibility: GPUShaderStage.COMPUTE,\n        buffer: { type: 'storage' },\n      });\n    }\n    const bgl = device.createBindGroupLayout({ entries });\n    const layout = device.createPipelineLayout({ bindGroupLayouts: [bgl] });\n    const mod = device.createShaderModule({ code });\n    const pipe = await device.createComputePipelineAsync({\n      layout,\n      compute: { module: mod, entryPoint },\n    });\n    return { pipe, bgl };\n  }\n\n  const dPos = cfg.position_values > 0 ? cfg.position_values / (cfg.width / cfg.tile) : 1;\n  const embedShader = makeEmbedShader(dPos);\n  const [\n    pPrep,\n    pPrep1D,\n    pEmbedTok,\n    pEmbedPos,\n    pNorm,\n    pBankProj,\n    pLoraV,\n    pLinRows,\n    pAttnPrep,\n    pAttnMix,\n    pFfnAct,\n    pHead1,\n    pHead2,\n  ] = await Promise.all([\n    makePipe(makePrepareShader(cacheF16, cfg.latent), 'main', 1, 2),\n    makePipe(PREPARE_1D_DECODE_WGSL, 'main', 2, 1),\n    makePipe(embedShader, 'embed_tok', 4, 1),\n    makePipe(embedShader, 'embed_pos', 4, 1),\n    makePipe(NORM_WGSL, 'main', 2, 1),\n    makePipe(LINEAR_PREP_WGSL, 'bank_proj', 2, 1),\n    makePipe(LORA_V_WGSL, 'main', 2, 1),\n    makePipe(makeLinearRowsShader(cacheF16), 'main', 5, 1),\n    makePipe(ATTN_WGSL, 'prep_qkv', 3, 2),\n    makePipe(makeAttnMixShader(cfg.head_dim), 'main', 2, 1),\n    makePipe(FFN_ACT_WGSL, 'main', 1, 1),\n    makePipe(HEAD_WGSL, 'stage1_proj', 2, 1),\n    makePipe(HEAD_WGSL, 'stage2_vocab', 2, 1),\n  ]);\n\n  const valErr = await device.popErrorScope();\n  const oomErr = await device.popErrorScope();\n  if (valErr || oomErr) {\n    device.destroy();\n    return null;\n  }\n\n  const bind = (pObj, bufs) =>\n    device.createBindGroup({\n      layout: pObj.bgl,\n      entries: [\n        { binding: 0, resource: { buffer: uniBuf, size: UNI_STRIDE } },\n        ...bufs.map((buffer, i) => ({ binding: i + 1, resource: { buffer } })),\n      ],\n    });\n\n  // Pre-build reusable bind groups (including per-chunk KV cache groups).\n  const bgEmbedTok = bind(pEmbedTok, [idsBuf, tokCodesBuf, tokProjBuf, posBuf, xBuf]);\n  const bgEmbedPos = bind(pEmbedPos, [idsBuf, tokCodesBuf, tokProjBuf, posBuf, xBuf]);\n  const bgNormX = bind(pNorm, [xBuf, vec1dBuf, nBuf]);\n  const bgAttnPrepByChunk = kvChunks.map((kvb) =>\n    bind(pAttnPrep, [qkvOrQBuf, kBuf, vBuf, qRotBuf, kvb]),\n  );\n  const bgAttnMixByChunk = kvChunks.map((kvb) => bind(pAttnMix, [qRotBuf, kvb, attBuf]));\n  const bgFfnAct = bind(pFfnAct, [upBuf, hBuf]);\n  const bgHead1 = bind(pHead1, [nBuf, tokProjBuf, featBuf]);\n  const bgHead2 = bind(pHead2, [cfg.token_values > 0 ? featBuf : nBuf, lmHeadBuf, scoresBuf]);\n\n  const byName = Object.fromEntries(famGPU.map((f) => [f.spec.name, f]));\n  for (const f of famGPU) {\n    if (!f.isMatrix) {\n      f.bgPrep = bind(pPrep, [f.staticBuf, stateZBuf, dummyBuf]);\n      f.bgPrep1D = bind(pPrep1D, [f.staticBuf, stateZBuf, vec1dBuf]);\n    } else {\n      f.bgPrepByChunk = f.zChunks.map((zb) => bind(pPrep, [f.staticBuf, stateZBuf, zb]));\n    }\n  }\n\n  // Helper to pre-build per-layer linear bind groups for `(family, srcBuf, dstBuf, biasFamName)`.\n  function makeLinearOp(famName, srcB, dstB, biasName) {\n    const f = byName[famName];\n    const biasFam = biasName ? byName[biasName] : null;\n    const bgBank = bind(pBankProj, [srcB, f.staticBuf, tmpBanksBuf]);\n    const bgVByLayer = [];\n    const bgRowsByLayer = [];\n    for (let l = 0; l < cfg.layers; l++) {\n      const zChunk = f.zChunks[Math.floor(l / f.zLayersPerChunk)];\n      const uChunk = f.uChunks[Math.floor(l / f.uLayersPerChunk)];\n      const vChunk = f.vChunks[Math.floor(l / f.vLayersPerChunk)];\n      bgVByLayer.push(f.spec.rank > 0 ? bind(pLoraV, [srcB, vChunk, lowBuf]) : null);\n      bgRowsByLayer.push(bind(pLinRows, [zChunk, tmpBanksBuf, uChunk, lowBuf, vec1dBuf, dstB]));\n    }\n    return { f, biasFam, bgBank, bgVByLayer, bgRowsByLayer };\n  }\n\n  const linOps =\n    cfg.arch === 'llama'\n      ? {\n          q: makeLinearOp('q_proj', nBuf, qkvOrQBuf, null),\n          k: makeLinearOp('k_proj', nBuf, kBuf, null),\n          v: makeLinearOp('v_proj', nBuf, vBuf, null),\n          o: makeLinearOp('o_proj', attBuf, xBuf, null),\n          gate: makeLinearOp('gate_proj', nBuf, hBuf, null),\n          up: makeLinearOp('up_proj', nBuf, upBuf, null),\n          down: makeLinearOp('down_proj', hBuf, xBuf, null),\n        }\n      : {\n          qkv: makeLinearOp('qkv_w', nBuf, qkvOrQBuf, 'qkv_b'),\n          attn: makeLinearOp('attn_w', attBuf, xBuf, 'attn_b'),\n          up: makeLinearOp('up_w', nBuf, hBuf, 'up_b'),\n          down: makeLinearOp('down_w', hBuf, xBuf, 'down_b'),\n        };\n\n  const grid2D = (total) => {\n    const gx = Math.min(total, 32768);\n    return [gx, Math.ceil(total / gx)];\n  };\n\n  let prepared = false;\n\n  // Advance and cache all L layers of refined codes + 1D vectors on the GPU.\n  async function prepareAll(onLayer) {\n    if (prepared) return;\n    // Process one family across all L layers per command submission so `stateZBuf`\n    // is reused across families without allocating L-layer recurrent scratch, while\n    // staying far below OS GPU watchdog timeouts even on 7B-13B shapes.\n    const totalFams = famGPU.length;\n    let reportedLayer = 0;\n    for (let fi = 0; fi < totalFams; fi++) {\n      const f = famGPU[fi];\n      let op = 0;\n      const cmd = device.createCommandEncoder();\n      const pass = cmd.beginComputePass();\n      const [gx, gy] = grid2D(Math.ceil(f.blocks / 64));\n      // Shared-memory cache range covers [mi..d] (from f.offs[2] through end of f.d).\n      const shStartElem = f.isMatrix && f.mi ? f.offs[2] : f.offs[4];\n      const shEndElem = f.offs[7] + f.d.elems;\n      const shBaseU32 = shStartElem >> 1;\n      const shWords = Math.ceil(shEndElem / 2) - shBaseU32;\n      const useShared = shWords <= 3072 ? shWords : 0;\n      for (let l = 0; l < cfg.layers; l++) {\n        const base = (op * UNI_STRIDE) >> 2;\n        const localL = f.isMatrix ? l % f.zLayersPerChunk : 0;\n        uniU32[base + 0] = f.blocks;\n        uniU32[base + 1] = cfg.latent;\n        uniU32[base + 2] = cfg.predictor_hidden;\n        uniU32[base + 3] = f.isMatrix ? cfg.local_mlp_hidden : 0;\n        uniU32[base + 4] = l;\n        uniU32[base + 5] = localL;\n        uniU32[base + 6] = f.isMatrix ? 1 : 0;\n        uniU32[base + 7] = f.spec.rows;\n        uniU32[base + 8] = gx;\n        uniU32[base + 9] = f.offs[0];\n        uniU32[base + 10] = f.offs[1];\n        uniU32[base + 11] = f.offs[2];\n        uniU32[base + 12] = f.offs[3];\n        uniU32[base + 13] = f.offs[4];\n        uniU32[base + 14] = f.offs[5];\n        uniU32[base + 15] = f.offs[6];\n        uniU32[base + 16] = f.offs[7];\n        uniF32[base + 17] = cfg.layers > 1 ? l / (cfg.layers - 1) : 0;\n        uniF32[base + 18] = f.spec.scale;\n        uniF32[base + 19] = f.spec.offset;\n        uniU32[base + 20] = shBaseU32;\n        uniU32[base + 21] = useShared;\n\n        pass.setPipeline(pPrep.pipe);\n        pass.setBindGroup(\n          0,\n          f.isMatrix ? f.bgPrepByChunk[Math.floor(l / f.zLayersPerChunk)] : f.bgPrep,\n          [op * UNI_STRIDE],\n        );\n        pass.dispatchWorkgroups(gx, gy);\n        op++;\n\n        if (!f.isMatrix) {\n          const b1 = (op * UNI_STRIDE) >> 2;\n          uniU32[b1 + 0] = f.spec.rows;\n          uniU32[b1 + 1] = cfg.latent;\n          uniU32[b1 + 2] = l;\n          uniU32[b1 + 3] = f.offs[1];\n          uniU32[b1 + 4] = f.vec1dOff;\n          uniU32[b1 + 5] = 0;\n          uniF32[b1 + 6] = f.spec.scale;\n          uniF32[b1 + 7] = f.spec.offset;\n          pass.setPipeline(pPrep1D.pipe);\n          pass.setBindGroup(0, f.bgPrep1D, [op * UNI_STRIDE]);\n          pass.dispatchWorkgroups(Math.ceil(f.spec.rows / 64));\n          op++;\n        }\n      }\n      pass.end();\n      device.queue.writeBuffer(uniBuf, 0, uniSlab, 0, op * UNI_STRIDE);\n      device.queue.submit([cmd.finish()]);\n\n      const targetLayer = Math.floor(((fi + 1) * cfg.layers) / totalFams);\n      while (reportedLayer < targetLayer) {\n        reportedLayer++;\n        if (onLayer) onLayer(reportedLayer);\n      }\n    }\n    await device.queue.onSubmittedWorkDone();\n    prepared = true;\n  }\n\n  function recordForward(pass, T, posOffset, opRef) {\n    const nextOp = () => {\n      const o = opRef.v++;\n      return [o * UNI_STRIDE, (o * UNI_STRIDE) >> 2];\n    };\n\n    // 1. Token + optional tiled position embedding\n    {\n      const [off, b] = nextOp();\n      const [gx, gy] = grid2D(T * cfg.width);\n      uniU32[b + 0] = T;\n      uniU32[b + 1] = cfg.width;\n      uniU32[b + 2] = cfg.token_values;\n      uniU32[b + 3] = posOffset;\n      uniU32[b + 4] = cfg.position_values;\n      uniU32[b + 5] = cfg.banks;\n      uniU32[b + 6] = cfg.local_mlp_hidden;\n      uniU32[b + 7] = gx;\n      uniU32[b + 8] = posSlices ? posSlices.bankOff : 0;\n      uniU32[b + 9] = posSlices ? posSlices.miOff : 0;\n      uniU32[b + 10] = posSlices ? posSlices.moOff : 0;\n      uniU32[b + 11] = cfg.tile;\n      pass.setPipeline(pEmbedTok.pipe);\n      pass.setBindGroup(0, bgEmbedTok, [off]);\n      pass.dispatchWorkgroups(gx, gy);\n\n      if (cfg.position_values > 0) {\n        const [offP, bp] = nextOp();\n        const tilesPerRow = cfg.width / cfg.tile;\n        const [pgx, pgy] = grid2D(T * tilesPerRow);\n        uniU32.set(uniU32.subarray(b, b + 12), bp);\n        uniU32[bp + 7] = pgx;\n        pass.setPipeline(pEmbedPos.pipe);\n        pass.setBindGroup(0, bgEmbedPos, [offP]);\n        pass.dispatchWorkgroups(pgx, pgy);\n      }\n    }\n\n    const emitNorm = (wOff, bOff, hasBias) => {\n      const [off, b] = nextOp();\n      uniU32[b + 0] = T;\n      uniU32[b + 1] = cfg.width;\n      uniU32[b + 2] = wOff;\n      uniU32[b + 3] = bOff;\n      uniU32[b + 4] = cfg.arch === 'llama' ? 1 : 0;\n      uniU32[b + 5] = hasBias ? 1 : 0;\n      uniF32[b + 6] = cfg.norm_eps;\n      pass.setPipeline(pNorm.pipe);\n      pass.setBindGroup(0, bgNormX, [off]);\n      pass.dispatchWorkgroups(T);\n    };\n\n    const emitLinear = (op, layer, residual, reuseBanks = false) => {\n      const { f, biasFam } = op;\n      const strips = f.spec.cols / cfg.tile;\n      if (!reuseBanks) {\n        const [offB, bb] = nextOp();\n        const [bgx, bgy] = grid2D(T * strips);\n        uniU32[bb + 0] = T;\n        uniU32[bb + 1] = f.spec.cols;\n        uniU32[bb + 2] = strips;\n        uniU32[bb + 3] = cfg.latent;\n        uniU32[bb + 4] = f.effBanks;\n        uniU32[bb + 5] = f.offs[1];\n        uniU32[bb + 6] = bgx;\n        pass.setPipeline(pBankProj.pipe);\n        pass.setBindGroup(0, op.bgBank, [offB]);\n        pass.dispatchWorkgroups(bgx, bgy);\n      }\n      if (f.spec.rank > 0) {\n        const [offV, bv] = nextOp();\n        const [vgx, vgy] = grid2D(T * f.spec.rank);\n        uniU32[bv + 0] = T;\n        uniU32[bv + 1] = f.spec.cols;\n        uniU32[bv + 2] = f.spec.rank;\n        uniU32[bv + 3] = layer % f.vLayersPerChunk;\n        uniU32[bv + 4] = vgx;\n        pass.setPipeline(pLoraV.pipe);\n        pass.setBindGroup(0, op.bgVByLayer[layer], [offV]);\n        pass.dispatchWorkgroups(vgx, vgy);\n      }\n      {\n        const [offR, br] = nextOp();\n        const rowGroups = Math.ceil(f.spec.rows / 4);\n        const [rgx, rgy] = grid2D(T * rowGroups);\n        const loraScale =\n          cfg.lora_alpha > 0 && f.spec.rank > 0 ? cfg.lora_alpha / f.spec.rank : 1.0;\n        uniU32[br + 0] = T;\n        uniU32[br + 1] = f.spec.rows;\n        uniU32[br + 2] = (strips * cfg.latent) >> 2;\n        uniU32[br + 3] = f.effBanks;\n        uniU32[br + 4] = f.spec.rank;\n        uniU32[br + 5] = layer % f.zLayersPerChunk;\n        uniU32[br + 6] = layer % f.uLayersPerChunk;\n        uniU32[br + 7] = biasFam ? biasFam.vec1dOff + layer * biasFam.spec.rows : 0;\n        uniU32[br + 8] = biasFam ? 1 : 0;\n        uniU32[br + 9] = residual ? 1 : 0;\n        uniU32[br + 10] = rgx;\n        uniF32[br + 11] = f.spec.scale;\n        uniF32[br + 12] = loraScale;\n        pass.setPipeline(pLinRows.pipe);\n        pass.setBindGroup(0, op.bgRowsByLayer[layer], [offR]);\n        pass.dispatchWorkgroups(rgx, rgy);\n      }\n    };\n\n    const emitAttn = (layer) => {\n      const kvChunkIdx = Math.floor(layer / kvLayersPerChunk);\n      const kvLocalLayer = layer % kvLayersPerChunk;\n      const half = cfg.head_dim >> 1;\n      const totalPairs = T * Math.max(cfg.heads, cfg.kv_heads) * half;\n      const [pgx, pgy] = grid2D(Math.ceil(totalPairs / 64));\n      const [offP, bp] = nextOp();\n      uniU32[bp + 0] = T;\n      uniU32[bp + 1] = cfg.heads;\n      uniU32[bp + 2] = cfg.kv_heads;\n      uniU32[bp + 3] = cfg.head_dim;\n      uniU32[bp + 4] = cfg.max_seq;\n      uniU32[bp + 5] = posOffset;\n      uniU32[bp + 6] = kvLocalLayer;\n      uniU32[bp + 7] = cfg.arch === 'gpt2' ? 1 : 0;\n      uniU32[bp + 8] = cfg.arch === 'llama' ? 1 : 0;\n      uniF32[bp + 9] = cfg.rope_base;\n      uniF32[bp + 10] = 1.0 / Math.sqrt(cfg.head_dim);\n      uniU32[bp + 11] = pgx;\n      pass.setPipeline(pAttnPrep.pipe);\n      pass.setBindGroup(0, bgAttnPrepByChunk[kvChunkIdx], [offP]);\n      pass.dispatchWorkgroups(pgx, pgy);\n\n      const [mgx, mgy] = grid2D(T * cfg.heads);\n      const [offM, bm] = nextOp();\n      uniU32[bm + 0] = T;\n      uniU32[bm + 1] = cfg.heads;\n      uniU32[bm + 2] = cfg.kv_heads;\n      uniU32[bm + 3] = cfg.head_dim;\n      uniU32[bm + 4] = cfg.max_seq;\n      uniU32[bm + 5] = posOffset;\n      uniU32[bm + 6] = kvLocalLayer;\n      uniF32[bm + 7] = 1.0 / Math.sqrt(cfg.head_dim);\n      uniU32[bm + 8] = mgx;\n      pass.setPipeline(pAttnMix.pipe);\n      pass.setBindGroup(0, bgAttnMixByChunk[kvChunkIdx], [offM]);\n      pass.dispatchWorkgroups(mgx, mgy);\n    };\n\n    // 2. Transformer layers 0 .. L - 1\n    for (let l = 0; l < cfg.layers; l++) {\n      if (cfg.arch === 'llama') {\n        emitNorm(byName.attn_norm.vec1dOff + l * cfg.width, 0, false);\n        emitLinear(linOps.q, l, false);\n        emitLinear(linOps.k, l, false);\n        emitLinear(linOps.v, l, false);\n        emitAttn(l);\n        emitLinear(linOps.o, l, true);\n\n        emitNorm(byName.ffn_norm.vec1dOff + l * cfg.width, 0, false);\n        emitLinear(linOps.gate, l, false);\n        emitLinear(linOps.up, l, false);\n        {\n          const [offA, ba] = nextOp();\n          const cnt = T * cfg.ffn;\n          const [agx, agy] = grid2D(Math.ceil(cnt / 256));\n          uniU32[ba + 0] = cnt;\n          uniU32[ba + 1] = 1;\n          uniU32[ba + 2] = agx;\n          pass.setPipeline(pFfnAct.pipe);\n          pass.setBindGroup(0, bgFfnAct, [offA]);\n          pass.dispatchWorkgroups(agx, agy);\n        }\n        emitLinear(linOps.down, l, true);\n      } else {\n        emitNorm(\n          byName.ln1_w.vec1dOff + l * cfg.width,\n          byName.ln1_b.vec1dOff + l * cfg.width,\n          true,\n        );\n        emitLinear(linOps.qkv, l, false);\n        emitAttn(l);\n        emitLinear(linOps.attn, l, true);\n\n        emitNorm(\n          byName.ln2_w.vec1dOff + l * cfg.width,\n          byName.ln2_b.vec1dOff + l * cfg.width,\n          true,\n        );\n        emitLinear(linOps.up, l, false);\n        {\n          const [offA, ba] = nextOp();\n          const cnt = T * cfg.ffn;\n          const [agx, agy] = grid2D(Math.ceil(cnt / 256));\n          uniU32[ba + 0] = cnt;\n          uniU32[ba + 1] = 0;\n          uniU32[ba + 2] = agx;\n          pass.setPipeline(pFfnAct.pipe);\n          pass.setBindGroup(0, bgFfnAct, [offA]);\n          pass.dispatchWorkgroups(agx, agy);\n        }\n        emitLinear(linOps.down, l, true);\n      }\n    }\n\n    // 3. Final norm + two-stage (or untied) vocabulary logits for the final token (T - 1)\n    emitNorm(0, cfg.arch === 'gpt2' ? cfg.width : 0, cfg.arch === 'gpt2');\n    const lastTokOff = (T - 1) * cfg.width;\n    if (cfg.token_values > 0 && (cfg.arch === 'gpt2' || cfg.tie_embeddings)) {\n      const [off1, b1] = nextOp();\n      uniU32[b1 + 0] = cfg.width;\n      uniU32[b1 + 1] = cfg.token_values;\n      uniU32[b1 + 2] = cfg.vocab;\n      uniU32[b1 + 3] = lastTokOff;\n      pass.setPipeline(pHead1.pipe);\n      pass.setBindGroup(0, bgHead1, [off1]);\n      pass.dispatchWorkgroups(cfg.token_values);\n\n      const [off2, b2] = nextOp();\n      const [vgx, vgy] = grid2D(cfg.vocab);\n      uniU32[b2 + 0] = cfg.width;\n      uniU32[b2 + 1] = cfg.token_values;\n      uniU32[b2 + 2] = cfg.vocab;\n      uniU32[b2 + 3] = 0;\n      uniU32[b2 + 4] = vgx;\n      pass.setPipeline(pHead2.pipe);\n      pass.setBindGroup(0, bgHead2, [off2]);\n      pass.dispatchWorkgroups(vgx, vgy);\n    } else {\n      const [off2, b2] = nextOp();\n      const [vgx, vgy] = grid2D(cfg.vocab);\n      uniU32[b2 + 0] = cfg.width;\n      uniU32[b2 + 1] = 0;\n      uniU32[b2 + 2] = cfg.vocab;\n      uniU32[b2 + 3] = lastTokOff;\n      uniU32[b2 + 4] = vgx;\n      pass.setPipeline(pHead2.pipe);\n      pass.setBindGroup(0, bgHead2, [off2]);\n      pass.dispatchWorkgroups(vgx, vgy);\n    }\n  }\n\n  let lastScores = null;\n\n  async function runTokens(idList, posOffset) {\n    if (lost) throw Error('WebGPU device lost');\n    const T = idList.length;\n    if (T < 1 || posOffset + T > cfg.max_seq) throw Error('Context full');\n    for (let i = 0; i < T; i++) {\n      if (idList[i] < 0 || idList[i] >= cfg.vocab) throw Error('Invalid input token');\n    }\n    const idArr = new Uint32Array(idList);\n    device.queue.writeBuffer(idsBuf, 0, idArr);\n\n    // Ensure uniform slab handles arbitrarily deep stacks (e.g. 64-layer 13B > 1024 ops -> chunked if needed).\n    const opRef = { v: 0 };\n    const cmd = device.createCommandEncoder();\n    const pass = cmd.beginComputePass();\n    recordForward(pass, T, posOffset, opRef);\n    pass.end();\n    cmd.copyBufferToBuffer(scoresBuf, 0, readbackBuf, 0, cfg.vocab * 4);\n    device.queue.writeBuffer(uniBuf, 0, uniSlab, 0, opRef.v * UNI_STRIDE);\n    device.queue.submit([cmd.finish()]);\n\n    await readbackBuf.mapAsync(GPUMapMode.READ);\n    lastScores = new Float32Array(readbackBuf.getMappedRange(0, cfg.vocab * 4)).slice();\n    readbackBuf.unmap();\n    return lastScores;\n  }\n\n  return {\n    cfg,\n    cacheF16,\n    async prefill(ids, onLayer) {\n      if (!prepared) {\n        await prepareAll(onLayer);\n      } else if (onLayer) {\n        for (let l = 1; l <= cfg.layers; l++) onLayer(l);\n      }\n      await runTokens(ids, 0);\n    },\n    async step(id, pos) {\n      await runTokens([id], pos);\n      return true;\n    },\n    logits() {\n      return lastScores;\n    },\n    destroy() {\n      device.destroy();\n    },\n  };\n}\n\n// Full WebGPU WGSL transformer execution (transitions + latent GEMV/GEMM + GQA/MHA + vocab head)\n// with automatic fallback to the fixed-shape WASM SIMD CPU engine when WebGPU is unavailable.\nlet e = null,\n  compiled = null,\n  cpuCfg = null,\n  gpu = null,\n  savedWasm = null,\n  savedWeights = null,\n  savedInfo = null,\n  prepared = false,\n  tok,\n  pick,\n  vocabSize = N,\n  eosId = N - 1,\n  aborted = false;\n\nconst send = (type, data = {}) => postMessage({ type, ...data });\nconst pause = () => new Promise((resolve) => setTimeout(resolve, 0));\n\nasync function ensureWasmFallback() {\n  if (e) return;\n  if (!savedWasm || !savedWeights) {\n    throw Error('CPU fallback weights unavailable; reload the demo.');\n  }\n  ({ e, module: compiled, cfg: cpuCfg } = await engine(savedWasm, savedWeights, savedInfo));\n  savedWasm = savedWeights = null;\n}\n\nasync function dropToCpu() {\n  if (gpu) {\n    try {\n      gpu.destroy();\n    } catch {}\n    gpu = null;\n  }\n  await ensureWasmFallback();\n  send('ready', { gpu: false });\n}\n\nasync function initialize(assets, cpu) {\n  const { weights, info, vocab, wasm, klong } = assets;\n  const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', weights)), (v) =>\n    v.toString(16).padStart(2, '0'),\n  ).join('');\n  if (hash !== info.sha256) throw Error('The weights failed verification. Please reload the demo.');\n  tok = tokenizer(vocab);\n  vocabSize = vocab.length;\n  eosId = info.eos_id ?? vocabSize - 1;\n  pick = await sampler(klong);\n\n  savedInfo = info;\n  // Retain raw weights for automatic CPU WASM fallback if the checkpoint fits in WASM32 memory;\n  // release multi-hundred-MB buffers once WebGPU succeeds so multi-billion models don't double RAM.\n  const estCodeFloats =\n    (info?.config?.layers ?? 24) *\n    ((info?.config?.width ?? 1024) * (info?.config?.ffn ?? 4096) * 3) /\n    64 *\n    (info?.config?.latent ?? 4);\n  const fitsWasm32 = weights.byteLength * 2 + estCodeFloats * 4 < 3.2e9;\n  if (fitsWasm32 || cpu) {\n    savedWasm = wasm;\n    savedWeights = weights;\n  }\n\n  if (!cpu) {\n    try {\n      gpu = await createWebGPUEngine(weights, info);\n    } catch (err) {\n      console.warn('WebGPU engine unavailable, falling back to WASM', err);\n      gpu = null;\n    }\n  }\n  if (!gpu) {\n    savedWasm = wasm;\n    savedWeights = weights;\n    await ensureWasmFallback();\n  } else if (weights.byteLength > 160 * 1024 * 1024) {\n    // Free large CPU buffer after GPU upload on billion-scale models.\n    savedWasm = savedWeights = null;\n  }\n  send('ready', { gpu: !!gpu });\n}\n\nasync function logits() {\n  if (gpu) return gpu.logits();\n  e.project();\n  return new Float32Array(e.memory.buffer, e.output(), vocabSize);\n}\n\nasync function prefillCpu(ids) {\n  const totalLayers = e.num_layers();\n  const consume = (layer) => {\n    e.prefill(layer, ids.length);\n    send('layer', { layer: layer + 1, totalLayers });\n  };\n  const start = () =>\n    ids.forEach((id, pos) => {\n      if (!e.start_prompt(id, pos)) throw Error('Invalid input token');\n    });\n  start();\n  if (!prepared) {\n    const cores = navigator.hardwareConcurrency || 1;\n    const lanes = cores >= 10 ? 8 : cores >= 5 ? 4 : cores >= 3 ? 2 : 1;\n    if (lanes > 1) {\n      try {\n        await parallelLayers(e, compiled, lanes, consume);\n        prepared = true;\n        return;\n      } catch (error) {\n        // The coordinator's initial codes are untouched. Rebuild from layer 0\n        // even if a helper failed after part of the prompt had been processed.\n        console.warn('Using serial layer preparation', error);\n        start();\n      }\n    }\n  }\n  for (let layer = 0; layer < totalLayers; layer++) {\n    if (!prepared) e.prepare(layer, 1);\n    consume(layer);\n    if (prepared && ids.length > 16 && layer % 4 === 3) {\n      await pause();\n      if (aborted) return;\n    }\n  }\n  prepared = true;\n}\n\nasync function prefill(ids) {\n  if (gpu) {\n    try {\n      const totalLayers = gpu.cfg.layers;\n      await gpu.prefill(ids, (layer) => {\n        send('layer', { layer, totalLayers });\n      });\n      prepared = true;\n      return;\n    } catch (err) {\n      console.warn('WebGPU prefill failed, attempting CPU fallback', err);\n      await dropToCpu();\n    }\n  }\n  await prefillCpu(ids);\n}\n\nlet previous = [];\nasync function generate({ prompt, limit, temp, extend = false }) {\n  aborted = false;\n  const maxSeq = gpu ? gpu.cfg.max_seq : cpuCfg ? cpuCfg.max_seq : MAX;\n  const result = extend ? previous.slice() : [],\n    prior = result.length;\n  const ids = tok.encode(prompt).concat(result);\n  if (!ids.length || ids.length + limit > maxSeq) {\n    send('invalid', {\n      extend,\n      message:\n        'This prompt uses ' +\n        ids.length +\n        ' tokens. Leave room for ' +\n        limit +\n        ' more within the ' +\n        maxSeq +\n        '-token demo limit.',\n    });\n    return;\n  }\n  await prefill(ids);\n  if (aborted) return;\n  send('prefilled');\n  let ended = false,\n    start = performance.now();\n  for (let pos = ids.length; !aborted && result.length - prior < limit; pos++) {\n    const { ids: top, values, probs } = bestTokens(await logits());\n    // Keep raw probabilities visible while discouraging short loops in sampled text.\n    const history = ids.concat(result.slice(prior));\n    const excluded = new Set();\n    if (temp > 0)\n      for (let j = 2; j < history.length; j++) {\n        if (history[j - 2] === history.at(-2) && history[j - 1] === history.at(-1))\n          excluded.add(history[j]);\n      }\n    const allowed = top.map((id, i) => i).filter((i) => !excluded.has(top[i]));\n    const pool = allowed.length ? allowed : [0];\n    const index = pick(\n      pool.map((i) => values[i]),\n      temp,\n    );\n    const next = top[pool[index]];\n    if (next === eosId) {\n      ended = true;\n      break;\n    }\n    result.push(next);\n    send('token', {\n      text: tok.decode(result, true),\n      count: result.length,\n      candidates: probs.map((p, i) => ({\n        word: top[i] === eosId ? '[end]' : tok.decode([top[i]]),\n        p,\n        chosen: top[i] === next,\n      })),\n    });\n    await pause();\n    if (!aborted && result.length - prior < limit) {\n      if (gpu) {\n        try {\n          await gpu.step(next, pos);\n        } catch (err) {\n          console.warn('WebGPU step failed, switching to CPU fallback', err);\n          await dropToCpu();\n          const full = ids.concat(result.slice(prior));\n          await prefillCpu(full);\n        }\n      } else if (!e.step(next, pos)) {\n        throw Error('Context full');\n      }\n    }\n  }\n  const elapsed = performance.now() - start;\n  previous = result;\n  const count = result.length - prior;\n  send('done', {\n    text: tok.decode(result, true),\n    count,\n    rate: (count * 1000) / elapsed,\n    room: maxSeq - ids.length - count,\n    aborted,\n    ended,\n  });\n}\n\nonmessage = async ({ data }) => {\n  try {\n    if (data.type === 'stop') aborted = true;\n    if (data.type === 'init') await initialize(data.assets, data.cpu);\n    if (data.type === 'generate') await generate(data);\n  } catch (error) {\n    send('error', { message: error.message });\n  }\n};\n";
+let worker = null,
+  busy = false,
+  ready = false,
+  prepared = false,
+  cancel = null;
+const samples = [...document.querySelectorAll('[data-prompt]')];
+const cpu = new URLSearchParams(location.search).has('cpu');
+if (window.parent !== window && new URLSearchParams(location.search).has('embed')) {
+  document.body.classList.add('embedded-demo');
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !$('details').open) {
+      event.preventDefault();
+      window.parent.postMessage('dawg-close', '*');
+    }
+  });
+  window.parent.postMessage('dawg-ready', '*');
+}
+function statusText(text) {
+  $('status').textContent = text;
+}
+function progress(p, text) {
+  $('progress').hidden = false;
+  $('progress').value = p;
+  statusText(text);
+}
+function setBusy(flag) {
+  busy = flag;
+  document.body.classList.toggle('busy', flag);
+  $('run').classList.toggle('secondary', !flag && !$('more').hidden);
+  $('run').querySelector('span').textContent = flag
+    ? 'Stop'
+    : $('completion').hidden
+      ? 'Generate'
+      : 'Try again';
+  for (const el of [$('prompt'), $('limit'), $('temp'), ...samples]) el.disabled = flag;
+  $('actions').hidden = flag || $('completion').hidden;
+  if (!flag) $('progress').hidden = true;
+}
+function edit() {
+  $('more').hidden = $('completion').hidden = $('actions').hidden = $('predictions').hidden = true;
+  $('prompt').hidden = false;
+  $('prompt').focus();
+  setBusy(false);
+  statusText(ready ? 'Ready · Your text stays on this device' : initialStatus);
+}
+const initialStatus = offline
+  ? 'Offline model included · Your text stays on this device'
+  : $('status').textContent;
+statusText(initialStatus);
+$('runtime').textContent = cpu || !navigator.gpu ? 'WASM · CPU' : 'WebGPU if available';
+$('edit').onclick = edit;
+$('more').onclick = () => {
+  if (!ready || busy) return;
+  setBusy(true);
+  worker.postMessage({
+    type: 'generate',
+    prompt: $('prompt').value,
+    extend: true,
+    limit: Number($('limit').value),
+    temp: Number($('temp').value),
+  });
+};
+for (const button of samples)
+  button.onclick = () => {
+    $('prompt').value = button.dataset.prompt;
+    edit();
+  };
+$('temp').oninput = () => {
+  $('value').value = Number($('temp').value).toFixed(1);
+};
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('completion').textContent);
+    $('copy').textContent = 'Copied';
+    setTimeout(() => ($('copy').textContent = 'Copy text'), 1300);
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents($('completion'));
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    statusText('Text selected · Use your device’s copy command.');
+  }
+};
+for (const id of ['about', 'credits'])
+  $(id).onclick = () => {
+    $('details').showModal();
+    $('details').scrollTop = 0;
+  };
+function decode64(s) {
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s).buffer;
+  const bytes = new Uint8Array((s.length / 4) * 3);
+  let n = 0;
+  for (let j = 0; j < s.length; j += 262144) {
+    const part = atob(s.slice(j, j + 262144));
+    for (let i = 0; i < part.length; i++) bytes[n++] = part.charCodeAt(i);
+  }
+  return bytes.buffer.slice(0, n);
+}
+async function assets(signal) {
+  if (offline) {
+    const blob = JSON.parse($('embedded').textContent);
+    return {
+      weights: decode64(blob.weights),
+      wasm: decode64(blob.wasm),
+      klong: decode64(blob.klong),
+      vocab: blob.vocab,
+      info: blob.info,
+    };
+  }
+  async function get(path) {
+    const r = await fetch(path, { signal });
+    if (!r.ok) throw Error('Could not load ' + path + '. Check your connection and retry.');
+    return r;
+  }
+  const [info, vocab, wasm, klong] = await Promise.all([
+    get('model.json?v=352aa60c83f9').then((r) => r.json()),
+    get('vocab.json').then((r) => r.json()),
+    get('engine.wasm?v=8cb18f000f60').then((r) => r.arrayBuffer()),
+    get('klong.wasm').then((r) => r.arrayBuffer()),
+  ]);
+  // The public site pins a Hub revision. Self-contained hosting uses a sibling file.
+  const weightsURL = info.url || 'model.f16';
+  const response = await fetch(weightsURL, {
+    signal,
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+  });
+  if (!response.ok) throw Error('Could not download the weights. Please retry.');
+  const expectedBytes = info.bytes || Number(response.headers.get('content-length')) || 0;
+  const reader = response.body.getReader();
+  if (expectedBytes > 0) {
+    const mbLabel = Math.round(expectedBytes / 1e6) + ' MB';
+    const bytes = new Uint8Array(expectedBytes);
+    let at = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (at + value.length > bytes.length) {
+        await reader.cancel();
+        throw Error('Unexpected model size. Please reload the demo.');
+      }
+      bytes.set(value, at);
+      at += value.length;
+      progress((55 * at) / bytes.length, 'Loading model · ' + (at / 1e6).toFixed(1) + ' of ' + mbLabel);
+    }
+    if (at !== bytes.length) throw Error('Incomplete model download. Please retry.');
+    return { weights: bytes.buffer, info, vocab, wasm, klong };
+  }
+  const chunks = [];
+  let at = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    at += value.length;
+    progress(30, 'Loading model · ' + (at / 1e6).toFixed(1) + ' MB');
+  }
+  const bytes = new Uint8Array(at);
+  let off = 0;
+  for (const c of chunks) {
+    bytes.set(c, off);
+    off += c.length;
+  }
+  return { weights: bytes.buffer, info, vocab, wasm, klong };
+}
+function displayTokens(list) {
+  $('predictions').hidden = false;
+  $('choices').replaceChildren(
+    ...list.map(({ word, p, chosen }) => {
+      const item = document.createElement('div');
+      item.className = 'choice' + (chosen ? ' chosen' : '');
+      const name = document.createElement('span');
+      name.textContent = word.replaceAll('\n', '↵').replace(/^ /, '␣');
+      const pct = document.createElement('small');
+      pct.textContent = (100 * p).toFixed(1) + '%';
+      const bar = document.createElement('b');
+      bar.style.width = p * 100 + '%';
+      item.append(name, pct, bar);
+      return item;
+    }),
+  );
+}
+function reset(message) {
+  cancel?.abort();
+  worker?.terminate();
+  $('more').hidden = true;
+  worker = null;
+  ready = prepared = false;
+  setBusy(false);
+  statusText(message);
+}
+function runPrompt() {
+  $('start').textContent = $('prompt').value;
+  $('generated').textContent = '';
+  $('prompt').hidden = true;
+  $('completion').hidden = false;
+  worker.postMessage({
+    type: 'generate',
+    prompt: $('prompt').value,
+    limit: Number($('limit').value),
+    temp: Number($('temp').value),
+  });
+}
+function receive({ data: m }) {
+  if (m.type === 'layer') {
+    const start = prepared ? 0 : 55;
+    const total = m.totalLayers || 24;
+    progress(
+      start + (m.layer * (100 - start)) / total,
+      'Reading prompt · layer ' + m.layer + ' of ' + total,
+    );
+  }
+  if (m.type === 'ready') {
+    $('runtime').textContent = m.gpu ? 'WebGPU · FP32 math' : 'WASM · CPU · FP32 math';
+    if (!ready) {
+      ready = true;
+      runPrompt();
+    }
+  }
+  if (m.type === 'prefilled') {
+    prepared = true;
+    $('progress').hidden = true;
+    statusText('Predicting next token…');
+  }
+  if (m.type === 'token') {
+    $('generated').textContent = m.text;
+    displayTokens(m.candidates);
+    statusText('Generating · ' + m.count + ' tokens');
+  }
+  if (m.type === 'done') {
+    $('more').hidden = m.ended || !m.room;
+    $('generated').textContent = m.text;
+    setBusy(false);
+    const end = m.aborted ? 'Stopped' : m.ended ? 'End of text' : 'Complete';
+    statusText(
+      end +
+        ' · ' +
+        m.count +
+        (m.count === 1 ? ' token' : ' tokens') +
+        (m.count === 1
+          ? ' · Continue to step forward'
+          : m.count
+            ? ' · ' + m.rate.toFixed(1) + ' tokens/s'
+            : ' · Try another prompt'),
+    );
+  }
+  if (m.type === 'invalid') {
+    setBusy(false);
+    if (!m.extend) edit();
+    statusText(m.message);
+  }
+  if (m.type === 'error') reset(m.message);
+}
+async function run() {
+  if (busy) {
+    if (!prepared) reset('Loading cancelled. Select Generate to restart.');
+    else worker.postMessage({ type: 'stop' });
+    return;
+  }
+  if (!$('prompt').value.trim()) {
+    statusText('Write a prompt or choose an example.');
+    $('prompt').focus();
+    return;
+  }
+  $('predictions').hidden = true;
+  setBusy(true);
+  if (ready) {
+    runPrompt();
+    return;
+  }
+  const current = (cancel = new AbortController());
+  try {
+    progress(1, offline ? 'Opening local model…' : 'Loading model…');
+    await new Promise((resolve) => setTimeout(resolve, 35));
+    if (current.signal.aborted) return;
+    const files = await assets(current.signal);
+    if (current.signal.aborted) return;
+    progress(55, 'Verifying weights…');
+    const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
+    worker = new Worker(url);
+    URL.revokeObjectURL(url);
+    worker.onmessage = receive;
+    worker.onerror = () => reset('Could not start the worker. Try a current desktop browser.');
+    worker.postMessage({ type: 'init', assets: files, cpu }, [
+      files.weights,
+      files.wasm,
+      files.klong,
+    ]);
+  } catch (err) {
+    if (!current.signal.aborted) reset(err.message);
+  }
+}
+$('run').onclick = run;
+$('prompt').onkeydown = (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+    event.preventDefault();
+    run();
+  }
+};
+</script>
+</body></html>

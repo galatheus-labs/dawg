@@ -1,0 +1,86 @@
+{
+  "prefix": "Canvas: ",
+  "suffix": "\nAction:",
+  "values": {
+    "action": [
+      "draw",
+      "erase",
+      "reject"
+    ],
+    "motif": [
+      "tree",
+      "flower",
+      "house",
+      "mountain",
+      "sun",
+      "star",
+      "moon",
+      "planet",
+      "cloud",
+      "rocket",
+      "fish",
+      "boat"
+    ],
+    "color": [
+      "red",
+      "orange",
+      "yellow",
+      "green",
+      "blue",
+      "purple",
+      "pink",
+      "white"
+    ],
+    "row": [
+      "top",
+      "middle",
+      "bottom"
+    ],
+    "column": [
+      "left",
+      "center",
+      "right"
+    ]
+  },
+  "ids": [
+    [
+      3197,
+      28602,
+      4968
+    ],
+    [
+      5509,
+      15061,
+      2156,
+      8598,
+      4252,
+      3491,
+      8824,
+      5440,
+      6279,
+      10701,
+      5916,
+      8848
+    ],
+    [
+      2266,
+      10912,
+      7872,
+      4077,
+      4171,
+      14032,
+      11398,
+      2330
+    ],
+    [
+      1353,
+      3504,
+      4220
+    ],
+    [
+      1364,
+      3641,
+      826
+    ]
+  ]
+}

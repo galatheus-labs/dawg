@@ -3766,7 +3766,7 @@
     </template>
     <dialog id="demoView" aria-labelledby="demoTitle">
       <form method="dialog">
-        <span id="demoTitle">DAWG · Live demo</span>
+        <span id="demoTitle">DAWG Sketchbook</span>
         <button autofocus>Close <span aria-hidden="true">×</span></button>
       </form>
       <p id="demoMessage" role="status">Opening the demo…</p>
@@ -5640,7 +5640,7 @@
           window.removeEventListener("message", onDemo);
           frame.remove();
         };
-        frame.src = "demo/index.html?embed";
+        frame.src = "demo/index.html?embed&sketchbook";
         demoView.append(frame);
         demoView.showModal();
       };
