@@ -490,10 +490,13 @@ dialog p {
 .track div {
   height: 14px;
   border-radius: 4px;
-  background: #e1e9e2;
 }
 .track div {
   background: currentColor;
+}
+/* At equal precision the byte ratio is the stored parameter ratio. */
+.track .dawg-weight {
+  width: calc(100% * 73053536 / 1313626112);
 }
 .weight-row strong {
   font:

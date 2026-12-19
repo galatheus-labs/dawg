@@ -443,10 +443,13 @@ progress {
 .track, .track div {
   height: 14px;
   border-radius: 4px;
-  background: #e1e9e2;
 }
 .track div {
   background: currentColor;
+}
+/* At equal precision the byte ratio is the stored parameter ratio. */
+.track .dawg-weight {
+  width: calc(100% * 73053536 / 1313626112);
 }
 .weight-row strong {
   font: normal 26px/1.2 Georgia, serif;
@@ -795,7 +798,7 @@ summary {
     <p>DAWG-1.3B-d8 stores 73.05 million parameters. A dense transformer with the same 24 layers and hidden width of 2,048 would need <strong>17.98× as much weight storage</strong> at the same precision.</p>
     <div class="weight-row">
       <div>DAWG<span>73.05M parameters</span></div>
-      <div class="track" aria-hidden="true"><div style="width:5.56121%"></div></div>
+      <div class="track" aria-hidden="true"><div class="dawg-weight"></div></div>
       <strong>146.11 MB</strong>
     </div>
     <div class="weight-row">
