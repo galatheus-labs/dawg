@@ -80,7 +80,7 @@ function show(predictions, layout, example = false) {
   el('code').textContent = code.main + '\n\n' + code.definitions;
   el('who').textContent = 'Logo program · ' + picture.strokes.length + ' pen strokes';
   el('caption').textContent = example
-    ? 'Example · horse'
+    ? 'Example · ' + items.map((o) => o.name).join(', ')
     : (direct ? 'Library · ' : 'DAWG · ') +
       items.reduce((n, o) => n + o.count, 0) +
       ' ' +
@@ -348,12 +348,10 @@ async function init() {
   alphabetical = names.filter((n, i) => library[i]);
   el('count').textContent = alphabetical.length.toLocaleString('en-US');
   gallery();
-  if (!current && !el('run').disabled)
-    show(
-      [{ shape: names.indexOf('horse'), ink: inks.indexOf('teal'), count: 1, size: 0 }],
-      { relations: [] },
-      true,
-    );
+  if (!current && !el('run').disabled) {
+    const example = describe(el('prompt').defaultValue, new Set(alphabetical));
+    show(example.subjects.map(selectProcedure), example, true);
+  }
 }
 const initialized = init();
 initialized.catch((e) => fail(e.message));
