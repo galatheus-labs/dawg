@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DAWG Sketchbook · Draw with a language model in your browser</title>
+    <meta name="description" content="Give DAWG a drawing instruction or a clue. A 1.3B-shape language model runs locally in your browser and draws on a canvas.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2309766a' d='M2 2l14 7L30 2v7l-14 7L2 9zm0 10 14 7 14-7v7l-14 7L2 19z'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css?download" />
+    <script defer src="draw.js"></script>
+    <script defer src="app.js?download"></script>
+  </head>
+  <body data-hosted>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="m1 4 17 8 17-8v6l-17 8L1 10Zm0 9 17 8 17-8v6l-17 8L1 19Zm0 9 17 8 17-8v5l-17 8L1 27Z"
+          />
+        </svg>
+        <b>DAWG</b><span>Sketchbook</span>
+      </div>
+      <div class="status"><i></i><span id="state" role="status">On device</span></div>
+    </header>
+    <main>
+      <section class="chat" aria-label="Canvas chat">
+        <div class="intro">
+          <div class="mono">DAWG 1.3B · On-device chat</div>
+          <h1>Let’s <em>draw.</em></h1>
+          <p>Tell me what to draw, or give me a clue and I’ll try to guess the object.</p>
+        </div>
+        <div id="history" role="log" aria-relevant="additions">
+          <div class="message">
+            <span>Sketchbook</span>
+            <p>Let’s start with an empty sky. What should we add?</p>
+          </div>
+        </div>
+        <div class="composer">
+          <div id="suggest">
+            <button data-prompt="Draw a sun">Draw a sun</button>
+            <button data-prompt="Draw something that swims underwater and has fins">Guess from a clue</button>
+            <button data-prompt="What’s on my canvas?">What’s on my canvas?</button>
+          </div>
+          <form id="ask">
+            <textarea
+              id="prompt"
+              aria-label="Message DAWG"
+              placeholder="Draw a rocket…"
+              maxlength="400"
+              rows="2"
+              required
+            ></textarea>
+            <button id="send" aria-label="Send message">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-width="2.2"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m5 12 7-7 7 7m-7-7v15" />
+              </svg>
+            </button>
+          </form>
+          <div id="download" hidden>
+            <label for="downloadBar">Downloading model</label>
+            <span id="downloadAmount"></span>
+            <progress id="downloadBar" value="0" max="100"></progress>
+          </div>
+          <div class="help">
+            <button id="guide">What can I ask?</button><span id="hint" role="status">Enter to send</span>
+          </div>
+        </div>
+      </section>
+      <section class="board" aria-label="Drawing">
+        <div class="tools">
+          <div class="mono" id="number">0 / 9 spots</div>
+          <button id="undo" disabled>
+            <svg viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M3 10h11q7 0 7 9" /></svg>Undo
+          </button>
+          <button id="clear">Clear</button>
+          <button id="reset">Example</button>
+          <button id="save">
+            <svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5" /></svg>PNG
+          </button>
+        </div>
+        <canvas id="sky" width="1350" height="1215" role="img" aria-label="Illustrated night sky"></canvas>
+      </section>
+    </main>
+    <div class="below">
+      <span>First use loads 154.5 MB of weights · Your prompts stay on this device</span>
+      <span id="runtime">WebGPU + WebAssembly</span>
+    </div>
+    <section class="facts" aria-labelledby="comparison">
+      <h2 id="comparison">Weight storage at the same transformer dimensions</h2>
+      <p>
+        DAWG-1.3B-d8 stores 73.05 million parameters. A dense transformer with the same 24 layers and hidden
+        width of 2,048 would need <strong>17.98× as much weight storage</strong> at the same precision.
+      </p>
+      <div class="weight-row">
+        <div>DAWG<span>73.05M parameters</span></div>
+        <div class="track" aria-hidden="true"><div class="dawg-weight"></div></div>
+        <strong>146.11 MB</strong>
+      </div>
+      <div class="weight-row">
+        <div>Dense<span>1.31B parameters</span></div>
+        <div class="track" aria-hidden="true"><div></div></div>
+        <strong>2.63 GB</strong>
+      </div>
+      <p>
+        <strong>FP16 weights, FP32 arithmetic.</strong> The bars compare weight files. Running the model needs
+        more memory. Speed and prediction quality can differ between the two architectures.
+      </p>
+      <p>
+        <strong>Sketchbook downloads 154.50 MB of weights.</strong> The first model request loads the 146.11
+        MB base plus an 8.39 MB drawing patch. The patch replaces selected weights in the last eight layers.
+        Clues and text completion use the original weights.
+      </p>
+      <p class="demo-context">
+        The
+        <a href="https://galatheus-labs.github.io/dawg/paper/tutorial.html" rel="noopener" target="_blank"
+          >tutorial’s 10.29× result</a
+        >
+        uses a transformer half as wide. Both models start with eight learned values per tile. This one also
+        doubles the size of the token and position representations.
+      </p>
+
+      <details class="model-info">
+        <summary>Model details &amp; credits</summary>
+        <h3>Eight values generate 64 weights</h3>
+        <p>
+          Each group of 64 weights starts with eight learned values. DAWG updates those values from one layer
+          to the next, decodes them with a shared matrix and adds a low-rank correction specific to that
+          layer.
+        </p>
+        <h3>What fits in 146 MB?</h3>
+        <p>
+          The 73,053,536 stored parameters include the generator, layer-specific corrections, factorized token
+          embeddings and generated positions. A dense transformer of the same shape stores 1,313,626,112
+          parameters.
+        </p>
+        <p>
+          WebGPU caches generated matrix codes in FP16 and computes in FP32. Browsers without WebGPU use
+          WebAssembly. The CPU engine alone needs about 978 MiB of working memory, plus space for the weights
+          and browser. We recommend a desktop browser.
+        </p>
+        <h3>DAWG-1.3B-d8 · 1.88B training targets</h3>
+        <p>
+          The base checkpoint comes from step 28,750, after 1,884,160,000 next-token predictions on
+          FineWeb-Edu with GPT-2 tokenization. Before browser conversion, it scored 3.5578 nats per token
+          (perplexity 35.08) on 999,424 held-out targets with BF16 autocast. This measures the base language
+          model. Drawing accuracy is a separate task.
+        </p>
+        <p>
+          The original
+          <a
+            target="_blank"
+            rel="noopener"
+            href="complete.html"
+            >text completion demo</a
+          >
+          shows the five most likely tokens. Set temperature to zero for the most likely continuation. At
+          higher temperatures Klong samples among the top 40 candidates and avoids repeated three-token
+          sequences. The model can repeat itself or invent facts. The browser context holds 256 tokens
+          including the prompt.
+        </p>
+        <p>
+          <a href="chat.html?cpu" target="_blank" rel="noopener">CPU version ↗</a> ·
+          <a
+            href="https://huggingface.co/galatheuslabs/dawg-1.3b-d8"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Model card ↗</a
+          >
+          ·
+          <a
+            href="https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Training data ↗</a
+          >
+        </p>
+        <details>
+          <summary>Software credits</summary>
+          <pre>
+KlongPy · https://klongpy.org
+MIT License
+
+Copyright (c) 2022 Brian Guarraci
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+GPT-2 tokenizer · tiktoken
+MIT License
+
+Copyright (c) 2022 OpenAI, Shantanu Jain
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre
+          >
+        </details>
+      </details>
+    </section>
+    <footer>
+      <span>DAWG-1.3B-d8 · 1.88B training targets</span>
+      <a href="./">Turtle graphics ↗</a>
+      <a href="complete.html" target="_blank" rel="noopener">Text completion ↗</a>
+      <a href="../tutorial.html" target="_blank" rel="noopener">Tutorial ↗</a>
+      <button id="about">How it works</button>
+    </footer>
+    <dialog aria-labelledby="title">
+      <form method="dialog"><button aria-label="Close" id="close">×</button></form>
+      <div class="mono">DAWG Sketchbook</div>
+      <h2 id="title">What can I ask?</h2>
+      <div id="details"></div>
+    </dialog>
+  </body>
+</html>

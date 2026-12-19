@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2309766a' d='M2 2l14 7L30 2v7l-14 7L2 9zm0 10 14 7 14-7v7l-14 7L2 19z'/%3E%3C/svg%3E"
+    />
+    <title>DAWG Sketchbook · Point by point</title>
+    <link rel="stylesheet" href="sketch.css" />
+    <script defer src="turtle/turtle.js"></script>
+    <script defer src="turtle/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M1 4l17 8 17-8v6L18 18 1 10zm0 9 17 8 17-8v6l-17 8-17-8zm0 9 17 8 17-8v6l-17 8-17-8z"
+          /></svg
+        ><b>DAWG</b> <span>Sketchbook</span>
+      </div>
+      <div class="mono" id="status" role="status">Local model</div>
+    </header>
+    <main>
+      <section class="controls">
+        <div class="mono intro">Point by point &nbsp; / &nbsp; DAWG 1.3B</div>
+        <h1>Draw a <em>cat.</em></h1>
+        <p>
+          This 16-subject experiment teaches DAWG to draw with a virtual pen called a turtle. Describe a
+          sketch and watch the model write the pen movements, one point at a time.
+        </p>
+        <form id="compose">
+          <label for="prompt" class="mono">Your drawing</label>
+          <textarea id="prompt" rows="2" maxlength="180" spellcheck="false" required>Draw a cat</textarea>
+          <div class="actions">
+            <button id="run" type="submit">
+              <svg viewBox="0 0 20 20"><path d="M4 2v16l14-8z" fill="currentColor" /></svg>Draw
+            </button>
+            <button type="button" id="random">Surprise me</button>
+          </div>
+          <div id="transfer" hidden>
+            <label for="progress">Loading model</label> <span id="amount"></span
+            ><progress id="progress" max="100" value="0"></progress>
+          </div>
+          <div role="status" id="note"></div>
+        </form>
+        <div class="suggestions">
+          <span class="mono">Try another sketch</span>
+          <button data-prompt="Draw a purple elephant">Purple elephant</button>
+          <button data-prompt="Draw an orange rocket">Orange rocket</button>
+          <button id="pair" data-prompt="Draw a cat and a dog">Cat and dog</button>
+        </div>
+        <details>
+          <summary>What can I draw?</summary>
+          <p>
+            DAWG practiced one outline for each of 16 subjects. Try a cat, dog, rabbit, elephant, fish,
+            bird, sailboat, apple, flower, house, rocket, car, palm tree, owl, butterfly or robot.
+          </p>
+          <p>
+            Ask for teal, yellow, pink, blue, orange, purple, red, green or white. With unfamiliar subjects
+            it often draws a shape it already knows.
+          </p>
+          <p id="pairNote">
+            Try “a cat next to a dog.” The browser splits your request and runs DAWG once per subject.
+          </p>
+        </details>
+      </section>
+      <section class="output">
+        <div class="stage">
+          <canvas width="1350" height="1350" id="art" aria-label="Turtle drawing" role="img"></canvas>
+          <div class="caption">
+            <span class="mono" id="caption"></span><button id="replay" disabled>Replay</button
+            ><button id="save" disabled>Save PNG</button>
+          </div>
+        </div>
+        <details class="listing">
+          <summary id="who">Turtle program</summary>
+          <pre id="code"></pre>
+        </details>
+      </section>
+    </main>
+    <div class="links"><a href="./">← Draw with the full Logo library</a></div>
+    <p class="credits">
+      We converted
+      <a href="https://openclipart.org/share" target="_blank" rel="noopener noreferrer"
+        >CC0 drawings from Openclipart</a
+      >
+      into turtle programs on a 48 × 48 grid. The opening sketch is a saved model prediction based on
+      <a
+        href="https://openclipart.org/detail/75877/cat-line-art-by-gammillian"
+        target="_blank"
+        rel="noopener noreferrer"
+        >gammillian’s cat</a
+      >. Press Draw to generate a fresh program in your browser. Your prompt stays on this device.
+    </p>
+    <section class="facts" aria-labelledby="comparison">
+      <h2 id="comparison">Weight storage at the same transformer dimensions</h2>
+      <p>
+        DAWG-1.3B-d8 stores 73.05 million parameters. A dense transformer with the same 24 layers and hidden
+        width of 2,048 would need <strong>17.98× as much weight storage</strong> at the same precision.
+      </p>
+      <div class="weight-row">
+        <div>DAWG<span>73.05M parameters</span></div>
+        <div class="track" aria-hidden="true"><div class="dawg-weight"></div></div>
+        <strong>146.11 MB</strong>
+      </div>
+      <div class="weight-row">
+        <div>Dense<span>1.31B parameters</span></div>
+        <div class="track" aria-hidden="true"><div></div></div>
+        <strong>2.63 GB</strong>
+      </div>
+      <p>
+        <strong>FP16 weights, FP32 arithmetic.</strong> The bars compare weight files. Running the model
+        needs more memory. Speed and prediction quality can differ between the two architectures.
+      </p>
+      <p>
+        <strong>Sketchbook downloads 154.50 MB of weights.</strong> The first model request loads the 146.11
+        MB base plus an 8.39 MB drawing patch. The patch replaces selected weights in the last eight layers.
+        Text completion uses the original weights.
+      </p>
+      <p class="demo-context">
+        The
+        <a href="https://galatheus-labs.github.io/dawg/paper/tutorial.html" rel="noopener" target="_blank"
+          >tutorial’s 10.29× result</a
+        >
+        uses a transformer half as wide. Both models start with eight learned values per tile. This one also
+        doubles the size of the token and position representations.
+      </p>
+
+      <details class="model-info">
+        <summary>Model details &amp; credits</summary>
+        <h3>Eight values generate 64 weights</h3>
+        <p>
+          Each group of 64 weights starts with eight learned values. DAWG updates those values from one
+          layer to the next, decodes them with a shared matrix and adds a low-rank correction specific to
+          that layer.
+        </p>
+        <h3>What fits in 146 MB?</h3>
+        <p>
+          The 73,053,536 stored parameters include the generator, layer-specific corrections, factorized
+          token embeddings and generated positions. A dense transformer of the same shape stores
+          1,313,626,112 parameters.
+        </p>
+        <p>
+          WebGPU caches generated matrix codes in FP16 and computes in FP32. Browsers without WebGPU use
+          WebAssembly. The CPU engine alone needs about 978 MiB of working memory, plus space for the
+          weights and browser. We recommend a desktop browser.
+        </p>
+        <h3>DAWG-1.3B-d8 · 1.88B training targets</h3>
+        <p>
+          The base checkpoint comes from step 28,750, after 1,884,160,000 next-token predictions on
+          FineWeb-Edu with GPT-2 tokenization. Before browser conversion, it scored 3.5578 nats per token
+          (perplexity 35.08) on 999,424 held-out targets with BF16 autocast. This measures the base language
+          model. Drawing accuracy is a separate task.
+        </p>
+        <p>
+          The original
+          <a target="_blank" rel="noopener" href="complete.html">text completion demo</a>
+          shows the five most likely tokens. Set temperature to zero for the most likely continuation. At
+          higher temperatures Klong samples among the top 40 candidates and avoids repeated three-token
+          sequences. The model can repeat itself or invent facts. The browser context holds 256 tokens
+          including the prompt.
+        </p>
+        <p>
+          <a href="freehand.html?cpu" target="_blank" rel="noopener">CPU version ↗</a> ·
+          <a
+            href="https://huggingface.co/galatheuslabs/dawg-1.3b-d8"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Model card ↗</a
+          >
+          ·
+          <a
+            href="https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Training data ↗</a
+          >
+        </p>
+        <details>
+          <summary>Software credits</summary>
+          <pre>
+KlongPy · https://klongpy.org
+MIT License
+
+Copyright (c) 2022 Brian Guarraci
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+GPT-2 tokenizer · tiktoken
+MIT License
+
+Copyright (c) 2022 OpenAI, Shantanu Jain
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre
+          >
+        </details>
+      </details>
+    </section>
+    <footer>
+      <span>DAWG-1.3B-d8 · 1.88B training targets</span>
+      <a href="./">Draw with Logo</a>
+
+      <a href="chat.html">Canvas chat</a>
+      <a href="complete.html">Text completion</a>
+      <a href="../tutorial.html" target="_blank" rel="noopener">Tutorial ↗</a>
+    </footer>
+  </body>
+</html>

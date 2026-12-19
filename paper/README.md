@@ -2,7 +2,7 @@
 
 Open the [interactive tutorial](tutorial.html) in a browser. The diagrams and calculations work offline. Keep the [paper](main.pdf) alongside it for links to the experiments.
 
-[Try DAWG Sketchbook](https://galatheus-labs.github.io/dawg/paper/demo/) or select **Try it!** at the top of the [online tutorial](https://galatheus-labs.github.io/dawg/paper/tutorial.html). Start with “Draw a sun” and then “Make it red.” Or ask “Draw something that swims underwater and has fins.” DAWG picks from twelve illustrations. You can inspect each tool call and undo the edit.
+[Try DAWG Sketchbook](https://galatheus-labs.github.io/dawg/paper/demo/) or select **Try it!** at the top of the [online tutorial](https://galatheus-labs.github.io/dawg/paper/tutorial.html). Try “Draw a horse” or “A yellow sun above a teal sailboat.” DAWG chooses Logo procedures, colors, sizes and repeat counts. Your browser arranges the subjects and runs the turtle program locally. You can also try [point-by-point drawing](https://galatheus-labs.github.io/dawg/paper/demo/freehand.html) or [canvas chat](https://galatheus-labs.github.io/dawg/paper/demo/chat.html).
 
 The first model request downloads 146.11 MB of [DAWG-1.3B-d8 weights](https://huggingface.co/galatheuslabs/dawg-1.3b-d8) and an 8.39 MB drawing adapter. The [text completion demo](https://galatheus-labs.github.io/dawg/paper/demo/complete.html) uses the original weights alone. Both demos run on your device and use a wider model than the 355M-shape tutorial experiments. A desktop browser is recommended.
 

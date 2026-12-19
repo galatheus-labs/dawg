@@ -28,11 +28,11 @@ async function weights(url, size, progress) {
   if (offset !== size) throw Error('Incomplete download. Please try again.');
   return output.buffer;
 }
-async function load() {
+async function load(folder = '') {
   const [meta, patch, fields, vocab, wasm] = await Promise.all([
     fetchFile('model.json'),
-    fetchFile('patch.json'),
-    fetchFile('fields.json'),
+    fetchFile(folder + 'patch.json'),
+    fetchFile(folder + 'fields.json'),
     fetchFile('vocab.json'),
     fetchFile('engine.wasm', true),
   ]);
@@ -67,8 +67,8 @@ async function load() {
   if (src !== bytes.byteLength || (await hex(tuned)) !== patch.fused) throw Error('Invalid drawing weights.');
   return { meta, buf, tuned, fields, wasm, tok: tokenizer(vocab) };
 }
-async function setup(type) {
-  if (!assets) assets = await load();
+async function setup(type, folder) {
+  if (!assets) assets = await load(folder);
   if (type === mode && model) return;
   const { buf, tuned, meta, wasm } = assets;
   const w = type === 'canvas' ? tuned : buf;

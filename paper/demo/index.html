@@ -3,97 +3,92 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>DAWG Sketchbook · Draw with a language model in your browser</title>
-    <meta name="description" content="Give DAWG a drawing instruction or a clue. A 1.3B-shape language model runs locally in your browser and draws on a canvas.">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2309766a' d='M2 2l14 7L30 2v7l-14 7L2 9zm0 10 14 7 14-7v7l-14 7L2 19z'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="style.css?download" />
-    <script defer src="draw.js"></script>
-    <script defer src="app.js?download"></script>
+    <meta
+      name="description"
+      content="Give DAWG a drawing prompt and watch a Logo turtle trace your scene. The language model runs locally in your browser."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2309766a' d='M2 2l14 7L30 2v7l-14 7L2 9zm0 10 14 7 14-7v7l-14 7L2 19z'/%3E%3C/svg%3E"
+    />
+    <title>DAWG Sketchbook · Draw with Logo</title>
+    <link rel="stylesheet" href="sketch.css" />
+    <script defer src="logo/studio.js"></script>
+    <script defer src="logo/app.js"></script>
   </head>
-  <body data-hosted>
+  <body>
     <header>
       <div class="brand">
         <svg viewBox="0 0 36 36" aria-hidden="true">
           <path
             fill="currentColor"
-            d="m1 4 17 8 17-8v6l-17 8L1 10Zm0 9 17 8 17-8v6l-17 8L1 19Zm0 9 17 8 17-8v5l-17 8L1 27Z"
-          />
-        </svg>
-        <b>DAWG</b><span>Sketchbook</span>
+            d="M1 4l17 8 17-8v6L18 18 1 10zm0 9 17 8 17-8v6l-17 8-17-8zm0 9 17 8 17-8v6l-17 8-17-8z"
+          /></svg
+        ><b>DAWG</b> <span>Sketchbook</span>
       </div>
-      <div class="status"><i></i><span id="state" role="status">On device</span></div>
+      <div class="mono" id="status" role="status">Local model</div>
     </header>
     <main>
-      <section class="chat" aria-label="Canvas chat">
-        <div class="intro">
-          <div class="mono">DAWG 1.3B · On-device chat</div>
-          <h1>Let’s <em>draw.</em></h1>
-          <p>Tell me what to draw, or give me a clue and I’ll try to guess the object.</p>
-        </div>
-        <div id="history" role="log" aria-relevant="additions">
-          <div class="message">
-            <span>Sketchbook</span>
-            <p>Let’s start with an empty sky. What should we add?</p>
-          </div>
-        </div>
-        <div class="composer">
-          <div id="suggest">
-            <button data-prompt="Draw a sun">Draw a sun</button>
-            <button data-prompt="Draw something that swims underwater and has fins">Guess from a clue</button>
-            <button data-prompt="What’s on my canvas?">What’s on my canvas?</button>
-          </div>
-          <form id="ask">
-            <textarea
-              id="prompt"
-              aria-label="Message DAWG"
-              placeholder="Draw a rocket…"
-              maxlength="400"
-              rows="2"
-              required
-            ></textarea>
-            <button id="send" aria-label="Send message">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-width="2.2"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m5 12 7-7 7 7m-7-7v15" />
-              </svg>
+      <section class="controls">
+        <div class="mono intro">Turtle graphics &nbsp; / &nbsp; DAWG 1.3B</div>
+        <h1>Draw with <em>Logo.</em></h1>
+        <p>
+          Describe a scene. We instruction-tuned DAWG to choose from 1,136 Logo drawing procedures and set
+          the color, size and number of each subject. Watch a virtual pen called the turtle draw the result.
+        </p>
+        <form id="compose">
+          <label for="prompt" class="mono">Your drawing</label>
+          <textarea id="prompt" rows="2" maxlength="180" spellcheck="false" required>Draw a horse</textarea>
+          <div class="actions">
+            <button id="run" type="submit">
+              <svg viewBox="0 0 20 20"><path d="M4 2v16l14-8z" fill="currentColor" /></svg>Draw
             </button>
-          </form>
-          <div id="download" hidden>
-            <label for="downloadBar">Downloading model</label>
-            <span id="downloadAmount"></span>
-            <progress id="downloadBar" value="0" max="100"></progress>
+            <button type="button" id="random">Surprise me</button>
           </div>
-          <div class="help">
-            <button id="guide">What can I ask?</button><span id="hint" role="status">Enter to send</span>
+          <div id="transfer" hidden>
+            <label for="progress">Downloading model</label> <span id="amount"></span
+            ><progress id="progress" max="100" value="0"></progress>
           </div>
+          <div role="status" id="note">
+            First use loads 154.50 MB of weights. Your prompt stays on this device.
+          </div>
+        </form>
+
+        <div class="suggestions">
+          <span class="mono">Try a scene</span>
+          <button data-prompt="Draw a cat and a dog">Cat and dog</button>
+          <button data-prompt="Draw three orange rockets">Three rockets</button>
+          <button data-prompt="A yellow sun above a teal sailboat">Sunny sailing</button>
         </div>
+        <details id="browse">
+          <summary>Explore <span id="count">the</span> drawing procedures</summary>
+          <p>
+            The outlines come from public-domain SVG drawings. Ask for colors, sizes and up to eight copies.
+            Use “beside,” “above” or “below” to place subjects. For unfamiliar ideas, check the suggested
+            match.
+          </p>
+          <label class="mono" for="find">Find a subject</label>
+          <input id="find" type="search" placeholder="Search for a drawing…" maxlength="80" />
+          <div id="subjects" class="suggestions"></div>
+          <button id="more" type="button">Show more</button>
+        </details>
       </section>
-      <section class="board" aria-label="Drawing">
-        <div class="tools">
-          <div class="mono" id="number">0 / 9 spots</div>
-          <button id="undo" disabled>
-            <svg viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M3 10h11q7 0 7 9" /></svg>Undo
-          </button>
-          <button id="clear">Clear</button>
-          <button id="reset">Example</button>
-          <button id="save">
-            <svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5" /></svg>PNG
-          </button>
+      <section class="output">
+        <div class="stage">
+          <canvas width="1350" height="1350" id="art" aria-label="Turtle drawing" role="img"></canvas>
+          <div class="caption">
+            <span class="mono" id="caption"></span><button id="replay" disabled>Replay</button
+            ><button id="save" disabled>Save PNG</button>
+          </div>
         </div>
-        <canvas id="sky" width="1350" height="1215" role="img" aria-label="Illustrated night sky"></canvas>
+        <div id="picks" aria-live="polite"></div>
+        <details class="listing">
+          <summary id="who">Logo program</summary>
+          <pre id="code"></pre>
+          <button id="export" disabled>Save Logo program</button>
+        </details>
       </section>
     </main>
-    <div class="below">
-      <span>First use loads 154.5 MB of weights · Your prompts stay on this device</span>
-      <span id="runtime">WebGPU + WebAssembly</span>
-    </div>
     <section class="facts" aria-labelledby="comparison">
       <h2 id="comparison">Weight storage at the same transformer dimensions</h2>
       <p>
@@ -111,13 +106,13 @@
         <strong>2.63 GB</strong>
       </div>
       <p>
-        <strong>FP16 weights, FP32 arithmetic.</strong> The bars compare weight files. Running the model needs
-        more memory. Speed and prediction quality can differ between the two architectures.
+        <strong>FP16 weights, FP32 arithmetic.</strong> The bars compare weight files. Running the model
+        needs more memory. Speed and prediction quality can differ between the two architectures.
       </p>
       <p>
         <strong>Sketchbook downloads 154.50 MB of weights.</strong> The first model request loads the 146.11
         MB base plus an 8.39 MB drawing patch. The patch replaces selected weights in the last eight layers.
-        Clues and text completion use the original weights.
+        Text completion uses the original weights.
       </p>
       <p class="demo-context">
         The
@@ -130,22 +125,38 @@
 
       <details class="model-info">
         <summary>Model details &amp; credits</summary>
+        <h3>How does the turtle draw?</h3>
+        <p>
+          We converted selected
+          <a href="https://github.com/waysidemapping/pinhead" target="_blank" rel="noopener">Pinhead</a> and
+          <a href="https://openclipart.org/share" target="_blank" rel="noopener">Openclipart</a> graphics
+          into reusable Logo procedures. These CC0 drawings provide the outlines. The browser splits a scene
+          into subjects and handles placement. For each subject DAWG predicts a procedure, color, size and
+          repeat count. The browser checks the predictions and runs the drawing commands locally. An
+          unfamiliar description may produce a different subject.
+        </p>
+        <p>
+          In <a href="freehand.html">Point by point</a>, DAWG predicts individual coordinates instead. That
+          smaller experiment covers 16 subjects. <a href="chat.html">Canvas chat</a> lets you edit a picture
+          or play a guessing game.
+        </p>
+        <p><a href="logo/credits.json" target="_blank" rel="noopener">Drawing credits and sources ↗</a></p>
         <h3>Eight values generate 64 weights</h3>
         <p>
-          Each group of 64 weights starts with eight learned values. DAWG updates those values from one layer
-          to the next, decodes them with a shared matrix and adds a low-rank correction specific to that
-          layer.
+          Each group of 64 weights starts with eight learned values. DAWG updates those values from one
+          layer to the next, decodes them with a shared matrix and adds a low-rank correction specific to
+          that layer.
         </p>
         <h3>What fits in 146 MB?</h3>
         <p>
-          The 73,053,536 stored parameters include the generator, layer-specific corrections, factorized token
-          embeddings and generated positions. A dense transformer of the same shape stores 1,313,626,112
-          parameters.
+          The 73,053,536 stored parameters include the generator, layer-specific corrections, factorized
+          token embeddings and generated positions. A dense transformer of the same shape stores
+          1,313,626,112 parameters.
         </p>
         <p>
           WebGPU caches generated matrix codes in FP16 and computes in FP32. Browsers without WebGPU use
-          WebAssembly. The CPU engine alone needs about 978 MiB of working memory, plus space for the weights
-          and browser. We recommend a desktop browser.
+          WebAssembly. The CPU engine alone needs about 978 MiB of working memory, plus space for the
+          weights and browser. We recommend a desktop browser.
         </p>
         <h3>DAWG-1.3B-d8 · 1.88B training targets</h3>
         <p>
@@ -156,12 +167,7 @@
         </p>
         <p>
           The original
-          <a
-            target="_blank"
-            rel="noopener"
-            href="complete.html"
-            >text completion demo</a
-          >
+          <a target="_blank" rel="noopener" href="complete.html">text completion demo</a>
           shows the five most likely tokens. Set temperature to zero for the most likely continuation. At
           higher temperatures Klong samples among the top 40 candidates and avoids repeated three-token
           sequences. The model can repeat itself or invent facts. The browser context holds 256 tokens
@@ -238,15 +244,11 @@ SOFTWARE.
     </section>
     <footer>
       <span>DAWG-1.3B-d8 · 1.88B training targets</span>
-      <a href="complete.html" target="_blank" rel="noopener">Text completion ↗</a>
+
+      <a href="freehand.html">Point by point</a>
+      <a href="chat.html">Canvas chat</a>
+      <a href="complete.html">Text completion</a>
       <a href="../tutorial.html" target="_blank" rel="noopener">Tutorial ↗</a>
-      <button id="about">How it works</button>
     </footer>
-    <dialog aria-labelledby="title">
-      <form method="dialog"><button aria-label="Close" id="close">×</button></form>
-      <div class="mono">DAWG Sketchbook</div>
-      <h2 id="title">What can I ask?</h2>
-      <div id="details"></div>
-    </dialog>
   </body>
 </html>
