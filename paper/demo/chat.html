@@ -8,7 +8,7 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2309766a' d='M2 2l14 7L30 2v7l-14 7L2 9zm0 10 14 7 14-7v7l-14 7L2 19z'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="style.css?download" />
     <script defer src="draw.js"></script>
-    <script defer src="app.js?download"></script>
+    <script defer src="app.js?weights1"></script>
   </head>
   <body data-hosted>
     <header>
@@ -115,9 +115,10 @@
         more memory. Speed and prediction quality can differ between the two architectures.
       </p>
       <p>
-        <strong>Sketchbook downloads 154.50 MB of weights.</strong> The first model request loads the 146.11
-        MB base plus an 8.39 MB drawing patch. The patch replaces selected weights in the last eight layers.
-        Clues and text completion use the original weights.
+        <strong>The first download is 154.50 MB.</strong> The demos share a 146.11 MB base model.
+        Each drawing mode uses its own 8.39 MB adapter for the last eight layers.
+        Your browser saves verified weights when space allows. Later visits download only missing or
+        updated files. Clearing site data removes the saved weights.
       </p>
       <p class="demo-context">
         The

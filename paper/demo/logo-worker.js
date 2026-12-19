@@ -1,5 +1,5 @@
 'use strict';
-importScripts('model.js?prompt1', 'logo/cpu.js?prompt1');
+importScripts('model.js?weights1', 'logo/cpu.js?prompt1');
 
 function decode(logits, omit) {
   return assets.fields.ids.map((ids, field) => {

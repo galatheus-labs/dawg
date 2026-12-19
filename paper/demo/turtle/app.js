@@ -1,6 +1,6 @@
 'use strict';
 const el = (id) => document.getElementById(id);
-const worker = new Worker('pen.js' + (location.search.includes('cpu') ? '?cpu' : ''));
+const worker = new Worker('pen.js?weights1' + (location.search.includes('cpu') ? '&cpu' : ''));
 let current,
   animation,
   request = 0,
@@ -45,9 +45,14 @@ function fail(reason) {
   busy(false);
 }
 worker.onmessage = ({ data }) => {
-  if (data.writing) {
+  if (data.cache) {
+    el('transfer').hidden = true;
+    el('note').textContent = data.cache === 'restored' ? 'Loading saved model…' : 'Preparing model…';
+  } else if (data.writing) {
     el('note').textContent = 'Writing the sketch · ' + data.writing + ' symbols';
   } else if (data.download !== undefined) {
+    document.querySelector('label[for="progress"]').textContent =
+      data.patchOnly ? 'Downloading adapter' : 'Downloading model';
     el('transfer').hidden = false;
     el('progress').value = data.download;
     el('amount').textContent =

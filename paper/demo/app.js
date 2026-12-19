@@ -1,11 +1,18 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
-const worker = new Worker('model.js?download' + (location.search.includes('cpu') ? '&cpu' : ''));
+const worker = new Worker('model.js?weights1' + (location.search.includes('cpu') ? '&cpu' : ''));
 const pending = new Map();
 let sequence = 0,
   busy = false;
 worker.onmessage = ({ data }) => {
+  if (data.cache) {
+    $('download').hidden = true;
+    $('state').textContent = data.cache === 'restored' ? 'Loading saved model…' : 'Preparing model…';
+    return;
+  }
   if (data.download !== undefined) {
+    document.querySelector('label[for="downloadBar"]').textContent =
+      data.patchOnly ? 'Downloading adapter' : 'Downloading model';
     $('download').hidden = false;
     $('downloadBar').value = data.download;
     $('downloadAmount').textContent = (data.loaded / 1e6).toFixed(1) + ' / ' + (data.total / 1e6).toFixed(1) + ' MB';

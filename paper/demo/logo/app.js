@@ -11,6 +11,7 @@ let sequence = 0,
   scene,
   pending,
   backend,
+  storage,
   names,
   library,
   omit,
@@ -137,9 +138,24 @@ function progress(phase, detail, value) {
   el('amount').textContent = detail;
 }
 function receive({ data }) {
-  if (data.download !== undefined) {
+  if (data.cache) {
+    storage = data.cache;
+    el('transfer').hidden = true;
+    el('note').textContent = {
+      checking: 'Checking this browser for saved weights…',
+      restored: 'Loading DAWG from this device…',
+      saved: 'Model saved in this browser. Preparing DAWG…',
+      temporary: 'Browser storage unavailable. Preparing DAWG for this session…',
+    }[storage];
+  } else if (data.download !== undefined) {
+    el('note').textContent =
+      data.download === 100
+        ? 'Verifying the weights…'
+        : data.patchOnly
+          ? 'The base model is already on this device.'
+          : 'Your prompt stays on this device.';
     progress(
-      'Downloading model',
+      data.patchOnly ? 'Downloading adapter' : 'Downloading model',
       (data.loaded / 1e6).toFixed(1) + ' / ' + (data.total / 1e6).toFixed(1) + ' MB',
       data.download,
     );
@@ -160,7 +176,13 @@ function receive({ data }) {
     if (data.error) return fail(data.error + ' You can also draw from the Library.');
     try {
       show(data.response, pending);
-      el('note').textContent = 'Drawn on this device. Open the Logo program to see the turtle commands.';
+      el('note').textContent =
+        {
+          restored: 'Drawn with the model saved in this browser.',
+          saved: 'Drawn on this device. Model saved for next time.',
+          temporary: 'Drawn locally. This browser couldn’t save the weights for next time.',
+        }[storage] || 'Drawn on this device. Open the Logo program to see the turtle commands.';
+      storage = null;
       busy(false);
     } catch (e) {
       fail(e.message);
@@ -173,11 +195,11 @@ function releaseWorker() {
     worker.terminate();
     worker = null;
   }
-  backend = null;
+  backend = storage = null;
 }
 function startWorker() {
   if (worker) return;
-  worker = new Worker('logo-worker.js?prompt1' + (cpu ? '&cpu' : ''));
+  worker = new Worker('logo-worker.js?weights1' + (cpu ? '&cpu' : ''));
   worker.onmessage = receive;
   worker.onerror = () => {
     releaseWorker();

@@ -1,6 +1,6 @@
 'use strict';
 // Reuse the verified DAWG loader and browser backend. The only outputs are the coordinate and pen symbols.
-importScripts('model.js?procedures');
+importScripts('model.js?weights1');
 async function plot(text, offset = 0) {
   const { tok, fields } = assets;
   const prompt = tok.encode(

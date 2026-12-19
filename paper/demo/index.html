@@ -14,7 +14,7 @@
     <title>DAWG Sketchbook · Draw with Logo</title>
     <link rel="stylesheet" href="sketch.css?prompt1" />
     <script defer src="logo/studio.js"></script>
-    <script defer src="logo/app.js?prompt1"></script>
+    <script defer src="logo/app.js?weights1"></script>
   </head>
   <body>
     <header>
@@ -56,7 +56,7 @@
             ><progress id="progress" max="100" value="0"></progress>
           </div>
           <div role="status" id="note">
-            DAWG runs on this device and downloads 154.50 MB on first use. Choose Library to draw instantly without AI.
+            First use downloads 154.50 MB. DAWG reuses saved weights on this device. Choose Library to draw instantly without AI.
           </div>
         </form>
 
@@ -116,9 +116,10 @@
         needs more memory. Speed and prediction quality can differ between the two architectures.
       </p>
       <p>
-        <strong>DAWG mode downloads 154.50 MB of weights.</strong> The first model request loads the 146.11
-        MB base plus an 8.39 MB drawing patch. The patch replaces selected weights in the last eight layers.
-        Text completion uses the original weights.
+        <strong>The first download is 154.50 MB.</strong> The demos share a 146.11 MB base model.
+        Each drawing mode uses its own 8.39 MB adapter for the last eight layers.
+        Your browser saves verified weights when space allows. Later visits download only missing or
+        updated files. Clearing site data removes the saved weights.
       </p>
       <p class="demo-context">
         The

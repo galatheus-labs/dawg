@@ -1,33 +1,12 @@
 'use strict';
 // A prompt is data. Tool arguments can only be selected from these fixed classes.
-importScripts('core.js?prompt1', 'gpu.js');
+importScripts('core.js?prompt1', 'gpu.js', 'weight-cache.js?v=1');
 let assets, model, mode;
-const hex = async (data) =>
-  Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', data)), (x) =>
-    x.toString(16).padStart(2, '0'),
-  ).join('');
 const fetchFile = async (name, binary = false) => {
   const r = await fetch(name);
   if (!r.ok) throw Error('Could not load ' + name + '. Please try again.');
   return binary ? r.arrayBuffer() : r.json();
 };
-async function weights(url, size, progress) {
-  const response = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' });
-  if (!response.ok) throw Error('Could not download the model. Please try again.');
-  const reader = response.body.getReader();
-  const output = new Uint8Array(size);
-  let offset = 0;
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    if (offset + value.length > size) throw Error('Unexpected weight data. Please reload.');
-    output.set(value, offset);
-    offset += value.length;
-    progress(value.length);
-  }
-  if (offset !== size) throw Error('Incomplete download. Please try again.');
-  return output.buffer;
-}
 async function load(folder = '', promptOnly = false) {
   const [meta, patch, fields, vocab, wasm] = await Promise.all([
     fetchFile('model.json'),
@@ -38,26 +17,13 @@ async function load(folder = '', promptOnly = false) {
   ]);
   if (patch.parent !== meta.sha256) throw Error('Incompatible model. Please reload.');
   const patchSize = patch.offsets.reduce((n, [, size]) => n + size, 0);
-  const total = meta.bytes + patchSize;
-  let downloading = true,
-    loaded = 0,
-    last = -1;
-  const progress = (chunk) => {
-    if (!downloading) return;
-    loaded += chunk;
-    const percent = Math.floor((100 * loaded) / total);
-    if (percent !== last) postMessage({ download: percent, loaded, total });
-    last = percent;
-  };
-  progress(0);
-  const [buf, bytes] = await Promise.all([
-    weights(meta.url || 'model.f16', meta.bytes, progress),
-    weights(patch.url || 'canvas.f16', patchSize, progress),
-  ]).finally(() => {
-    downloading = false;
-  });
-  if (patch.parent !== meta.sha256 || (await hex(buf)) !== meta.sha256 || (await hex(bytes)) !== patch.sha256)
-    throw Error('The local files failed verification.');
+  const [buf, bytes] = await DAWGWeights.load(
+    [
+      { slot: 'base', url: meta.url || 'model.f16', bytes: meta.bytes, sha256: meta.sha256 },
+      { slot: folder ? folder.slice(0, -1) : 'chat', url: patch.url || 'canvas.f16', bytes: patchSize, sha256: patch.sha256 },
+    ],
+    (event) => postMessage(event),
+  );
   // The Logo classifier never switches back to the unpatched language model.
   const tuned = promptOnly ? buf : buf.slice(0);
   let src = 0;
@@ -65,7 +31,7 @@ async function load(folder = '', promptOnly = false) {
     new Uint8Array(tuned, off, n).set(new Uint8Array(bytes, src, n));
     src += n;
   }
-  if (src !== bytes.byteLength || (await hex(tuned)) !== patch.fused) throw Error('Invalid drawing weights.');
+  if (src !== bytes.byteLength || (await DAWGWeights.hex(tuned)) !== patch.fused) throw Error('Invalid drawing weights.');
   return { meta, buf: promptOnly ? null : buf, tuned, fields, wasm, tok: tokenizer(vocab) };
 }
 async function setup(type, folder) {

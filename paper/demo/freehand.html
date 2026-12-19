@@ -10,7 +10,7 @@
     <title>DAWG Sketchbook · Point by point</title>
     <link rel="stylesheet" href="sketch.css" />
     <script defer src="turtle/turtle.js"></script>
-    <script defer src="turtle/app.js"></script>
+    <script defer src="turtle/app.js?weights1"></script>
   </head>
   <body>
     <header>
@@ -117,9 +117,10 @@
         needs more memory. Speed and prediction quality can differ between the two architectures.
       </p>
       <p>
-        <strong>Sketchbook downloads 154.50 MB of weights.</strong> The first model request loads the 146.11
-        MB base plus an 8.39 MB drawing patch. The patch replaces selected weights in the last eight layers.
-        Text completion uses the original weights.
+        <strong>The first download is 154.50 MB.</strong> The demos share a 146.11 MB base model.
+        Each drawing mode uses its own 8.39 MB adapter for the last eight layers.
+        Your browser saves verified weights when space allows. Later visits download only missing or
+        updated files. Clearing site data removes the saved weights.
       </p>
       <p class="demo-context">
         The
